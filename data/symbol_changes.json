@@ -42,6 +42,12 @@
     "effective_date": "2026-11-02"
   },
   {
+    "company": "SBI Nifty Next 50 ETF",
+    "old_symbol": "SETFNN50",
+    "new_symbol": "SBINEXT50",
+    "effective_date": "2026-10-30"
+  },
+  {
     "company": "SBI Nifty 10 yr Benchmark G-Sec ETF",
     "old_symbol": "SETF10GILT",
     "new_symbol": "SBI10YGILT",

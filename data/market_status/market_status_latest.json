@@ -17,9 +17,11 @@
       "GRASIM.NS",
       "HCLTECH.NS",
       "HDFCBANK.NS",
+      "HDFCLIFE.NS",
       "HINDUNILVR.NS",
       "ICICIBANK.NS",
       "INDIGO.NS",
+      "INFY.NS",
       "ITC.NS",
       "JSWSTEEL.NS",
       "KOTAKBANK.NS",
@@ -42,9 +44,7 @@
       "ADANIENT.NS",
       "BEL.NS",
       "COALINDIA.NS",
-      "HDFCLIFE.NS",
       "HINDALCO.NS",
-      "INFY.NS",
       "JIOFIN.NS",
       "NESTLEIND.NS",
       "NTPC.NS",
@@ -64,12 +64,15 @@
       "BAJAJHLDNG.NS",
       "BANKBARODA.NS",
       "BOSCHLTD.NS",
+      "CANBK.NS",
       "CHOLAFIN.NS",
       "DIVISLAB.NS",
       "DLF.NS",
+      "ENRIN.NS",
       "GAIL.NS",
       "HAL.NS",
       "HDFCAMC.NS",
+      "JINDALSTEL.NS",
       "MOTHERSON.NS",
       "PIDILITIND.NS",
       "PNB.NS",
@@ -88,18 +91,15 @@
       "AMBUJACEM.NS",
       "BPCL.NS",
       "BRITANNIA.NS",
-      "CANBK.NS",
       "CGPOWER.NS",
       "CUMMINSIND.NS",
       "DMART.NS",
-      "ENRIN.NS",
       "GODREJCP.NS",
       "HINDZINC.NS",
       "HYUNDAI.NS",
       "IDEA.NS",
       "IOC.NS",
       "IRFC.NS",
-      "JINDALSTEL.NS",
       "MAZDOCK.NS",
       "MUTHOOTFIN.NS",
       "PFC.NS",
@@ -120,6 +120,7 @@
       "ABBOTINDIA.NS",
       "ABCAPITAL.NS",
       "ABDL.NS",
+      "ABREL.NS",
       "ACE.NS",
       "ACMESOLAR.NS",
       "ACUTAAS.NS",
@@ -143,6 +144,7 @@
       "ASIANPAINT.NS",
       "ASTERDM.NS",
       "ATHERENERG.NS",
+      "AUBANK.NS",
       "AUROPHARMA.NS",
       "AXISBANK.NS",
       "AZAD.NS",
@@ -164,6 +166,8 @@
       "BRIGADE.NS",
       "BSE.NS",
       "CAMS.NS",
+      "CANBK.NS",
+      "CARBORUNIV.NS",
       "CARTRADE.NS",
       "CASTROLIND.NS",
       "CDSL.NS",
@@ -178,6 +182,7 @@
       "CLEANMAX.NS",
       "COFORGE.NS",
       "COHANCE.NS",
+      "COROMANDEL.NS",
       "CPPLUS.NS",
       "CRAFTSMAN.NS",
       "CUB.NS",
@@ -194,10 +199,12 @@
       "DRREDDY.NS",
       "EICHERMOT.NS",
       "EIHOTEL.NS",
+      "ELECON.NS",
       "EMAMILTD.NS",
       "EMCURE.NS",
       "ENDURANCE.NS",
       "ENGINERSIN.NS",
+      "ENRIN.NS",
       "ETERNAL.NS",
       "EXIDEIND.NS",
       "FEDERALBNK.NS",
@@ -212,6 +219,7 @@
       "GLAXO.NS",
       "GLENMARK.NS",
       "GMRAIRPORT.NS",
+      "GODREJIND.NS",
       "GODREJPROP.NS",
       "GRANULES.NS",
       "GRAPHITE.NS",
@@ -219,10 +227,10 @@
       "GROWW.NS",
       "GVT&D.NS",
       "HAL.NS",
-      "HBLENGINE.NS",
       "HCLTECH.NS",
       "HDFCAMC.NS",
       "HDFCBANK.NS",
+      "HDFCLIFE.NS",
       "HEGAM.NS",
       "HEROMOTOCO.NS",
       "HFCL.NS",
@@ -238,13 +246,17 @@
       "INDIANB.NS",
       "INDIGO.NS",
       "INDUSINDBK.NS",
+      "INFY.NS",
       "INOXINDIA.NS",
       "IPCALAB.NS",
       "IREDA.NS",
       "ITC.NS",
       "ITCHOTELS.NS",
       "J&KBANK.NS",
+      "JINDALSTEL.NS",
       "JKCEMENT.NS",
+      "JSL.NS",
+      "JSWCEMENT.NS",
       "JSWINFRA.NS",
       "JSWSTEEL.NS",
       "JYOTICNC.NS",
@@ -262,6 +274,7 @@
       "LENSKART.NS",
       "LGEINDIA.NS",
       "LICHSGFIN.NS",
+      "LICI.NS",
       "LINDEINDIA.NS",
       "LODHA.NS",
       "LT.NS",
@@ -280,15 +293,19 @@
       "MOTHERSON.NS",
       "MOTILALOFS.NS",
       "MPHASIS.NS",
+      "MRF.NS",
       "MSUMI.NS",
       "NAUKRI.NS",
       "NAVINFLUOR.NS",
+      "NETWEB.NS",
       "NEULANDLAB.NS",
       "NH.NS",
+      "NHPC.NS",
       "NUVAMA.NS",
       "NUVOCO.NS",
       "NYKAA.NS",
       "OBEROIRLTY.NS",
+      "OFSS.NS",
       "PARADEEP.NS",
       "PAYTM.NS",
       "PERSISTENT.NS",
@@ -323,8 +340,10 @@
       "SHYAMMETL.NS",
       "SIEMENS.NS",
       "SIGNATURE.NS",
+      "SOBHA.NS",
       "SOLARINDS.NS",
       "SONACOMS.NS",
+      "SRF.NS",
       "STARHEALTH.NS",
       "STLTECH.NS",
       "SUNPHARMA.NS",
@@ -361,7 +380,6 @@
       "AADHARHFC.NS",
       "AARTIIND.NS",
       "AAVAS.NS",
-      "ABREL.NS",
       "ABSLAMC.NS",
       "ACC.NS",
       "ADANIENSOL.NS",
@@ -379,7 +397,6 @@
       "ASTRAL.NS",
       "ATGL.NS",
       "ATUL.NS",
-      "AUBANK.NS",
       "AVANTIFEED.NS",
       "AWL.NS",
       "BAJAJHFL.NS",
@@ -397,11 +414,9 @@
       "BPCL.NS",
       "BRITANNIA.NS",
       "BSOFT.NS",
-      "CANBK.NS",
       "CANFINHOME.NS",
       "CANHLIFE.NS",
       "CAPLIPOINT.NS",
-      "CARBORUNIV.NS",
       "CCL.NS",
       "CESC.NS",
       "CGPOWER.NS",
@@ -415,7 +430,6 @@
       "COLPAL.NS",
       "CONCOR.NS",
       "CONCORDBIO.NS",
-      "COROMANDEL.NS",
       "CREDITACC.NS",
       "CRISIL.NS",
       "CROMPTON.NS",
@@ -426,11 +440,9 @@
       "DMART.NS",
       "ECLERX.NS",
       "EIDPARRY.NS",
-      "ELECON.NS",
       "ELGIEQUIP.NS",
       "EMBASSY.NS",
       "EMMVEE.NS",
-      "ENRIN.NS",
       "ESCORTS.NS",
       "FACT.NS",
       "FIRSTCRY.NS",
@@ -443,13 +455,12 @@
       "GMDCLTD.NS",
       "GODFRYPHLP.NS",
       "GODREJCP.NS",
-      "GODREJIND.NS",
       "GPIL.NS",
       "GRAVITA.NS",
       "GRSE.NS",
       "HAVELLS.NS",
+      "HBLENGINE.NS",
       "HDBFS.NS",
-      "HDFCLIFE.NS",
       "HEXT.NS",
       "HINDALCO.NS",
       "HINDCOPPER.NS",
@@ -470,7 +481,6 @@
       "INDIACEM.NS",
       "INDIAMART.NS",
       "INDUSTOWER.NS",
-      "INFY.NS",
       "INOXWIND.NS",
       "INTELLECT.NS",
       "IOB.NS",
@@ -483,13 +493,10 @@
       "JAINREC.NS",
       "JBMA.NS",
       "JINDALSAW.NS",
-      "JINDALSTEL.NS",
       "JIOFIN.NS",
       "JKTYRE.NS",
       "JMFINANCIL.NS",
       "JPPOWER.NS",
-      "JSL.NS",
-      "JSWCEMENT.NS",
       "JSWENERGY.NS",
       "JUBLFOOD.NS",
       "JUBLINGREA.NS",
@@ -501,7 +508,6 @@
       "KIRLOSENG.NS",
       "KPITTECH.NS",
       "KSB.NS",
-      "LICI.NS",
       "LLOYDSME.NS",
       "LTF.NS",
       "LUPIN.NS",
@@ -511,7 +517,6 @@
       "MFSL.NS",
       "MGL.NS",
       "MMTC.NS",
-      "MRF.NS",
       "MRPL.NS",
       "MTARTECH.NS",
       "MUTHOOTFIN.NS",
@@ -522,15 +527,12 @@
       "NBCC.NS",
       "NCC.NS",
       "NESTLEIND.NS",
-      "NETWEB.NS",
-      "NHPC.NS",
       "NIACL.NS",
       "NLCINDIA.NS",
       "NMDC.NS",
       "NSLNISP.NS",
       "NTPC.NS",
       "NTPCGREEN.NS",
-      "OFSS.NS",
       "OIL.NS",
       "OLAELEC.NS",
       "OLECTRA.NS",
@@ -566,8 +568,6 @@
       "SCI.NS",
       "SHRIRAMFIN.NS",
       "SJVN.NS",
-      "SOBHA.NS",
-      "SRF.NS",
       "SUMICHEM.NS",
       "SUNDARMFIN.NS",
       "SUPREMEIND.NS",
@@ -631,12 +631,14 @@
       "ANTHEM.NS",
       "APARINDS.NS",
       "ASTERDM.NS",
+      "AUBANK.NS",
       "AUROPHARMA.NS",
       "BALKRISIND.NS",
       "BANKINDIA.NS",
       "BHEL.NS",
       "BLUESTARCO.NS",
       "COFORGE.NS",
+      "COROMANDEL.NS",
       "DIXON.NS",
       "ENDURANCE.NS",
       "EXIDEIND.NS",
@@ -645,6 +647,7 @@
       "GLAXO.NS",
       "GLENMARK.NS",
       "GMRAIRPORT.NS",
+      "GODREJIND.NS",
       "GODREJPROP.NS",
       "GROWW.NS",
       "GVT&D.NS",
@@ -659,6 +662,7 @@
       "IREDA.NS",
       "ITCHOTELS.NS",
       "JKCEMENT.NS",
+      "JSL.NS",
       "JSWINFRA.NS",
       "KALYANKJIL.NS",
       "KPRMILL.NS",
@@ -666,6 +670,7 @@
       "LENSKART.NS",
       "LGEINDIA.NS",
       "LICHSGFIN.NS",
+      "LICI.NS",
       "LINDEINDIA.NS",
       "LODHA.NS",
       "LTTS.NS",
@@ -677,10 +682,13 @@
       "MEESHO.NS",
       "MOTILALOFS.NS",
       "MPHASIS.NS",
+      "MRF.NS",
       "NAUKRI.NS",
       "NH.NS",
+      "NHPC.NS",
       "NYKAA.NS",
       "OBEROIRLTY.NS",
+      "OFSS.NS",
       "PAYTM.NS",
       "PERSISTENT.NS",
       "PETRONET.NS",
@@ -688,6 +696,7 @@
       "PRESTIGE.NS",
       "RADICO.NS",
       "SHREECEM.NS",
+      "SRF.NS",
       "TATACOMM.NS",
       "UNITDSPR.NS",
       "UNOMINDA.NS"
@@ -699,7 +708,6 @@
       "ASHOKLEY.NS",
       "ASTRAL.NS",
       "ATGL.NS",
-      "AUBANK.NS",
       "BAJAJHFL.NS",
       "BDL.NS",
       "BERGEPAINT.NS",
@@ -709,7 +717,6 @@
       "COCHINSHIP.NS",
       "COLPAL.NS",
       "CONCOR.NS",
-      "COROMANDEL.NS",
       "CRISIL.NS",
       "DABUR.NS",
       "DALBHARAT.NS",
@@ -719,7 +726,6 @@
       "FORTIS.NS",
       "GICRE.NS",
       "GODFRYPHLP.NS",
-      "GODREJIND.NS",
       "HAVELLS.NS",
       "HDBFS.NS",
       "HEXT.NS",
@@ -730,24 +736,19 @@
       "INDUSTOWER.NS",
       "IOB.NS",
       "IRCTC.NS",
-      "JSL.NS",
       "JSWENERGY.NS",
       "JUBLFOOD.NS",
       "KEI.NS",
-      "LICI.NS",
       "LLOYDSME.NS",
       "LTF.NS",
       "LUPIN.NS",
       "M&MFIN.NS",
       "MFSL.NS",
-      "MRF.NS",
       "NAM-INDIA.NS",
       "NATIONALUM.NS",
-      "NHPC.NS",
       "NLCINDIA.NS",
       "NMDC.NS",
       "NTPCGREEN.NS",
-      "OFSS.NS",
       "OIL.NS",
       "PAGEIND.NS",
       "PATANJALI.NS",
@@ -760,7 +761,6 @@
       "SAIL.NS",
       "SBICARD.NS",
       "SCHAEFFLER.NS",
-      "SRF.NS",
       "SUNDARMFIN.NS",
       "SUPREMEIND.NS",
       "SUZLON.NS",
@@ -784,6 +784,7 @@
       "ABBOTINDIA.NS",
       "ABCAPITAL.NS",
       "ABDL.NS",
+      "ABREL.NS",
       "ACE.NS",
       "ACMESOLAR.NS",
       "ACUTAAS.NS",
@@ -802,6 +803,7 @@
       "ASAHIINDIA.NS",
       "ASTERDM.NS",
       "ATHERENERG.NS",
+      "AUBANK.NS",
       "AUROPHARMA.NS",
       "AZAD.NS",
       "BALKRISIND.NS",
@@ -814,6 +816,7 @@
       "BLUESTARCO.NS",
       "BRIGADE.NS",
       "CAMS.NS",
+      "CARBORUNIV.NS",
       "CARTRADE.NS",
       "CASTROLIND.NS",
       "CDSL.NS",
@@ -826,6 +829,7 @@
       "CLEANMAX.NS",
       "COFORGE.NS",
       "COHANCE.NS",
+      "COROMANDEL.NS",
       "CPPLUS.NS",
       "CRAFTSMAN.NS",
       "CUB.NS",
@@ -838,6 +842,7 @@
       "DIXON.NS",
       "DOMS.NS",
       "EIHOTEL.NS",
+      "ELECON.NS",
       "EMAMILTD.NS",
       "EMCURE.NS",
       "ENDURANCE.NS",
@@ -854,12 +859,12 @@
       "GLAXO.NS",
       "GLENMARK.NS",
       "GMRAIRPORT.NS",
+      "GODREJIND.NS",
       "GODREJPROP.NS",
       "GRANULES.NS",
       "GRAPHITE.NS",
       "GROWW.NS",
       "GVT&D.NS",
-      "HBLENGINE.NS",
       "HEGAM.NS",
       "HEROMOTOCO.NS",
       "HFCL.NS",
@@ -878,6 +883,8 @@
       "ITCHOTELS.NS",
       "J&KBANK.NS",
       "JKCEMENT.NS",
+      "JSL.NS",
+      "JSWCEMENT.NS",
       "JSWINFRA.NS",
       "JYOTICNC.NS",
       "KAJARIACER.NS",
@@ -893,6 +900,7 @@
       "LENSKART.NS",
       "LGEINDIA.NS",
       "LICHSGFIN.NS",
+      "LICI.NS",
       "LINDEINDIA.NS",
       "LODHA.NS",
       "LTFOODS.NS",
@@ -906,15 +914,19 @@
       "MINDACORP.NS",
       "MOTILALOFS.NS",
       "MPHASIS.NS",
+      "MRF.NS",
       "MSUMI.NS",
       "NAUKRI.NS",
       "NAVINFLUOR.NS",
+      "NETWEB.NS",
       "NEULANDLAB.NS",
       "NH.NS",
+      "NHPC.NS",
       "NUVAMA.NS",
       "NUVOCO.NS",
       "NYKAA.NS",
       "OBEROIRLTY.NS",
+      "OFSS.NS",
       "PARADEEP.NS",
       "PAYTM.NS",
       "PERSISTENT.NS",
@@ -942,7 +954,9 @@
       "SHRIPISTON.NS",
       "SHYAMMETL.NS",
       "SIGNATURE.NS",
+      "SOBHA.NS",
       "SONACOMS.NS",
+      "SRF.NS",
       "STARHEALTH.NS",
       "STLTECH.NS",
       "SUNTV.NS",
@@ -966,7 +980,6 @@
       "AADHARHFC.NS",
       "AARTIIND.NS",
       "AAVAS.NS",
-      "ABREL.NS",
       "ABSLAMC.NS",
       "ACC.NS",
       "AFCONS.NS",
@@ -981,7 +994,6 @@
       "ASTRAL.NS",
       "ATGL.NS",
       "ATUL.NS",
-      "AUBANK.NS",
       "AVANTIFEED.NS",
       "AWL.NS",
       "BAJAJHFL.NS",
@@ -999,7 +1011,6 @@
       "CANFINHOME.NS",
       "CANHLIFE.NS",
       "CAPLIPOINT.NS",
-      "CARBORUNIV.NS",
       "CCL.NS",
       "CESC.NS",
       "CHAMBLFERT.NS",
@@ -1011,7 +1022,6 @@
       "COLPAL.NS",
       "CONCOR.NS",
       "CONCORDBIO.NS",
-      "COROMANDEL.NS",
       "CREDITACC.NS",
       "CRISIL.NS",
       "CROMPTON.NS",
@@ -1020,7 +1030,6 @@
       "DEEPAKNTR.NS",
       "ECLERX.NS",
       "EIDPARRY.NS",
-      "ELECON.NS",
       "ELGIEQUIP.NS",
       "EMBASSY.NS",
       "EMMVEE.NS",
@@ -1035,11 +1044,11 @@
       "GILLETTE.NS",
       "GMDCLTD.NS",
       "GODFRYPHLP.NS",
-      "GODREJIND.NS",
       "GPIL.NS",
       "GRAVITA.NS",
       "GRSE.NS",
       "HAVELLS.NS",
+      "HBLENGINE.NS",
       "HDBFS.NS",
       "HEXT.NS",
       "HINDCOPPER.NS",
@@ -1070,8 +1079,6 @@
       "JKTYRE.NS",
       "JMFINANCIL.NS",
       "JPPOWER.NS",
-      "JSL.NS",
-      "JSWCEMENT.NS",
       "JSWENERGY.NS",
       "JUBLFOOD.NS",
       "JUBLINGREA.NS",
@@ -1083,7 +1090,6 @@
       "KIRLOSENG.NS",
       "KPITTECH.NS",
       "KSB.NS",
-      "LICI.NS",
       "LLOYDSME.NS",
       "LTF.NS",
       "LUPIN.NS",
@@ -1092,7 +1098,6 @@
       "MFSL.NS",
       "MGL.NS",
       "MMTC.NS",
-      "MRF.NS",
       "MRPL.NS",
       "MTARTECH.NS",
       "NAM-INDIA.NS",
@@ -1101,14 +1106,11 @@
       "NAVA.NS",
       "NBCC.NS",
       "NCC.NS",
-      "NETWEB.NS",
-      "NHPC.NS",
       "NIACL.NS",
       "NLCINDIA.NS",
       "NMDC.NS",
       "NSLNISP.NS",
       "NTPCGREEN.NS",
-      "OFSS.NS",
       "OIL.NS",
       "OLAELEC.NS",
       "OLECTRA.NS",
@@ -1139,8 +1141,6 @@
       "SCHNEIDER.NS",
       "SCI.NS",
       "SJVN.NS",
-      "SOBHA.NS",
-      "SRF.NS",
       "SUMICHEM.NS",
       "SUNDARMFIN.NS",
       "SUPREMEIND.NS",
@@ -1190,6 +1190,7 @@
   "Nifty Smallcap 250": {
     "above": [
       "ABDL.NS",
+      "ABREL.NS",
       "ACE.NS",
       "ACMESOLAR.NS",
       "ACUTAAS.NS",
@@ -1210,6 +1211,7 @@
       "BEML.NS",
       "BRIGADE.NS",
       "CAMS.NS",
+      "CARBORUNIV.NS",
       "CARTRADE.NS",
       "CASTROLIND.NS",
       "CDSL.NS",
@@ -1232,6 +1234,7 @@
       "DEVYANI.NS",
       "DOMS.NS",
       "EIHOTEL.NS",
+      "ELECON.NS",
       "EMAMILTD.NS",
       "EMCURE.NS",
       "ENGINERSIN.NS",
@@ -1243,7 +1246,6 @@
       "GLAND.NS",
       "GRANULES.NS",
       "GRAPHITE.NS",
-      "HBLENGINE.NS",
       "HEGAM.NS",
       "HFCL.NS",
       "HONASA.NS",
@@ -1251,6 +1253,7 @@
       "IIFL.NS",
       "INOXINDIA.NS",
       "J&KBANK.NS",
+      "JSWCEMENT.NS",
       "JYOTICNC.NS",
       "KAJARIACER.NS",
       "KARURVYSYA.NS",
@@ -1263,6 +1266,7 @@
       "MINDACORP.NS",
       "MSUMI.NS",
       "NAVINFLUOR.NS",
+      "NETWEB.NS",
       "NEULANDLAB.NS",
       "NUVAMA.NS",
       "NUVOCO.NS",
@@ -1286,6 +1290,7 @@
       "SHRIPISTON.NS",
       "SHYAMMETL.NS",
       "SIGNATURE.NS",
+      "SOBHA.NS",
       "SONACOMS.NS",
       "STARHEALTH.NS",
       "STLTECH.NS",
@@ -1307,7 +1312,6 @@
       "AADHARHFC.NS",
       "AARTIIND.NS",
       "AAVAS.NS",
-      "ABREL.NS",
       "ABSLAMC.NS",
       "ACC.NS",
       "AFCONS.NS",
@@ -1327,7 +1331,6 @@
       "CANFINHOME.NS",
       "CANHLIFE.NS",
       "CAPLIPOINT.NS",
-      "CARBORUNIV.NS",
       "CCL.NS",
       "CESC.NS",
       "CHAMBLFERT.NS",
@@ -1341,7 +1344,6 @@
       "DEEPAKNTR.NS",
       "ECLERX.NS",
       "EIDPARRY.NS",
-      "ELECON.NS",
       "ELGIEQUIP.NS",
       "EMMVEE.NS",
       "FIRSTCRY.NS",
@@ -1353,6 +1355,7 @@
       "GPIL.NS",
       "GRAVITA.NS",
       "GRSE.NS",
+      "HBLENGINE.NS",
       "HOMEFIRST.NS",
       "HONAUT.NS",
       "HSCL.NS",
@@ -1374,7 +1377,6 @@
       "JKTYRE.NS",
       "JMFINANCIL.NS",
       "JPPOWER.NS",
-      "JSWCEMENT.NS",
       "JUBLINGREA.NS",
       "JWL.NS",
       "KAYNES.NS",
@@ -1392,7 +1394,6 @@
       "NAVA.NS",
       "NBCC.NS",
       "NCC.NS",
-      "NETWEB.NS",
       "NIACL.NS",
       "NSLNISP.NS",
       "OLAELEC.NS",
@@ -1413,7 +1414,6 @@
       "SCHNEIDER.NS",
       "SCI.NS",
       "SJVN.NS",
-      "SOBHA.NS",
       "SUMICHEM.NS",
       "SWANCORP.NS",
       "TARIL.NS",
@@ -1470,8 +1470,10 @@
   },
   "NIFTY BANK": {
     "above": [
+      "AUBANK.NS",
       "AXISBANK.NS",
       "BANKBARODA.NS",
+      "CANBK.NS",
       "FEDERALBNK.NS",
       "HDFCBANK.NS",
       "ICICIBANK.NS",
@@ -1483,8 +1485,6 @@
       "UNIONBANK.NS"
     ],
     "below": [
-      "AUBANK.NS",
-      "CANBK.NS",
       "YESBANK.NS"
     ],
     "new_stock": []
@@ -1497,6 +1497,7 @@
       "BSE.NS",
       "CHOLAFIN.NS",
       "HDFCBANK.NS",
+      "HDFCLIFE.NS",
       "ICICIBANK.NS",
       "ICICIGI.NS",
       "KOTAKBANK.NS",
@@ -1505,7 +1506,6 @@
       "SBIN.NS"
     ],
     "below": [
-      "HDFCLIFE.NS",
       "JIOFIN.NS",
       "MFSL.NS",
       "MUTHOOTFIN.NS",
@@ -1569,21 +1569,19 @@
     "above": [
       "COFORGE.NS",
       "HCLTECH.NS",
+      "INFY.NS",
       "MPHASIS.NS",
+      "OFSS.NS",
       "PERSISTENT.NS",
       "TCS.NS",
       "TECHM.NS",
       "WIPRO.NS"
     ],
-    "below": [
-      "INFY.NS",
-      "OFSS.NS"
-    ],
+    "below": [],
     "new_stock": []
   },
   "NIFTY MEDIA": {
     "above": [
-      "MPSLTD.NS",
       "NAZARA.NS",
       "PVRINOX.NS",
       "SAREGAMA.NS",
@@ -1592,6 +1590,7 @@
     ],
     "below": [
       "DBCORP.NS",
+      "MPSLTD.NS",
       "NETWORK18.NS",
       "PFOCUS.NS",
       "ZEEL.NS"
@@ -1600,6 +1599,8 @@
   },
   "NIFTY METAL": {
     "above": [
+      "JINDALSTEL.NS",
+      "JSL.NS",
       "JSWSTEEL.NS"
     ],
     "below": [
@@ -1608,8 +1609,6 @@
       "HINDALCO.NS",
       "HINDCOPPER.NS",
       "HINDZINC.NS",
-      "JINDALSTEL.NS",
-      "JSL.NS",
       "LLOYDSME.NS",
       "NATIONALUM.NS",
       "NMDC.NS",
@@ -1669,6 +1668,7 @@
     "above": [
       "BANKBARODA.NS",
       "BANKINDIA.NS",
+      "CANBK.NS",
       "CENTRALBK.NS",
       "INDIANB.NS",
       "MAHABANK.NS",
@@ -1677,7 +1677,6 @@
       "UNIONBANK.NS"
     ],
     "below": [
-      "CANBK.NS",
       "IOB.NS",
       "PSB.NS",
       "UCOBANK.NS"
@@ -1686,18 +1685,18 @@
   },
   "NIFTY REALTY": {
     "above": [
+      "ABREL.NS",
       "BRIGADE.NS",
       "DLF.NS",
       "GODREJPROP.NS",
       "LODHA.NS",
       "OBEROIRLTY.NS",
       "PHOENIXLTD.NS",
-      "PRESTIGE.NS"
+      "PRESTIGE.NS",
+      "SOBHA.NS"
     ],
     "below": [
-      "ABREL.NS",
-      "ANANTRAJ.NS",
-      "SOBHA.NS"
+      "ANANTRAJ.NS"
     ],
     "new_stock": []
   },
@@ -1752,9 +1751,11 @@
       "AEGISLOG.NS",
       "BHEL.NS",
       "CASTROLIND.NS",
+      "ENRIN.NS",
       "GAIL.NS",
       "GVT&D.NS",
       "HINDPETRO.NS",
+      "NHPC.NS",
       "PETRONET.NS",
       "POWERINDIA.NS",
       "RELIANCE.NS",
@@ -1768,7 +1769,6 @@
       "CESC.NS",
       "CGPOWER.NS",
       "COALINDIA.NS",
-      "ENRIN.NS",
       "IGL.NS",
       "INOXWIND.NS",
       "IOC.NS",
@@ -1776,7 +1776,6 @@
       "JSWENERGY.NS",
       "MGL.NS",
       "NAVA.NS",
-      "NHPC.NS",
       "NLCINDIA.NS",
       "NTPC.NS",
       "NTPCGREEN.NS",
@@ -1830,11 +1829,11 @@
   },
   "Agrochemicals & Fertilisers": {
     "above": [
+      "COROMANDEL.NS",
       "DEEPAKFERT.NS"
     ],
     "below": [
       "BAYERCROP.NS",
-      "COROMANDEL.NS",
       "DHANUKA.NS",
       "GSFC.NS",
       "RALLIS.NS",
@@ -1884,7 +1883,6 @@
       "SANSERA.NS",
       "SONACOMS.NS",
       "SUNDRMFAST.NS",
-      "SUPRAJIT.NS",
       "TALBROAUTO.NS",
       "UNOMINDA.NS"
     ],
@@ -1893,6 +1891,7 @@
       "BHARATFORG.NS",
       "CIEINDIA.NS",
       "SCHAEFFLER.NS",
+      "SUPRAJIT.NS",
       "TIINDIA.NS",
       "ZFCVINDIA.NS"
     ],
@@ -1955,6 +1954,7 @@
       "ABB.NS",
       "APARINDS.NS",
       "BHEL.NS",
+      "CARBORUNIV.NS",
       "ISGEC.NS",
       "JYOTICNC.NS",
       "LT.NS",
@@ -1965,7 +1965,6 @@
     "below": [
       "AIAENG.NS",
       "BEL.NS",
-      "CARBORUNIV.NS",
       "CGPOWER.NS",
       "CUMMINSIND.NS",
       "ELGIEQUIP.NS",
@@ -2028,13 +2027,13 @@
   },
   "Copper": {
     "above": [
-      "BHAGYANGR.NS",
-      "PRECWIRE.NS"
+      "BHAGYANGR.NS"
     ],
     "below": [
       "ADANIENT.NS",
       "HINDALCO.NS",
-      "HINDCOPPER.NS"
+      "HINDCOPPER.NS",
+      "PRECWIRE.NS"
     ],
     "new_stock": []
   },
@@ -2053,12 +2052,12 @@
   "Data Centre and AI": {
     "above": [
       "E2E.NS",
+      "NETWEB.NS",
       "TATACOMM.NS"
     ],
     "below": [
       "ANANTRAJ.NS",
       "AURIONPRO.NS",
-      "NETWEB.NS",
       "SCHNEIDER.NS",
       "TECHNOE.NS"
     ],
@@ -2232,7 +2231,8 @@
   "Housing Finance": {
     "above": [
       "LICHSGFIN.NS",
-      "PNBHOUSING.NS"
+      "PNBHOUSING.NS",
+      "REPCOHOME.NS"
     ],
     "below": [
       "AADHARHFC.NS",
@@ -2243,13 +2243,13 @@
       "HOMEFIRST.NS",
       "HUDCO.NS",
       "INDIASHLTR.NS",
-      "REPCOHOME.NS",
       "SAMMAANCAP.NS"
     ],
     "new_stock": []
   },
   "IT Hardware & Peripherals": {
     "above": [
+      "CONTROLPR.NS",
       "DCI.NS",
       "EBGNG.NS",
       "ESCONET.NS",
@@ -2257,7 +2257,6 @@
       "SMARTLINK.NS"
     ],
     "below": [
-      "CONTROLPR.NS",
       "TVSELECT.NS"
     ],
     "new_stock": []
@@ -2266,7 +2265,10 @@
     "above": [
       "COFORGE.NS",
       "HCLTECH.NS",
+      "INFY.NS",
+      "LTM.NS",
       "MPHASIS.NS",
+      "OFSS.NS",
       "PERSISTENT.NS",
       "TCS.NS",
       "TECHM.NS",
@@ -2274,11 +2276,8 @@
       "ZENSARTECH.NS"
     ],
     "below": [
-      "INFY.NS",
       "KPITTECH.NS",
-      "LTM.NS",
-      "NEWGEN.NS",
-      "OFSS.NS"
+      "NEWGEN.NS"
     ],
     "new_stock": []
   },
@@ -2316,12 +2315,12 @@
   },
   "Life Insurance": {
     "above": [
+      "HDFCLIFE.NS",
+      "LICI.NS",
       "SBILIFE.NS"
     ],
     "below": [
-      "HDFCLIFE.NS",
       "ICICILIFE.NS",
-      "LICI.NS",
       "MFSL.NS"
     ],
     "new_stock": []
@@ -2351,11 +2350,11 @@
   "Luxury": {
     "above": [
       "ETHOSLTD.NS",
-      "LANDMARK.NS",
       "TITAN.NS",
       "TRENT.NS"
     ],
     "below": [
+      "LANDMARK.NS",
       "METROBRAND.NS",
       "PAGEIND.NS",
       "SULA.NS"
@@ -2392,13 +2391,13 @@
   },
   "Metals & Mining": {
     "above": [
+      "JINDALSTEL.NS",
+      "JSL.NS",
       "JSWSTEEL.NS"
     ],
     "below": [
       "COALINDIA.NS",
       "HINDALCO.NS",
-      "JINDALSTEL.NS",
-      "JSL.NS",
       "LLOYDSME.NS",
       "NMDC.NS",
       "SAIL.NS",
@@ -2487,6 +2486,7 @@
     "above": [
       "BANKBARODA.NS",
       "BANKINDIA.NS",
+      "CANBK.NS",
       "CENTRALBK.NS",
       "INDIANB.NS",
       "MAHABANK.NS",
@@ -2495,7 +2495,6 @@
       "UNIONBANK.NS"
     ],
     "below": [
-      "CANBK.NS",
       "IOB.NS",
       "PSB.NS",
       "UCOBANK.NS"
@@ -2504,10 +2503,10 @@
   },
   "PVC Pipes & Plumbing": {
     "above": [
+      "APOLLOPIPE.NS",
       "PRINCEPIPE.NS"
     ],
     "below": [
-      "APOLLOPIPE.NS",
       "ASTRAL.NS",
       "FINPIPE.NS",
       "JINDALPOLY.NS",
@@ -2625,15 +2624,15 @@
   },
   "Power Generation": {
     "above": [
-      "ADANIPOWER.NS"
+      "ADANIPOWER.NS",
+      "ENRIN.NS",
+      "NHPC.NS"
     ],
     "below": [
       "CESC.NS",
-      "ENRIN.NS",
       "JPPOWER.NS",
       "JSWENERGY.NS",
       "NAVA.NS",
-      "NHPC.NS",
       "NLCINDIA.NS",
       "NTPC.NS",
       "RPOWER.NS",
@@ -2648,28 +2647,29 @@
   "Power T&D": {
     "above": [
       "APARINDS.NS",
+      "ENRIN.NS",
       "GVT&D.NS",
       "KPIL.NS",
       "POWERINDIA.NS",
       "QPOWER.NS",
       "SIEMENS.NS",
-      "SKIPPER.NS"
+      "SKIPPER.NS",
+      "VOLTAMP.NS"
     ],
     "below": [
       "ADANIENSOL.NS",
       "CGPOWER.NS",
-      "ENRIN.NS",
       "GENUSPOWER.NS",
       "KEC.NS",
       "POWERGRID.NS",
       "SCHNEIDER.NS",
-      "TRANSRAILL.NS",
-      "VOLTAMP.NS"
+      "TRANSRAILL.NS"
     ],
     "new_stock": []
   },
   "Private Banking": {
     "above": [
+      "AUBANK.NS",
       "AXISBANK.NS",
       "FEDERALBNK.NS",
       "HDFCBANK.NS",
@@ -2682,7 +2682,6 @@
       "RBLBANK.NS"
     ],
     "below": [
-      "AUBANK.NS",
       "BANDHANBNK.NS",
       "YESBANK.NS"
     ],
@@ -2721,6 +2720,7 @@
   },
   "Real Estate & Realty": {
     "above": [
+      "ABREL.NS",
       "BRIGADE.NS",
       "DLF.NS",
       "GODREJPROP.NS",
@@ -2728,23 +2728,22 @@
       "OBEROIRLTY.NS",
       "PHOENIXLTD.NS",
       "PRESTIGE.NS",
-      "SIGNATURE.NS"
+      "SIGNATURE.NS",
+      "SOBHA.NS"
     ],
     "below": [
-      "ABREL.NS",
-      "ANANTRAJ.NS",
-      "SOBHA.NS"
+      "ANANTRAJ.NS"
     ],
     "new_stock": []
   },
   "Renewable Energy Generation": {
     "above": [
-      "ADANIGREEN.NS"
+      "ADANIGREEN.NS",
+      "NHPC.NS"
     ],
     "below": [
       "INOXWIND.NS",
       "JSWENERGY.NS",
-      "NHPC.NS",
       "NTPC.NS",
       "NTPCGREEN.NS",
       "SJVN.NS",
@@ -2828,7 +2827,8 @@
     "above": [
       "FINEORG.NS",
       "NAVINFLUOR.NS",
-      "PIDILITIND.NS"
+      "PIDILITIND.NS",
+      "SRF.NS"
     ],
     "below": [
       "AARTIIND.NS",
@@ -2836,8 +2836,7 @@
       "DEEPAKNTR.NS",
       "DIAMINESQ.NS",
       "HSCL.NS",
-      "PIIND.NS",
-      "SRF.NS"
+      "PIIND.NS"
     ],
     "new_stock": []
   },
@@ -2945,16 +2944,16 @@
       "APOLLOTYRE.NS",
       "BALKRISIND.NS",
       "CEATLTD.NS",
+      "MRF.NS",
       "TVSSRICHAK.NS"
     ],
     "below": [
+      "GOODYEAR.NS",
       "JKTYRE.NS",
       "MODIRUBBER.NS",
-      "MRF.NS",
       "TOLINS.NS"
     ],
     "new_stock": [
-      "GOODYEAR.NS",
       "VIAZ.NS"
     ]
   },
@@ -2969,11 +2968,10 @@
       "JISLJALEQS.NS",
       "KIRLOSBROS.NS",
       "KSB.NS",
-      "SHAKTIPUMP.NS"
-    ],
-    "new_stock": [
+      "SHAKTIPUMP.NS",
       "WPIL.NS"
-    ]
+    ],
+    "new_stock": []
   },
   "Wealth Management": {
     "above": [
@@ -2989,6 +2987,7 @@
     "above": [
       "BLUESTARCO.NS",
       "BOROLTD.NS",
+      "HAWKINCOOK.NS",
       "LGEINDIA.NS",
       "ORIENTELEC.NS",
       "STOVEKRAFT.NS"
@@ -3008,21 +3007,19 @@
       "VOLTAS.NS",
       "WHIRLPOOL.NS"
     ],
-    "new_stock": [
-      "HAWKINCOOK.NS"
-    ]
+    "new_stock": []
   },
   "Wires and Cables": {
     "above": [
       "APARINDS.NS",
-      "FINCABLES.NS",
-      "UNIVCABLES.NS"
+      "FINCABLES.NS"
     ],
     "below": [
       "BANSALWIRE.NS",
       "KEI.NS",
       "POLYCAB.NS",
       "RRKABEL.NS",
+      "UNIVCABLES.NS",
       "VGUARD.NS"
     ],
     "new_stock": []

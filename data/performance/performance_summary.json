@@ -471,8 +471,8 @@
     "RS (20D)":-6.61,
     "RS (50D)":-11.17,
     "rs_raw_score":3.02,
-    "RS Rating":54,
-    "IBD RS Rating":54
+    "RS Rating":53,
+    "IBD RS Rating":53
   },
   {
     "Theme\/Index":"Capital Market",
@@ -850,9 +850,9 @@
     "RS (10D)":0.48,
     "RS (20D)":-4.44,
     "RS (50D)":3.45,
-    "rs_raw_score":2.62,
-    "RS Rating":51,
-    "IBD RS Rating":51
+    "rs_raw_score":3.03,
+    "RS Rating":54,
+    "IBD RS Rating":54
   },
   {
     "Theme\/Index":"Jewellery & Gold",
@@ -1744,8 +1744,8 @@
     "RS (20D)":-2.14,
     "RS (50D)":-7.33,
     "rs_raw_score":2.97,
-    "RS Rating":53,
-    "IBD RS Rating":53
+    "RS Rating":52,
+    "IBD RS Rating":52
   },
   {
     "Theme\/Index":"Nifty 50",
@@ -1801,8 +1801,8 @@
     "RS (20D)":-1.79,
     "RS (50D)":-4.28,
     "rs_raw_score":2.89,
-    "RS Rating":52,
-    "IBD RS Rating":52
+    "RS Rating":51,
+    "IBD RS Rating":51
   },
   {
     "Theme\/Index":"Nifty Smallcap 250",

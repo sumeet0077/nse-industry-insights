@@ -1206,10 +1206,21 @@ validate("Cross-Dataset Date Alignment & Theme Parity", (errors) => {
     const hRows = h1y.sessions?.[expectedDate] || [];
     const hByLower = new Map<string, any[]>(hRows.map((r: any[]) => [String(r[0] || "").toLowerCase(), r]));
 
+    const n50Path = path.join(DATA_DIR, "breadth", "market_breadth_nifty50.json");
+    const n50Dates = new Set<string>(
+        fs.existsSync(n50Path) ? JSON.parse(fs.readFileSync(n50Path, "utf-8")).map((r: any) => String(r.Date || "")) : []
+    );
+
     for (const cfg of ALL_CONFIGS) {
         const breadthPath = path.join(DATA_DIR, "breadth", `${cfg.dataFile}.json`);
         if (fs.existsSync(breadthPath)) {
             const bArr = JSON.parse(fs.readFileSync(breadthPath, "utf-8"));
+            if (Array.isArray(bArr) && n50Dates.size > 0) {
+                const extraDates = bArr.filter((r: any) => !n50Dates.has(String(r.Date || ""))).map((r: any) => r.Date);
+                if (extraDates.length > 0) {
+                    errors.push(`Non-NSE holiday/phantom dates in breadth/${cfg.dataFile}.json: ${extraDates.join(", ")}`);
+                }
+            }
             const bLast = Array.isArray(bArr) && bArr.length > 0 ? bArr[bArr.length - 1] : null;
             if (!bLast?.Date) {
                 errors.push(`breadth/${cfg.dataFile}.json missing latest Date`);

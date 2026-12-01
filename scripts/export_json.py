@@ -40,11 +40,16 @@ def export_performance_summary(output_dir: Path, source_dir: Path):
     nifty_20d_price = 0
     nifty_50d_price = 0
     
+    master_dates = None
     if baseline_file.exists():
         try:
             b_df = pd.read_csv(baseline_file)
             if not b_df.empty and 'Index_Close' in b_df.columns:
                 b_df['Date'] = pd.to_datetime(b_df['Date'])
+                if hasattr(b_df['Date'].dt, 'tz') and b_df['Date'].dt.tz is not None:
+                    b_df['Date'] = b_df['Date'].dt.tz_localize(None)
+                b_df = b_df.sort_values('Date').drop_duplicates(subset=['Date'], keep='last')
+                master_dates = pd.DatetimeIndex(b_df['Date'])
                 if len(b_df) >= 1:
                     nifty_latest_price = b_df.iloc[-1]['Index_Close']
                 if len(b_df) >= 6:
@@ -118,6 +123,11 @@ def export_performance_summary(output_dir: Path, source_dir: Path):
             df['Date'] = pd.to_datetime(df['Date'])
             if hasattr(df['Date'].dt, 'tz') and df['Date'].dt.tz is not None:
                 df['Date'] = df['Date'].dt.tz_localize(None)
+            df = df.sort_values('Date').drop_duplicates(subset=['Date'], keep='last')
+            if master_dates is not None and not master_dates.empty:
+                df_cal = df[df['Date'].isin(master_dates)]
+                if not df_cal.empty:
+                    df = df_cal
             latest = df.iloc[-1]
             current_price = latest['Index_Close']
             current_date = latest['Date']
@@ -141,73 +151,37 @@ def export_performance_summary(output_dir: Path, source_dir: Path):
                 else:
                     row[p_name] = None
                     
-            # RS (5D)
-            row["RS (5D)"] = None
-            if current_price > 0 and nifty_latest_price > 0 and nifty_5d_price > 0:
-                if len(df) >= 6:
-                    asset_5d_price = df.iloc[-6]['Index_Close']
-                    if asset_5d_price > 0:
-                        current_ratio = current_price / nifty_latest_price
-                        past_ratio = asset_5d_price / nifty_5d_price
-                        rs_val = ((current_ratio - past_ratio) / past_ratio) * 100
-                        row["RS (5D)"] = None if pd.isna(rs_val) else round(rs_val, 2)
+            aligned_df = (
+                df.set_index('Date').reindex(master_dates)
+                if (master_dates is not None and not master_dates.empty)
+                else df
+            )
+            n_bars = len(aligned_df)
+            aligned_curr = aligned_df.iloc[-1]['Index_Close'] if n_bars >= 1 else np.nan
+            cur_for_rs = float(aligned_curr) if (pd.notna(aligned_curr) and aligned_curr > 0) else current_price
 
-            # RS (10D)
-            row["RS (10D)"] = None
-            if current_price > 0 and nifty_latest_price > 0 and nifty_10d_price > 0:
-                if len(df) >= 11:
-                    asset_10d_price = df.iloc[-11]['Index_Close']
-                    if asset_10d_price > 0:
-                        current_ratio = current_price / nifty_latest_price
-                        past_ratio = asset_10d_price / nifty_10d_price
+            for rs_label, offset, nifty_past in (
+                ("RS (5D)", 6, nifty_5d_price),
+                ("RS (10D)", 11, nifty_10d_price),
+                ("RS (20D)", 21, nifty_20d_price),
+                ("RS (50D)", 51, nifty_50d_price),
+            ):
+                row[rs_label] = None
+                if cur_for_rs > 0 and nifty_latest_price > 0 and nifty_past > 0 and n_bars >= offset:
+                    past_px = aligned_df.iloc[-offset]['Index_Close']
+                    if pd.notna(past_px) and past_px > 0:
+                        current_ratio = cur_for_rs / nifty_latest_price
+                        past_ratio = float(past_px) / nifty_past
                         rs_val = ((current_ratio - past_ratio) / past_ratio) * 100
-                        row["RS (10D)"] = None if pd.isna(rs_val) else round(rs_val, 2)
+                        row[rs_label] = None if pd.isna(rs_val) else round(float(rs_val), 2)
 
-            # RS (20D)
-            row["RS (20D)"] = None
-            if current_price > 0 and nifty_latest_price > 0 and nifty_20d_price > 0:
-                if len(df) >= 21:
-                    asset_20d_price = df.iloc[-21]['Index_Close']
-                    if asset_20d_price > 0:
-                        current_ratio = current_price / nifty_latest_price
-                        past_ratio = asset_20d_price / nifty_20d_price
-                        rs_val = ((current_ratio - past_ratio) / past_ratio) * 100
-                        row["RS (20D)"] = None if pd.isna(rs_val) else round(rs_val, 2)
-                        
-            # RS (50D)
-            row["RS (50D)"] = None
-            if current_price > 0 and nifty_latest_price > 0 and nifty_50d_price > 0:
-                if len(df) >= 51:
-                    asset_50d_price = df.iloc[-51]['Index_Close']
-                    if asset_50d_price > 0:
-                        current_ratio = current_price / nifty_latest_price
-                        past_ratio = asset_50d_price / nifty_50d_price
-                        rs_val = ((current_ratio - past_ratio) / past_ratio) * 100
-                        row["RS (50D)"] = None if pd.isna(rs_val) else round(rs_val, 2)
-                        
             # IBD RS Raw Score Calculation (4 Quarters: 40% Q1, 20% Q2, 20% Q3, 20% Q4)
-            q1_ret = None
-            q2_ret = None
-            q3_ret = None
-            q4_ret = None
-            
-            n_bars = len(df)
-            if n_bars >= 64:
-                p_q1 = float(df.iloc[-64]['Index_Close'])
-                if p_q1 > 0:
-                    q1_ret = ((current_price - p_q1) / p_q1) * 100
-            if n_bars >= 127:
-                p_q2 = float(df.iloc[-127]['Index_Close'])
-                if p_q2 > 0:
-                    q2_ret = ((current_price - p_q2) / p_q2) * 100
-            if n_bars >= 190:
-                p_q3 = float(df.iloc[-190]['Index_Close'])
-                if p_q3 > 0:
-                    q3_ret = ((current_price - p_q3) / p_q3) * 100
-            if n_bars >= 253:
-                p_q4 = float(df.iloc[-253]['Index_Close'])
-                if p_q4 > 0:
-                    q4_ret = ((current_price - p_q4) / p_q4) * 100
+            q1_ret, q2_ret, q3_ret, q4_ret = (
+                ((cur_for_rs - float(aligned_df.iloc[-offset]['Index_Close'])) / float(aligned_df.iloc[-offset]['Index_Close'])) * 100
+                if (cur_for_rs > 0 and n_bars >= offset and pd.notna(aligned_df.iloc[-offset]['Index_Close']) and aligned_df.iloc[-offset]['Index_Close'] > 0)
+                else None
+                for offset in (64, 127, 190, 253)
+            )
 
             rs_raw = None
             if q1_ret is not None and q2_ret is not None and q3_ret is not None and q4_ret is not None:

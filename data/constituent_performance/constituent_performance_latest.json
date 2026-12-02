@@ -1509,7 +1509,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -21.36,
     "price_dist_52w_pct": -8.58,
-    "ibd_rs_rating": 62
+    "ibd_rs_rating": 63
   },
   "ACUTAAS.NS": {
     "listing_days": 1291,
@@ -3813,7 +3813,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -23.62,
     "price_dist_52w_pct": -17.49,
-    "ibd_rs_rating": 72
+    "ibd_rs_rating": 73
   },
   "ALOKINDS.NS": {
     "listing_days": 1463,
@@ -5133,7 +5133,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -26.27,
     "price_dist_52w_pct": -20.77,
-    "ibd_rs_rating": 80
+    "ibd_rs_rating": 81
   },
   "APCL.NS": {
     "listing_days": 1463,
@@ -5301,7 +5301,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -8.73,
     "price_dist_52w_pct": -7.6,
-    "ibd_rs_rating": 88
+    "ibd_rs_rating": 89
   },
   "APOLLOHOSP.NS": {
     "listing_days": 1463,
@@ -7797,7 +7797,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -25.01,
     "price_dist_52w_pct": -18.94,
-    "ibd_rs_rating": 69
+    "ibd_rs_rating": 70
   },
   "AUSTENG.NS": {
     "listing_days": 74,
@@ -8901,7 +8901,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -20.85,
     "price_dist_52w_pct": -17.78,
-    "ibd_rs_rating": 65
+    "ibd_rs_rating": 66
   },
   "BAJAJHFL.NS": {
     "listing_days": 545,
@@ -10557,7 +10557,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -24.71,
     "price_dist_52w_pct": -21.56,
-    "ibd_rs_rating": 60
+    "ibd_rs_rating": 61
   },
   "BFUTILITIE.NS": {
     "listing_days": 1463,
@@ -15885,7 +15885,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -13.36,
     "price_dist_52w_pct": -6.3,
-    "ibd_rs_rating": 66
+    "ibd_rs_rating": 67
   },
   "COMPINFO.NS": {
     "listing_days": 1272,
@@ -18453,7 +18453,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -40.44,
     "price_dist_52w_pct": -37.51,
-    "ibd_rs_rating": 56
+    "ibd_rs_rating": 57
   },
   "DEN.NS": {
     "listing_days": 1463,
@@ -20546,26 +20546,26 @@
   "DVL.NS": {
     "listing_days": 1463,
     "is_ipo": false,
-    "1D": 80.52,
-    "1W": 89.96,
-    "1M": 98.38,
-    "3M": 1.92,
-    "6M": 20.99,
-    "YTD": 2.26,
-    "1Y": -0.34,
-    "3Y": -13.87,
-    "5Y": 20.17,
-    "RS (5D)": 91.7,
-    "RS (10D)": 84.75,
-    "RS (20D)": 2.08,
-    "RS (50D)": 96.6,
-    "rs_raw_score": 45.55,
+    "1D": -1.46,
+    "1W": -45.99,
+    "1M": 8.29,
+    "3M": 4.02,
+    "6M": 20.53,
+    "YTD": -44.17,
+    "1Y": -0.74,
+    "3Y": -28.24,
+    "5Y": -34.4,
+    "RS (5D)": -45.5,
+    "RS (10D)": 0.85,
+    "RS (20D)": 1.25,
+    "RS (50D)": -48.77,
+    "rs_raw_score": -4.5,
     "rs_line_52w_high": false,
     "price_52w_high": false,
     "rs_lead_breakout": false,
-    "rs_dist_52w_pct": -9.11,
-    "price_dist_52w_pct": -8.15,
-    "ibd_rs_rating": 91
+    "rs_dist_52w_pct": -50.45,
+    "price_dist_52w_pct": -49.86,
+    "ibd_rs_rating": 55
   },
   "DWARKESH.NS": {
     "listing_days": 1463,
@@ -21813,7 +21813,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -18.34,
     "price_dist_52w_pct": -9.8,
-    "ibd_rs_rating": 78
+    "ibd_rs_rating": 79
   },
   "EMAMIREAL.NS": {
     "listing_days": 1429,
@@ -21885,7 +21885,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -14.22,
     "price_dist_52w_pct": -8.32,
-    "ibd_rs_rating": 57
+    "ibd_rs_rating": 58
   },
   "EMBDL.NS": {
     "listing_days": 1451,
@@ -22989,7 +22989,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -1.01,
     "price_dist_52w_pct": -2.15,
-    "ibd_rs_rating": 84
+    "ibd_rs_rating": 85
   },
   "ETHOSLTD.NS": {
     "listing_days": 1116,
@@ -23565,7 +23565,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -27.88,
     "price_dist_52w_pct": -24.0,
-    "ibd_rs_rating": 59
+    "ibd_rs_rating": 60
   },
   "FALCONTECH.NS": {
     "listing_days": 521,
@@ -23733,7 +23733,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -20.33,
     "price_dist_52w_pct": -16.59,
-    "ibd_rs_rating": 58
+    "ibd_rs_rating": 59
   },
   "FEDDERSHOL.NS": {
     "listing_days": 152,
@@ -24069,7 +24069,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -26.03,
     "price_dist_52w_pct": -17.63,
-    "ibd_rs_rating": 82
+    "ibd_rs_rating": 83
   },
   "FINEORG.NS": {
     "listing_days": 1463,
@@ -25629,7 +25629,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -9.05,
     "price_dist_52w_pct": -6.06,
-    "ibd_rs_rating": 87
+    "ibd_rs_rating": 88
   },
   "GCHOTELS.NS": {
     "listing_days": 409,
@@ -25941,7 +25941,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -13.52,
     "price_dist_52w_pct": -9.1,
-    "ibd_rs_rating": 61
+    "ibd_rs_rating": 62
   },
   "GERMAN.NS": {
     "listing_days": 41,
@@ -35421,7 +35421,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -18.66,
     "price_dist_52w_pct": -11.97,
-    "ibd_rs_rating": 64
+    "ibd_rs_rating": 65
   },
   "JAIBALAJI.NS": {
     "listing_days": 1463,
@@ -36261,7 +36261,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -29.89,
     "price_dist_52w_pct": -25.46,
-    "ibd_rs_rating": 68
+    "ibd_rs_rating": 69
   },
   "JINDALSTEL.NS": {
     "listing_days": 1463,
@@ -37893,7 +37893,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -17.19,
     "price_dist_52w_pct": -13.3,
-    "ibd_rs_rating": 55
+    "ibd_rs_rating": 56
   },
   "KAMANWALA.NS": {
     "listing_days": 72,
@@ -39573,7 +39573,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -7.9,
     "price_dist_52w_pct": -7.78,
-    "ibd_rs_rating": 89
+    "ibd_rs_rating": 90
   },
   "KMEW.NS": {
     "listing_days": 503,
@@ -44373,7 +44373,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -1.62,
     "price_dist_52w_pct": -1.88,
-    "ibd_rs_rating": 77
+    "ibd_rs_rating": 78
   },
   "MARINE.NS": {
     "listing_days": 1462,
@@ -45285,7 +45285,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -2.66,
     "price_dist_52w_pct": -4.16,
-    "ibd_rs_rating": 90
+    "ibd_rs_rating": 91
   },
   "MDL.NS": {
     "listing_days": 802,
@@ -47205,7 +47205,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -30.61,
     "price_dist_52w_pct": -21.96,
-    "ibd_rs_rating": 75
+    "ibd_rs_rating": 76
   },
   "MOLDTKPAC.NS": {
     "listing_days": 1463,
@@ -49965,7 +49965,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -19.26,
     "price_dist_52w_pct": -17.05,
-    "ibd_rs_rating": 86
+    "ibd_rs_rating": 87
   },
   "NH.NS": {
     "listing_days": 1463,
@@ -49989,7 +49989,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -8.23,
     "price_dist_52w_pct": -4.74,
-    "ibd_rs_rating": 67
+    "ibd_rs_rating": 68
   },
   "NHIT.NS": {
     "listing_days": 364,
@@ -50037,7 +50037,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -13.62,
     "price_dist_52w_pct": -8.47,
-    "ibd_rs_rating": 63
+    "ibd_rs_rating": 64
   },
   "NIACL.NS": {
     "listing_days": 1463,
@@ -51213,7 +51213,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -9.57,
     "price_dist_52w_pct": -5.18,
-    "ibd_rs_rating": 70
+    "ibd_rs_rating": 71
   },
   "NXT-INFRA.NS": {
     "listing_days": 74,
@@ -55413,7 +55413,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -33.15,
     "price_dist_52w_pct": -24.1,
-    "ibd_rs_rating": 76
+    "ibd_rs_rating": 77
   },
   "POCL.NS": {
     "listing_days": 923,
@@ -60861,7 +60861,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -14.89,
     "price_dist_52w_pct": -14.33,
-    "ibd_rs_rating": 85
+    "ibd_rs_rating": 86
   },
   "ROLLT.NS": {
     "listing_days": 1436,
@@ -67485,7 +67485,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -32.81,
     "price_dist_52w_pct": -30.75,
-    "ibd_rs_rating": 83
+    "ibd_rs_rating": 84
   },
   "SIGNPOST.NS": {
     "listing_days": 690,
@@ -67557,7 +67557,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -25.19,
     "price_dist_52w_pct": -18.07,
-    "ibd_rs_rating": 73
+    "ibd_rs_rating": 74
   },
   "SIL.NS": {
     "listing_days": 1462,
@@ -72885,7 +72885,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -53.52,
     "price_dist_52w_pct": -51.74,
-    "ibd_rs_rating": 74
+    "ibd_rs_rating": 75
   },
   "TAALTECH.NS": {
     "listing_days": 152,
@@ -73749,7 +73749,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -23.51,
     "price_dist_52w_pct": -14.82,
-    "ibd_rs_rating": 81
+    "ibd_rs_rating": 82
   },
   "TAURIAN.NS": {
     "listing_days": 296,
@@ -74685,7 +74685,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -15.75,
     "price_dist_52w_pct": -12.11,
-    "ibd_rs_rating": 71
+    "ibd_rs_rating": 72
   },
   "TFCILTD.NS": {
     "listing_days": 1463,
@@ -78669,7 +78669,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -39.99,
     "price_dist_52w_pct": -33.64,
-    "ibd_rs_rating": 79
+    "ibd_rs_rating": 80
   },
   "VALIANTORG.NS": {
     "listing_days": 1463,
@@ -85509,7 +85509,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -1.01,
     "price_dist_52w_pct": -2.15,
-    "ibd_rs_rating": 84
+    "ibd_rs_rating": 85
   },
   "HIL.NS": {
     "listing_days": 1463,
@@ -88725,7 +88725,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -9.05,
     "price_dist_52w_pct": -6.06,
-    "ibd_rs_rating": 87
+    "ibd_rs_rating": 88
   },
   "TATASPONGE.NS": {
     "listing_days": 713,
@@ -89114,26 +89114,26 @@
   "DPL.NS": {
     "listing_days": 1463,
     "is_ipo": false,
-    "1D": 80.52,
-    "1W": 89.96,
-    "1M": 98.38,
-    "3M": 1.92,
-    "6M": 20.99,
-    "YTD": 2.26,
-    "1Y": -0.34,
-    "3Y": -13.87,
-    "5Y": 20.17,
-    "RS (5D)": 91.7,
-    "RS (10D)": 84.75,
-    "RS (20D)": 2.08,
-    "RS (50D)": 96.6,
-    "rs_raw_score": 45.55,
+    "1D": -1.46,
+    "1W": -45.99,
+    "1M": 8.29,
+    "3M": 4.02,
+    "6M": 20.53,
+    "YTD": -44.17,
+    "1Y": -0.74,
+    "3Y": -28.24,
+    "5Y": -34.4,
+    "RS (5D)": -45.5,
+    "RS (10D)": 0.85,
+    "RS (20D)": 1.25,
+    "RS (50D)": -48.77,
+    "rs_raw_score": -4.5,
     "rs_line_52w_high": false,
     "price_52w_high": false,
     "rs_lead_breakout": false,
-    "rs_dist_52w_pct": -9.11,
-    "price_dist_52w_pct": -8.15,
-    "ibd_rs_rating": 91
+    "rs_dist_52w_pct": -50.45,
+    "price_dist_52w_pct": -49.86,
+    "ibd_rs_rating": 55
   },
   "BHUSANSTL.NS": {
     "listing_days": 214,
@@ -89829,7 +89829,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -13.52,
     "price_dist_52w_pct": -9.1,
-    "ibd_rs_rating": 61
+    "ibd_rs_rating": 62
   },
   "VIDHIDYE.NS": {
     "listing_days": 1463,
@@ -90890,26 +90890,26 @@
   "DPTL.NS": {
     "listing_days": 1463,
     "is_ipo": false,
-    "1D": 80.52,
-    "1W": 89.96,
-    "1M": 98.38,
-    "3M": 1.92,
-    "6M": 20.99,
-    "YTD": 2.26,
-    "1Y": -0.34,
-    "3Y": -13.87,
-    "5Y": 20.17,
-    "RS (5D)": 91.7,
-    "RS (10D)": 84.75,
-    "RS (20D)": 2.08,
-    "RS (50D)": 96.6,
-    "rs_raw_score": 45.55,
+    "1D": -1.46,
+    "1W": -45.99,
+    "1M": 8.29,
+    "3M": 4.02,
+    "6M": 20.53,
+    "YTD": -44.17,
+    "1Y": -0.74,
+    "3Y": -28.24,
+    "5Y": -34.4,
+    "RS (5D)": -45.5,
+    "RS (10D)": 0.85,
+    "RS (20D)": 1.25,
+    "RS (50D)": -48.77,
+    "rs_raw_score": -4.5,
     "rs_line_52w_high": false,
     "price_52w_high": false,
     "rs_lead_breakout": false,
-    "rs_dist_52w_pct": -9.11,
-    "price_dist_52w_pct": -8.15,
-    "ibd_rs_rating": 91
+    "rs_dist_52w_pct": -50.45,
+    "price_dist_52w_pct": -49.86,
+    "ibd_rs_rating": 55
   },
   "NATHSEED.NS": {
     "listing_days": 920,
@@ -92954,26 +92954,26 @@
   "DTIL.NS": {
     "listing_days": 1463,
     "is_ipo": false,
-    "1D": 80.52,
-    "1W": 89.96,
-    "1M": 98.38,
-    "3M": 1.92,
-    "6M": 20.99,
-    "YTD": 2.26,
-    "1Y": -0.34,
-    "3Y": -13.87,
-    "5Y": 20.17,
-    "RS (5D)": 91.7,
-    "RS (10D)": 84.75,
-    "RS (20D)": 2.08,
-    "RS (50D)": 96.6,
-    "rs_raw_score": 45.55,
+    "1D": -1.46,
+    "1W": -45.99,
+    "1M": 8.29,
+    "3M": 4.02,
+    "6M": 20.53,
+    "YTD": -44.17,
+    "1Y": -0.74,
+    "3Y": -28.24,
+    "5Y": -34.4,
+    "RS (5D)": -45.5,
+    "RS (10D)": 0.85,
+    "RS (20D)": 1.25,
+    "RS (50D)": -48.77,
+    "rs_raw_score": -4.5,
     "rs_line_52w_high": false,
     "price_52w_high": false,
     "rs_lead_breakout": false,
-    "rs_dist_52w_pct": -9.11,
-    "price_dist_52w_pct": -8.15,
-    "ibd_rs_rating": 91
+    "rs_dist_52w_pct": -50.45,
+    "price_dist_52w_pct": -49.86,
+    "ibd_rs_rating": 55
   },
   "TATATEA.NS": {
     "listing_days": 1463,
@@ -93357,7 +93357,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -25.01,
     "price_dist_52w_pct": -18.94,
-    "ibd_rs_rating": 69
+    "ibd_rs_rating": 70
   },
   "IBRETAILS.NS": {
     "listing_days": 403,
@@ -93573,7 +93573,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -13.52,
     "price_dist_52w_pct": -9.1,
-    "ibd_rs_rating": 61
+    "ibd_rs_rating": 62
   },
   "MYSORECEM.NS": {
     "listing_days": 1463,
@@ -96525,7 +96525,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -1.62,
     "price_dist_52w_pct": -1.88,
-    "ibd_rs_rating": 77
+    "ibd_rs_rating": 78
   },
   "ABSIND.NS": {
     "listing_days": 1463,
@@ -96741,7 +96741,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -29.89,
     "price_dist_52w_pct": -25.46,
-    "ibd_rs_rating": 68
+    "ibd_rs_rating": 69
   },
   "ABANLLOYD.NS": {
     "listing_days": 1417,
@@ -97509,7 +97509,7 @@
     "rs_lead_breakout": false,
     "rs_dist_52w_pct": -25.01,
     "price_dist_52w_pct": -18.94,
-    "ibd_rs_rating": 69
+    "ibd_rs_rating": 70
   },
   "PEERLESHIP.NS": {
     "listing_days": 1463,

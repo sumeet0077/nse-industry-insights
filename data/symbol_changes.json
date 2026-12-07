@@ -1,5 +1,11 @@
 [
   {
+    "company": "Raj Consumer Care Limited",
+    "old_symbol": "ROML",
+    "new_symbol": "RAJCC",
+    "effective_date": "2026-12-07"
+  },
+  {
     "company": "MONTEIL LIMITED",
     "old_symbol": "LAL",
     "new_symbol": "MONTEIL",

@@ -6306,23 +6306,6 @@
       "category": "industries"
     }
   ],
-  "HEGRAPHITE": [
-    {
-      "id": "market_breadth_nifty500",
-      "title": "Nifty 500",
-      "category": "broad-market"
-    },
-    {
-      "id": "market_breadth_midsmallcap400",
-      "title": "Nifty MidSmallcap 400",
-      "category": "broad-market"
-    },
-    {
-      "id": "market_breadth_smallcap",
-      "title": "Nifty Smallcap 250",
-      "category": "broad-market"
-    }
-  ],
   "HEROHONDA": [
     {
       "id": "market_breadth_nifty500",
@@ -15818,6 +15801,13 @@
     {
       "id": "breadth_theme_wires_and_cables",
       "title": "Wires and Cables",
+      "category": "industries"
+    }
+  ],
+  "VIAZ": [
+    {
+      "id": "breadth_theme_tyres_and_rubber_products",
+      "title": "Tyres & Rubber Products",
       "category": "industries"
     }
   ],

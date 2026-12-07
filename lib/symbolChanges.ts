@@ -884,6 +884,7 @@ export const SYMBOL_TERMINAL_MAP: Record<string, string> = {
   "RMFINQRDP1": "NMFINQRDP1",
   "RNAM": "NAM-INDIA",
   "ROMAN": "TARMAT",
+  "ROML": "RAJCC",
   "RPGLS": "BRABOURNE",
   "RPGTELECOM": "RPGCABLES",
   "RRL": "RAYMONDREL",

@@ -1,5 +1,11 @@
 [
   {
+    "company": "Bajaj Nivesh Limited",
+    "old_symbol": "MAHSCOOTER",
+    "new_symbol": "BAJAJNIV",
+    "effective_date": "2026-12-08"
+  },
+  {
     "company": "Raj Consumer Care Limited",
     "old_symbol": "ROML",
     "new_symbol": "RAJCC",

@@ -1,5 +1,11 @@
 [
   {
+    "company": "Singlon Limited",
+    "old_symbol": "SURANI",
+    "new_symbol": "SINGLON",
+    "effective_date": "2026-12-11"
+  },
+  {
     "company": "Bajaj Nivesh Limited",
     "old_symbol": "MAHSCOOTER",
     "new_symbol": "BAJAJNIV",

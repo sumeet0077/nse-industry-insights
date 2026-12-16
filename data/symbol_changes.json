@@ -1,5 +1,11 @@
 [
   {
+    "company": "Veritas Finance Limited",
+    "old_symbol": "VERITASFI",
+    "new_symbol": "VERITASFIN",
+    "effective_date": "2026-12-15"
+  },
+  {
     "company": "Singlon Limited",
     "old_symbol": "SURANI",
     "new_symbol": "SINGLON",

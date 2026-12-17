@@ -1,5 +1,11 @@
 [
   {
+    "company": "KRISHNA GVK LUXURY HOTELS LIMITED",
+    "old_symbol": "TAJGVK",
+    "new_symbol": "KRISHNAGVK",
+    "effective_date": "2026-12-17"
+  },
+  {
     "company": "Veritas Finance Limited",
     "old_symbol": "VERITASFI",
     "new_symbol": "VERITASFIN",

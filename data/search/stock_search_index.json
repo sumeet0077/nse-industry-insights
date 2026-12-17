@@ -14123,13 +14123,6 @@
       "category": "industries"
     }
   ],
-  "TAJGVK": [
-    {
-      "id": "breadth_theme_hotels_and_hospitality",
-      "title": "Hotels & Hospitality",
-      "category": "industries"
-    }
-  ],
   "TALBROAUTO": [
     {
       "id": "breadth_theme_auto_ancillary",
@@ -15801,6 +15794,13 @@
     {
       "id": "breadth_theme_wires_and_cables",
       "title": "Wires and Cables",
+      "category": "industries"
+    }
+  ],
+  "VIAZ": [
+    {
+      "id": "breadth_theme_tyres_and_rubber_products",
+      "title": "Tyres & Rubber Products",
       "category": "industries"
     }
   ],

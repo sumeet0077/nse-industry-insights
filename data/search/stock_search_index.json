@@ -9034,6 +9034,13 @@
       "category": "industries"
     }
   ],
+  "KRISHNAGVK": [
+    {
+      "id": "breadth_theme_hotels_and_hospitality",
+      "title": "Hotels & Hospitality",
+      "category": "industries"
+    }
+  ],
   "KRSNAA": [
     {
       "id": "breadth_theme_diagnostics_and_pathology",
@@ -14120,6 +14127,13 @@
     {
       "id": "breadth_theme_semiconductors_and_ems",
       "title": "Semiconductors & EMS",
+      "category": "industries"
+    }
+  ],
+  "TAJGVK": [
+    {
+      "id": "breadth_theme_hotels_and_hospitality",
+      "title": "Hotels & Hospitality",
       "category": "industries"
     }
   ],

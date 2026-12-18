@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { BROAD_MARKET, SECTORS, INDUSTRIES } from "@/lib/config";
 import {
@@ -11,8 +11,6 @@ import {
     TrendingUp,
     Factory,
     LayoutGrid,
-    Search,
-    X,
 } from "lucide-react";
 import { SidebarSearchTrigger } from "./StockSearchProvider";
 
@@ -47,17 +45,11 @@ const STATIC_GROUPS = [
 
 export function Sidebar() {
     const pathname = usePathname();
-    const [query, setQuery] = useState("");
     const [sortDesc, setSortDesc] = useState(false);
 
-    const filteredIndustries = useMemo(() => {
-        const q = query.trim().toLowerCase();
-        const base = sortDesc
-            ? [...INDUSTRIES_AZ].reverse()
-            : INDUSTRIES_AZ;
-        if (!q) return base;
-        return base.filter((c) => c.title.toLowerCase().includes(q));
-    }, [query, sortDesc]);
+    const sortedIndustries = sortDesc
+        ? [...INDUSTRIES_AZ].reverse()
+        : INDUSTRIES_AZ;
 
     return (
         <aside className="hidden lg:flex flex-col w-60 min-h-screen bg-[#0d0d14] border-r border-[#1e1e2e] overflow-y-auto">
@@ -99,7 +91,7 @@ export function Sidebar() {
                     </div>
                 ))}
 
-                {/* Industries — with search + sort toggle */}
+                {/* Industries — with sort toggle */}
                 <div>
                     <div className="flex items-center gap-2 px-2 mb-2">
                         <Factory className="h-3.5 w-3.5 text-slate-500" />
@@ -110,7 +102,7 @@ export function Sidebar() {
                             type="button"
                             onClick={() => setSortDesc((prev) => !prev)}
                             className={cn(
-                                "ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded border transition-colors",
+                                "ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded border transition-colors cursor-pointer",
                                 sortDesc
                                     ? "bg-slate-700/50 text-slate-300 border-slate-600"
                                     : "bg-blue-500/20 text-blue-400 border-blue-500/30"
@@ -121,49 +113,22 @@ export function Sidebar() {
                         </button>
                     </div>
 
-                    {/* Search */}
-                    <div className="relative mb-2 px-1">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-500 pointer-events-none" />
-                        <input
-                            type="text"
-                            placeholder="Search..."
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            className="w-full bg-[#1a1a2e] border border-slate-700/60 rounded-md pl-7 pr-7 py-1.5 text-[12px] text-slate-300 placeholder-slate-600 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/30 transition-colors"
-                        />
-                        {query && (
-                            <button
-                                type="button"
-                                onClick={() => setQuery("")}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
-                            >
-                                <X className="h-3 w-3" />
-                            </button>
-                        )}
-                    </div>
-
                     <ul className="space-y-0.5">
-                        {filteredIndustries.length === 0 ? (
-                            <li className="px-3 py-2 text-[12px] text-slate-600 italic">
-                                No results for &ldquo;{query}&rdquo;
+                        {sortedIndustries.map((c) => (
+                            <li key={c.id}>
+                                <Link
+                                    href={`/industries/${c.id}`}
+                                    className={cn(
+                                        "block px-3 py-1.5 rounded-md text-[13px] transition-colors",
+                                        pathname === `/industries/${c.id}`
+                                            ? "bg-blue-500/10 text-blue-400 font-medium"
+                                            : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
+                                    )}
+                                >
+                                    {c.title}
+                                </Link>
                             </li>
-                        ) : (
-                            filteredIndustries.map((c) => (
-                                <li key={c.id}>
-                                    <Link
-                                        href={`/industries/${c.id}`}
-                                        className={cn(
-                                            "block px-3 py-1.5 rounded-md text-[13px] transition-colors",
-                                            pathname === `/industries/${c.id}`
-                                                ? "bg-blue-500/10 text-blue-400 font-medium"
-                                                : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-                                        )}
-                                    >
-                                        {c.title}
-                                    </Link>
-                                </li>
-                            ))
-                        )}
+                        ))}
                     </ul>
                 </div>
             </nav>

@@ -27,7 +27,7 @@ PROTECTED_EQUITIES = {
     "GOLDENTOBC", "GOLDKENTO", "GOLDTECH", "SILVEROAK", "BOMDYEING",
     "JETFREIGHT", "SHANTIGOLD", "GICRE", "NEWINDIA",
     "CHEMBONDCH", "DECNGOLD", "GOLDKART", "GOLDSTAR", "PENTAGOLD",
-    "SBIFUNDS", "GROWW", "MUTHOOTMF", "JMFINANCIL", "EDELWEISS", "SSDL",
+    "SBIFUNDS", "ICICIAMC", "EDELALTS", "GROWW", "MUTHOOTMF", "JMFINANCIL", "EDELWEISS", "SSDL",
     # Scheduled commercial banks & financial institutions
     "ICICIBANK", "HDFCBANK", "AXISBANK", "KOTAKBANK", "SBIN", "CANBK",
     "BANKBARODA", "UNIONBANK", "INDIANB", "IOB", "UCOBANK", "CENTRALBK",
@@ -230,9 +230,15 @@ def is_etf_or_re(symbol: str, etf_set=None, whitelist=None) -> bool:
         return True
 
     # Standard ETF naming pattern fallback
-    if sym.endswith(("BEES", "ETF", "IETF", "GETF", "BETF", "IWIN")):
+    if sym.endswith(("BEES", "ETF", "IETF", "GETF", "BETF", "IWIN", "CASE")):
         return True
-    if sym.startswith(("SETF", "NETF", "BBETF", "EBBETF")) or sym in ("BHARAT22", "CPSEETF"):
+    if sym.startswith(("SETF", "NETF", "BBETF", "EBBETF", "IVZ")) or sym in (
+        "BHARAT22", "CPSEETF",
+        "SBIBANKNIF", "SBICONS", "SBIEQLWT50", "SBIIT", "SBIMID150",
+        "SBINEXT50", "SBIPSUBNK", "SBIPVTBNK", "SBIQUALITY",
+        "MO10YGSEC", "MOPVTBANK", "MOPSUBANK", "MOGROWTH",
+        "HFTSEINDIA", "BIRLATOTAL", "EENERGY", "INSURADD",
+    ):
         return True
 
     return False
@@ -265,11 +271,19 @@ def filter_etfs_polars(df: pl.DataFrame, symbol_col: str = "Symbol", file_path=N
         pl.col(symbol_col).str.ends_with("GETF") |
         pl.col(symbol_col).str.ends_with("BETF") |
         pl.col(symbol_col).str.ends_with("IWIN") |
+        pl.col(symbol_col).str.ends_with("CASE") |
         pl.col(symbol_col).str.starts_with("SETF") |
         pl.col(symbol_col).str.starts_with("NETF") |
         pl.col(symbol_col).str.starts_with("BBETF") |
         pl.col(symbol_col).str.starts_with("EBBETF") |
-        pl.col(symbol_col).is_in(["BHARAT22", "CPSEETF"])
+        pl.col(symbol_col).str.starts_with("IVZ") |
+        pl.col(symbol_col).is_in([
+            "BHARAT22", "CPSEETF",
+            "SBIBANKNIF", "SBICONS", "SBIEQLWT50", "SBIIT", "SBIMID150",
+            "SBINEXT50", "SBIPSUBNK", "SBIPVTBNK", "SBIQUALITY",
+            "MO10YGSEC", "MOPVTBANK", "MOPSUBANK", "MOGROWTH",
+            "HFTSEINDIA", "BIRLATOTAL", "EENERGY", "INSURADD",
+        ])
     )
 
     exclude_condition = (~is_whitelisted) & (is_re | is_known_etf | is_pattern_etf | is_trust_or_gilt)

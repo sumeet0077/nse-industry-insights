@@ -13,6 +13,7 @@ import type {
     OriginDistanceType,
     SuperTrendPresetType,
     ConstituentPerformanceMap,
+    WatchlistSectorSummary,
 } from "@/types";
 import { BROAD_MARKET, SECTORS, QUADRANTS, QUADRANT_COLORS, TIMEFRAMES, ORIGIN_RADIUS_MAP } from "@/lib/config";
 import { calculateOriginDistance, calculateSuperTrendScore } from "@/lib/rrg";
@@ -23,6 +24,7 @@ import type { StockRRGPayload, StockSearchIndex, Market52WHistory, Stock52WItem 
 import { Recurrence52WScanner } from "@/components/watchlist/Recurrence52WScanner";
 import { WatchlistOverlapMatrix } from "@/components/watchlist/WatchlistOverlapMatrix";
 import { EmaStretchMatrixScanner } from "@/components/watchlist/EmaStretchMatrixScanner";
+import { WaveConceptGuideDrawer } from "@/components/drawers/WaveConceptGuideDrawer";
 import {
     BookmarkCheck,
     Plus,
@@ -51,6 +53,7 @@ interface CustomWatchlistRRGClientProps {
     allStockRRGMap?: Record<string, StockRRGPayload | null>;
     initial52WHistory?: Market52WHistory | null;
     initialConstituentPerformance?: ConstituentPerformanceMap | null;
+    sectorSummaries?: Record<string, WatchlistSectorSummary>;
 }
 
 import { cleanTicker, normalizeTickerSymbol, parseBulkTickers, resolveActiveSymbol } from "@/lib/utils";
@@ -82,7 +85,18 @@ export function CustomWatchlistRRGClient({
     allStockRRGMap = {},
     initial52WHistory = null,
     initialConstituentPerformance = null,
+    sectorSummaries = {},
 }: CustomWatchlistRRGClientProps) {
+    const [activeWaveConcept, setActiveWaveConcept] = useState<string | null>(null);
+    const [isWaveGuideOpen, setIsWaveGuideOpen] = useState(false);
+    const hasSectorSummaries = useMemo(
+        () => Boolean(sectorSummaries && Object.keys(sectorSummaries).length > 0),
+        [sectorSummaries]
+    );
+    const handleSelectWaveConcept = useCallback((code: string) => {
+        setActiveWaveConcept(code);
+        setIsWaveGuideOpen(true);
+    }, []);
     // Generate dynamic auto-updating system watchlists from 52W history
     const systemWatchlists = useMemo<Watchlist[]>(() => {
         if (!initial52WHistory) return [];
@@ -2617,7 +2631,7 @@ export function CustomWatchlistRRGClient({
                                 Watchlist Constituents Performance Table
                             </h3>
                             <p className="text-xs text-slate-400">
-                                1D–5Y returns, RS Rating, 52-week RS Lead Breakouts, and TradingView links
+                                1D–5Y returns, RS Rating, 52-week RS Lead Breakouts, Sector / Theme metrics, and TradingView links
                             </p>
                         </div>
                     )}
@@ -2635,7 +2649,13 @@ export function CustomWatchlistRRGClient({
                             </p>
                         </div>
                     ) : (
-                        <ConstituentTable data={displayConstituents} showCagr={showCagr} />
+                        <ConstituentTable
+                            data={displayConstituents}
+                            showCagr={showCagr}
+                            sectorSummaries={hasSectorSummaries ? sectorSummaries : undefined}
+                            stockSearchIndex={stockSearchIndex}
+                            onSelectWaveConcept={handleSelectWaveConcept}
+                        />
                     )}
                 </div>
             )}
@@ -2743,6 +2763,12 @@ export function CustomWatchlistRRGClient({
                     activeWatchlistName={activeWatchlist.name}
                 />
             )}
+
+            <WaveConceptGuideDrawer
+                isOpen={isWaveGuideOpen}
+                onClose={() => setIsWaveGuideOpen(false)}
+                initialConceptId={activeWaveConcept}
+            />
         </div>
     );
 }

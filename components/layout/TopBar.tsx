@@ -1,8 +1,8 @@
 // components/layout/TopBar.tsx
 "use client";
 
-import { Menu, X, Search, BarChart3, LayoutGrid, TrendingUp, Factory } from "lucide-react";
-import { useState, useMemo } from "react";
+import { Menu, X, BarChart3, LayoutGrid, TrendingUp, Factory } from "lucide-react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -23,16 +23,11 @@ const GROUP_ICONS: Record<GroupKey, React.ElementType> = {
 
 export function TopBar() {
     const [open, setOpen] = useState(false);
-    const [query, setQuery] = useState("");
     const [sortDesc, setSortDesc] = useState(false);
     const [expandedGroup, setExpandedGroup] = useState<GroupKey | null>("Overview");
     const pathname = usePathname();
 
-    const filteredIndustries = useMemo(() => {
-        const base = sortDesc ? [...INDUSTRIES_AZ].reverse() : INDUSTRIES_AZ;
-        const q = query.trim().toLowerCase();
-        return q ? base.filter((c) => c.title.toLowerCase().includes(q)) : base;
-    }, [query, sortDesc]);
+    const sortedIndustries = sortDesc ? [...INDUSTRIES_AZ].reverse() : INDUSTRIES_AZ;
 
     const groups: { label: GroupKey; items: { label: string; href: string }[] }[] = [
         {
@@ -57,7 +52,6 @@ export function TopBar() {
 
     const close = () => {
         setOpen(false);
-        setQuery("");
     };
 
     return (
@@ -155,7 +149,7 @@ export function TopBar() {
                         );
                     })}
 
-                    {/* Industries — always expanded with search */}
+                    {/* Industries — always expanded with sort toggle */}
                     <div>
                         <div className="flex items-center gap-2 px-2 py-2">
                             <Factory className="h-3.5 w-3.5 text-slate-500" />
@@ -176,41 +170,23 @@ export function TopBar() {
                             </button>
                         </div>
 
-                        {/* Search box */}
-                        <div className="relative mb-1.5 px-1">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-500 pointer-events-none" />
-                            <input
-                                type="text"
-                                placeholder="Search industries..."
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                                className="w-full bg-[#1a1a2e] border border-slate-700/60 rounded-md pl-7 pr-3 py-1.5 text-[12px] text-slate-300 placeholder-slate-600 focus:outline-none focus:border-blue-500/50 transition-colors"
-                            />
-                        </div>
-
                         <ul className="space-y-0.5">
-                            {filteredIndustries.length === 0 ? (
-                                <li className="px-3 py-2 text-[12px] text-slate-600 italic">
-                                    No results for &ldquo;{query}&rdquo;
+                            {sortedIndustries.map((c) => (
+                                <li key={c.id}>
+                                    <Link
+                                        href={`/industries/${c.id}`}
+                                        onClick={close}
+                                        className={cn(
+                                            "block px-3 py-2 rounded-md text-[13px] transition-colors",
+                                            pathname === `/industries/${c.id}`
+                                                ? "bg-blue-500/10 text-blue-400 font-medium"
+                                                : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
+                                        )}
+                                    >
+                                        {c.title}
+                                    </Link>
                                 </li>
-                            ) : (
-                                filteredIndustries.map((c) => (
-                                    <li key={c.id}>
-                                        <Link
-                                            href={`/industries/${c.id}`}
-                                            onClick={close}
-                                            className={cn(
-                                                "block px-3 py-2 rounded-md text-[13px] transition-colors",
-                                                pathname === `/industries/${c.id}`
-                                                    ? "bg-blue-500/10 text-blue-400 font-medium"
-                                                    : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-                                            )}
-                                        >
-                                            {c.title}
-                                        </Link>
-                                    </li>
-                                ))
-                            )}
+                            ))}
                         </ul>
                     </div>
                 </div>

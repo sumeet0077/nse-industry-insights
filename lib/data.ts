@@ -17,10 +17,13 @@ import type {
     DailyBreadthHistory1Y,
     EMAStretchMatrix,
     EMAStretchUniverseData,
+    WatchlistSectorSummary,
+    DelivHistEntry,
 } from "@/types";
 import { BROAD_MARKET, INDUSTRIES, SECTORS } from "@/lib/config";
-import { resolveDataKey, resolveMarketStatusEntry } from "./utils";
+import { resolveDataKey, resolveMarketStatusEntry, resolveActiveSymbol, cleanTicker } from "./utils";
 import { ConstituentLeader, getTopConstituentLeaders } from "./swingTiming";
+import { buildWatchlistSectorSummaryMap } from "./themeMetrics";
 
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -118,6 +121,8 @@ export interface Stock52WItem {
     vol_surge?: number | null;
     deliv_pct?: number | null;
     deliv_surge?: number | null;
+    deliv_streak?: number | null;
+    deliv_hist?: DelivHistEntry[] | null;
     prev_color?: 'red' | 'green' | 'flat' | null;
     candle_pattern?: 'hammer' | 'thrust' | 'rejection' | 'normal' | null;
     sector_wave_count?: number | null;
@@ -319,6 +324,35 @@ export function getAllThemesBreadthMetrics(): AllThemesBreadthMap {
         const below200Sma = entry.below?.length || 0;
         const pctAbove200Sma = totalStocks > 0 ? Number(((above200Sma / totalStocks) * 100).toFixed(1)) : 0;
 
+        let above50Sma = 0;
+        let below50Sma = 0;
+        let valid50Sma = 0;
+        let delivSum = 0;
+        let validDelivCount = 0;
+        let delivStreak3dCount = 0;
+        let delivStreak3dVolCount = 0;
+        for (const ticker of tickers) {
+            const perf = constituentPerf[ticker];
+            if (!perf) continue;
+            if (typeof perf.deliv_pct === "number" && !isNaN(perf.deliv_pct)) {
+                delivSum += perf.deliv_pct;
+                validDelivCount++;
+                if (typeof perf.deliv_streak === "number" && perf.deliv_streak >= 3) {
+                    delivStreak3dCount++;
+                    if (typeof perf.vol_surge === "number" && perf.vol_surge >= 1.2) {
+                        delivStreak3dVolCount++;
+                    }
+                }
+            }
+            if (perf.above_50sma === null || perf.above_50sma === undefined) continue;
+            valid50Sma++;
+            if (perf.above_50sma === true) above50Sma++;
+            else below50Sma++;
+        }
+        const pctAbove50Sma = valid50Sma > 0 ? Number(((above50Sma / valid50Sma) * 100).toFixed(1)) : null;
+        const avgDelivPct = validDelivCount > 0 ? Number((delivSum / validDelivCount).toFixed(1)) : null;
+        const pctDelivStreak3d = validDelivCount > 0 ? Number(((delivStreak3dCount / validDelivCount) * 100).toFixed(1)) : null;
+
         const timeframes: Record<string, TimeframeGainersStat> = {};
 
         for (const tf of GAINER_TIMEFRAMES) {
@@ -360,6 +394,15 @@ export function getAllThemesBreadthMetrics(): AllThemesBreadthMap {
             above200Sma,
             below200Sma,
             pctAbove200Sma,
+            above50Sma,
+            below50Sma,
+            valid50Sma,
+            pctAbove50Sma,
+            avgDelivPct,
+            validDelivCount,
+            delivStreak3dCount,
+            delivStreak3dVolCount,
+            pctDelivStreak3d,
             timeframes,
         };
 
@@ -492,6 +535,51 @@ export function getThemeTopLeaders(): Record<string, ConstituentLeader[]> {
     }
 
     return leadersMap;
+}
+
+/**
+ * Build compact build-time sector/theme summary lookup keyed by canonical title (~80 KB).
+ * Used by Custom Watchlist to display inline and summary sector analytics alongside stocks.
+ */
+export function getWatchlistSectorSummaries(): Record<string, WatchlistSectorSummary> {
+    const performance = getPerformanceSummary();
+    const breadthMetrics = getAllThemesBreadthMetrics();
+    const waveContext = getThemeWaveContext();
+    return buildWatchlistSectorSummaryMap(performance, breadthMetrics, waveContext);
+}
+
+/**
+ * Returns canonical non-ETF inactive / low-data IPO tickers (< 252 trading days)
+ * that are not already in the active latest-session market_status["IPO"] bucket.
+ */
+export function getInactiveIpoConstituents(): Array<{
+    ticker: string;
+    above_50sma?: boolean | null;
+    [k: string]: number | string | boolean | DelivHistEntry[] | null | undefined;
+}> {
+    const allConstituents = getConstituentPerformance();
+    const ipoStatus = getMarketStatusForIndex("IPO");
+    const activeTickers = new Set<string>(
+        ipoStatus
+            ? [...(ipoStatus.above || []), ...(ipoStatus.below || []), ...(ipoStatus.new_stock || [])]
+            : []
+    );
+
+    const out: Array<{
+        ticker: string;
+        above_50sma?: boolean | null;
+        [k: string]: number | string | boolean | DelivHistEntry[] | null | undefined;
+    }> = [];
+    for (const [ticker, row] of Object.entries(allConstituents)) {
+        if (!ticker.endsWith(".NS") || !row || row.is_ipo !== true) continue;
+        const clean = cleanTicker(ticker).toUpperCase();
+        if (resolveActiveSymbol(clean) !== clean) continue; // Skip legacy aliases
+        if (activeTickers.has(ticker)) continue;
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { ticker: _ignored, ...rest } = row as unknown as Record<string, number | string | boolean | DelivHistEntry[] | null | undefined>;
+        out.push({ ticker, ...rest });
+    }
+    return out;
 }
 
 

@@ -14,7 +14,7 @@ const PROTECTED_EQUITIES = new Set([
     "GOLDENTOBC", "GOLDKENTO", "GOLDTECH", "SILVEROAK", "BOMDYEING",
     "JETFREIGHT", "SHANTIGOLD", "GICRE", "NEWINDIA",
     "CHEMBONDCH", "DECNGOLD", "GOLDKART", "GOLDSTAR", "PENTAGOLD",
-    "SBIFUNDS", "GROWW", "MUTHOOTMF", "JMFINANCIL", "EDELWEISS", "SSDL",
+    "SBIFUNDS", "ICICIAMC", "EDELALTS", "GROWW", "MUTHOOTMF", "JMFINANCIL", "EDELWEISS", "SSDL",
     "EMBASSY", "BIRET", "BAGMANE", "ICICILIFE", "ICICIPRULI",
 ]);
 
@@ -130,11 +130,18 @@ validate("Constituent Performance (data/constituent_performance/constituent_perf
                 return;
             }
 
-            if (stockData.YTD === null || stockData.YTD === undefined) missingYtd++;
-            if (stockData["RS (5D)"] === null || stockData["RS (5D)"] === undefined) missingRs5d++;
-            if (stockData["RS (20D)"] === null || stockData["RS (20D)"] === undefined) missingRs20d++;
-            if (stockData["1D"] === null || stockData["1D"] === undefined) missing1D++;
-            if (stockData["1Y"] === null || stockData["1Y"] === undefined) missing1Y++;
+            if (!stockData.is_ipo) {
+                if (stockData.YTD === null || stockData.YTD === undefined) missingYtd++;
+                if (stockData["RS (5D)"] === null || stockData["RS (5D)"] === undefined) missingRs5d++;
+                if (stockData["RS (20D)"] === null || stockData["RS (20D)"] === undefined) missingRs20d++;
+                if (stockData["1D"] === null || stockData["1D"] === undefined) missing1D++;
+                if (stockData["1Y"] === null || stockData["1Y"] === undefined) missing1Y++;
+            } else {
+                const ld = stockData.listing_days;
+                if (typeof ld !== "number" || ld < 1 || ld >= 252) {
+                    errors.push(`Invalid listing_days (${ld}) for IPO stock "${ticker}"`);
+                }
+            }
 
             // Validate IBD RS Rating bounds
             if (stockData.ibd_rs_rating !== null && stockData.ibd_rs_rating !== undefined) {
@@ -151,6 +158,34 @@ validate("Constituent Performance (data/constituent_performance/constituent_perf
             // Validate IPO fields
             if (stockData.is_ipo !== undefined && typeof stockData.is_ipo !== "boolean") {
                 errors.push(`Invalid is_ipo type for "${ticker}": expected boolean`);
+            }
+
+            // Validate Delivery % bounds when present
+            if (stockData.deliv_pct !== null && stockData.deliv_pct !== undefined) {
+                if (typeof stockData.deliv_pct !== "number" || isNaN(stockData.deliv_pct) || stockData.deliv_pct < 0 || stockData.deliv_pct > 100) {
+                    errors.push(`Invalid deliv_pct for "${ticker}": ${stockData.deliv_pct} (Must be in [0, 100])`);
+                }
+            }
+            if (stockData.deliv_streak !== null && stockData.deliv_streak !== undefined) {
+                if (typeof stockData.deliv_streak !== "number" || !Number.isInteger(stockData.deliv_streak) || stockData.deliv_streak < 0 || stockData.deliv_streak > 260) {
+                    errors.push(`Invalid deliv_streak for "${ticker}": ${stockData.deliv_streak}`);
+                } else if ((stockData.deliv_pct === null || stockData.deliv_pct === undefined || stockData.deliv_pct < 60) && stockData.deliv_streak > 0) {
+                    errors.push(`Inconsistent deliv_streak (${stockData.deliv_streak}) for "${ticker}" with deliv_pct=${stockData.deliv_pct}`);
+                }
+            }
+            if (stockData.deliv_hist !== null && stockData.deliv_hist !== undefined) {
+                if (!Array.isArray(stockData.deliv_hist) || stockData.deliv_hist.length > 15) {
+                    errors.push(`Invalid deliv_hist length for "${ticker}"`);
+                } else {
+                    let prevD = "";
+                    for (const entry of stockData.deliv_hist) {
+                        if (!Array.isArray(entry) || entry.length < 2 || typeof entry[0] !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(entry[0]) || entry[0] <= prevD || typeof entry[1] !== "number" || isNaN(entry[1]) || entry[1] < 0 || entry[1] > 100) {
+                            errors.push(`Malformed deliv_hist entry on "${ticker}": ${JSON.stringify(entry)}`);
+                            break;
+                        }
+                        prevD = entry[0];
+                    }
+                }
             }
         });
 
@@ -380,7 +415,7 @@ validate("Benchmark Public Assets (public/data/stock_rrg & constituent_performan
                 const data = JSON.parse(fs.readFileSync(filePath, "utf-8"));
                 if (!Array.isArray(data.D) || !Array.isArray(data.W) || !Array.isArray(data.M)) {
                     errors.push(`Stock RRG file for ${cfg.title} (${cfg.dataFile}.json) missing required D, W, or M series!`);
-                } else if (data.D.length === 0 || data.W.length === 0 || data.M.length === 0) {
+                } else if (data.D.length === 0 || data.W.length === 0 || (cfg.id !== "market_breadth_ipo" && data.M.length === 0)) {
                     warnings.push(`Stock RRG file for ${cfg.title} (${cfg.dataFile}.json) has empty series for one or more timeframes.`);
                 }
             } catch (e) {
@@ -646,6 +681,21 @@ validate("52W High/Low Recurrence History (Section 8 Invariants)", (errors, warn
                 errors.push(`Invariant 8 Failure: Invalid deliv_pct (${item.deliv_pct}) on ${item.symbol}`);
             }
         }
+        if (item.deliv_streak !== undefined && item.deliv_streak !== null) {
+            if (typeof item.deliv_streak !== "number" || !Number.isInteger(item.deliv_streak) || item.deliv_streak < 0 || item.deliv_streak > 260) {
+                errors.push(`Invariant 8 Failure: Invalid deliv_streak (${item.deliv_streak}) on ${item.symbol}`);
+            }
+            if (item.series === "BE" || item.series === "BZ") {
+                errors.push(`Invariant 8 Failure: T2T series (${item.series}) has non-null deliv_streak on ${item.symbol}`);
+            }
+        }
+        if (item.deliv_hist !== undefined && item.deliv_hist !== null) {
+            if (item.series === "BE" || item.series === "BZ") {
+                errors.push(`Invariant 8 Failure: T2T series (${item.series}) has non-null deliv_hist on ${item.symbol}`);
+            } else if (!Array.isArray(item.deliv_hist) || item.deliv_hist.length > 15) {
+                errors.push(`Invariant 8 Failure: Invalid deliv_hist on ${item.symbol}`);
+            }
+        }
         if (item.candle_pattern !== undefined && item.candle_pattern !== null) {
             if (!validPatterns.has(item.candle_pattern)) {
                 errors.push(`Invariant 8 Failure: Invalid candle_pattern (${item.candle_pattern}) on ${item.symbol}`);
@@ -894,6 +944,22 @@ validate("Breadth & Timeframe Gainers Engine (lib/data.ts)", (errors, warnings) 
         }
         if (metrics.pctAbove200Sma < 0 || metrics.pctAbove200Sma > 100) {
             errors.push(`Theme "${cfg.title}" pctAbove200Sma (${metrics.pctAbove200Sma}) out of range [0, 100]`);
+        }
+        if (metrics.valid50Sma !== undefined && metrics.valid50Sma > 0) {
+            const a50 = metrics.above50Sma ?? 0;
+            const b50 = metrics.below50Sma ?? 0;
+            if (a50 < 0 || a50 > metrics.valid50Sma || metrics.valid50Sma > metrics.totalStocks) {
+                errors.push(`Theme "${cfg.title}" above50Sma (${a50}/${metrics.valid50Sma}) out of range [0, ${metrics.totalStocks}]`);
+            }
+            if (a50 + b50 !== metrics.valid50Sma) {
+                errors.push(`Theme "${cfg.title}" above50Sma (${a50}) + below50Sma (${b50}) != valid50Sma (${metrics.valid50Sma})`);
+            }
+            if (metrics.pctAbove50Sma !== null && metrics.pctAbove50Sma !== undefined && (metrics.pctAbove50Sma < 0 || metrics.pctAbove50Sma > 100)) {
+                errors.push(`Theme "${cfg.title}" pctAbove50Sma (${metrics.pctAbove50Sma}) out of range [0, 100]`);
+            }
+        }
+        if (metrics.avgDelivPct !== null && metrics.avgDelivPct !== undefined && (metrics.avgDelivPct < 0 || metrics.avgDelivPct > 100)) {
+            errors.push(`Theme "${cfg.title}" avgDelivPct (${metrics.avgDelivPct}) out of range [0, 100]`);
         }
 
         // Timeframe gainers checks
@@ -1277,7 +1343,7 @@ validate("Cross-Dataset Date Alignment & Theme Parity", (errors) => {
         }
     }
 
-    console.log(`  ✓ Verified latest date (${expectedDate}) alignment, 96/96 market_status parity, RS consistency, and IPO bucketing.`);
+    console.log(`  ✓ Verified latest date (${expectedDate}) alignment, ${ALL_CONFIGS.length}/${ALL_CONFIGS.length} market_status parity, RS consistency, and IPO bucketing.`);
 });
 
 // Print Summary

@@ -86,15 +86,19 @@ def main():
         except Exception:
             pass
 
-    all_universe_tickers = set()
+    ipo_universe_tickers = set()
+    regular_universe_tickers = set()
     for key, val in market_status.items():
         if isinstance(val, dict):
-            all_universe_tickers.update(val.get("above", []))
-            all_universe_tickers.update(val.get("below", []))
-            all_universe_tickers.update(val.get("new_stock", []))
+            target_set = ipo_universe_tickers if key.strip().upper() == "IPO" else regular_universe_tickers
+            target_set.update(val.get("above", []))
+            target_set.update(val.get("below", []))
+            target_set.update(val.get("new_stock", []))
 
-    all_universe_tickers_list = sorted(list(all_universe_tickers))
-    print(f"Total unique universe tickers for RRG export: {len(all_universe_tickers_list)}", flush=True)
+    regular_universe_tickers_list = sorted(list(regular_universe_tickers))
+    ipo_universe_tickers_list = sorted(list(ipo_universe_tickers))
+    all_universe_tickers_list = sorted(list(regular_universe_tickers | ipo_universe_tickers))
+    print(f"Total unique universe tickers for RRG export: {len(regular_universe_tickers_list)} regular + {len(ipo_universe_tickers_list)} IPO ({len(all_universe_tickers_list)} combined)", flush=True)
 
     # Look for parquet master database
     parquet_paths = [
@@ -187,8 +191,16 @@ def main():
         "M": df_pivot_monthly,
     }
 
-    # Discover all breadth CSV files
+    # Discover all breadth CSV files + dynamically generated market_breadth_ipo.json
     csv_files = sorted(glob.glob(str(source_dir / "market_breadth_*.csv")) + glob.glob(str(source_dir / "breadth_*.csv")))
+    breadth_sources: dict[str, tuple[str, Path]] = {}
+    for p in csv_files:
+        df_name = os.path.basename(p).replace(".csv", "")
+        breadth_sources[df_name] = ("csv", Path(p))
+    ipo_json_path = output_dir / "breadth" / "market_breadth_ipo.json"
+    if "market_breadth_ipo" not in breadth_sources and ipo_json_path.exists():
+        breadth_sources["market_breadth_ipo"] = ("json", ipo_json_path)
+
     # Parse config.ts for id -> title lookup
     import re
     id_to_title = {}
@@ -204,8 +216,7 @@ def main():
         ms_by_norm_key[norm_key] = v
 
     benchmark_constituents_map = {}
-    for csv_path in csv_files:
-        dataFile = os.path.basename(csv_path).replace(".csv", "")
+    for dataFile in breadth_sources:
         title = id_to_title.get(dataFile, "")
         
         found_val = None
@@ -229,10 +240,10 @@ def main():
 
     success_count = 0
 
-    for csv_path in csv_files:
-        dataFile = os.path.basename(csv_path).replace(".csv", "")
+    for dataFile, (src_kind, src_path) in breadth_sources.items():
         try:
-            bench_df = pd.read_csv(csv_path)[["Date", "Index_Close"]]
+            raw_df = pd.read_csv(src_path) if src_kind == "csv" else pd.read_json(src_path)
+            bench_df = raw_df[["Date", "Index_Close"]]
             if bench_df.empty:
                 continue
 
@@ -245,6 +256,11 @@ def main():
                 "M": resample_pivot(bench_pivot_d.to_frame(), "M")["Index_Close"],
             }
 
+            target_tickers = (
+                (benchmark_constituents_map.get(dataFile, []) or ipo_universe_tickers_list)
+                if dataFile == "market_breadth_ipo"
+                else regular_universe_tickers_list
+            )
             payload = {
                 "constituents": benchmark_constituents_map.get(dataFile, []),
                 "D": [], "W": [], "M": [],
@@ -252,9 +268,11 @@ def main():
             }
 
             for tf in ["D", "W", "M"]:
-                records = compute_rrg_matrix(stock_matrices[tf], bench_pivots[tf])
+                mat = stock_matrices[tf]
+                cols_for_tf = [c for c in target_tickers if c in mat.columns]
+                records = compute_rrg_matrix(mat[cols_for_tf], bench_pivots[tf]) if cols_for_tf else []
                 processed = set(r["Ticker"] for r in records)
-                skipped = [t for t in all_universe_tickers_list if t not in processed]
+                skipped = [t for t in target_tickers if t not in processed]
                 payload[tf] = records
                 payload["skipped"][tf] = skipped
 

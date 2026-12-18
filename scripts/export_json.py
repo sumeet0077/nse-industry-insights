@@ -75,7 +75,7 @@ def export_performance_summary(output_dir: Path, source_dir: Path):
         "5 Years": 365*5
     }
     
-    # Load all themes
+    # Load all themes (CSV from source_dir + dynamic breadth JSONs such as market_breadth_ipo)
     patterns = [
         str(source_dir / "market_breadth_*.csv"),
         str(source_dir / "breadth_*.csv"),
@@ -85,6 +85,16 @@ def export_performance_summary(output_dir: Path, source_dir: Path):
         csv_files.extend(glob.glob(pattern))
         
     csv_files = sorted(set(csv_files))
+    breadth_sources: list[tuple[str, str, Path]] = []
+    seen_keys: set[str] = set()
+    for csv_path in csv_files:
+        key = os.path.basename(csv_path).replace(".csv", "")
+        if key not in seen_keys:
+            seen_keys.add(key)
+            breadth_sources.append((key, "csv", Path(csv_path)))
+    ipo_breadth_json = output_dir / "breadth" / "market_breadth_ipo.json"
+    if "market_breadth_ipo" not in seen_keys and ipo_breadth_json.exists():
+        breadth_sources.append(("market_breadth_ipo", "json", ipo_breadth_json))
     summary_data = []
     
     # ── Build id→title lookup map ONCE before the loop ──────────────────
@@ -103,20 +113,17 @@ def export_performance_summary(output_dir: Path, source_dir: Path):
         print(f"Warning: Could not parse config.ts for title mapping: {e}")
     # ────────────────────────────────────────────────────────────────────
     
-    for csv_path in csv_files:
-        basename = os.path.basename(csv_path)
-        key = basename.replace(".csv", "")
-        
+    for key, src_kind, src_path in breadth_sources:
         # Reset title each iteration — critical to prevent bleed-over between rows
         title = id_to_title.get(key)
         
-        # Skip CSVs with no matching config entry (e.g. stale/deleted themes)
+        # Skip files with no matching config entry (e.g. stale/deleted themes)
         if not title:
             print(f"    SKIP {key} (no config.ts mapping found)")
             continue
             
         try:
-            df = pd.read_csv(csv_path)
+            df = pd.read_csv(src_path) if src_kind == "csv" else pd.read_json(src_path)
             if df.empty or 'Index_Close' not in df.columns:
                 continue
                 
@@ -293,6 +300,16 @@ def export_rrg_data(output_dir: Path, source_dir: Path):
                 df_dict[key] = df
         except Exception:
             pass
+    ipo_breadth_json = output_dir / "breadth" / "market_breadth_ipo.json"
+    if "market_breadth_ipo" not in df_dict and ipo_breadth_json.exists():
+        try:
+            _ipo_df = pd.read_json(ipo_breadth_json)
+            if not _ipo_df.empty:
+                if "Date" in _ipo_df.columns:
+                    _ipo_df["Date"] = _ipo_df["Date"].astype(str)
+                df_dict["market_breadth_ipo"] = _ipo_df
+        except Exception:
+            pass
             
     if not df_dict:
         print("  SKIP RRG calculation (No theme data found)")
@@ -363,6 +380,392 @@ def export_json_file(output_dir: Path, source_dir: Path, src_name: str, dest_sub
         return False
 
 
+_NON_DELIV_SERIES = {"BE", "BZ"}
+_SERIES_PRIORITY_MAP = {"EQ": 0, "BE": 1, "BZ": 2, "SM": 3, "ST": 4, "SZ": 5, "RR": 6, "IV": 7}
+
+
+def _build_deliv_streak_and_hist(bars, target_date_str: str, threshold: float = 60.0, hist_limit: int = 10):
+    """
+    Compute canonical >= threshold delivery streak and trailing valid non-T2T [date, deliv_pct, vol_surge]
+    history ending at target_date_str from chronologically sorted daily bars.
+    Stops at missing/invalid deliv_pct or BE/BZ Trade-to-Trade rows so forced 100% settlement never leaks.
+    """
+    if not bars or not target_date_str:
+        return None, None
+
+    target_date_str = str(target_date_str)[:10]
+    end_idx = None
+    for idx in range(len(bars) - 1, -1, -1):
+        bd = str(bars[idx].get("trade_date") or "")[:10]
+        if bd == target_date_str:
+            end_idx = idx
+            break
+        if bd < target_date_str:
+            break
+    if end_idx is None:
+        return None, None
+
+    latest_bar = bars[end_idx]
+    latest_series = str(latest_bar.get("series") or "").strip().upper()
+    latest_dp = latest_bar.get("deliv_pct")
+    if latest_series in _NON_DELIV_SERIES or latest_dp is None or pd.isna(latest_dp):
+        return None, None
+    latest_dp_f = float(latest_dp)
+    if not (0.0 <= latest_dp_f <= 100.0):
+        return None, None
+
+    # 1. Exact canonical >= threshold streak across all valid prior bars in window
+    streak = 0
+    for idx in range(end_idx, -1, -1):
+        b = bars[idx]
+        s = str(b.get("series") or "").strip().upper()
+        dp = b.get("deliv_pct")
+        if s in _NON_DELIV_SERIES or dp is None or pd.isna(dp):
+            break
+        dp_f = float(dp)
+        if not (0.0 <= dp_f <= 100.0) or dp_f < threshold:
+            break
+        streak += 1
+
+    # 2. Trailing valid non-T2T sessions for client-side dynamic threshold/increasing filter
+    hist_rev = []
+    for idx in range(end_idx, -1, -1):
+        if len(hist_rev) >= hist_limit:
+            break
+        b = bars[idx]
+        s = str(b.get("series") or "").strip().upper()
+        dp = b.get("deliv_pct")
+        if s in _NON_DELIV_SERIES or dp is None or pd.isna(dp):
+            break
+        dp_f = float(dp)
+        if not (0.0 <= dp_f <= 100.0):
+            break
+        v = b.get("volume")
+        vsma = b.get("vol_sma20")
+        vs = None
+        if v is not None and pd.notna(v) and vsma is not None and pd.notna(vsma) and float(vsma) > 0:
+            vs = round(float(v) / float(vsma), 2)
+        hist_rev.append([str(b.get("trade_date"))[:10], round(dp_f, 2), vs])
+
+    hist = list(reversed(hist_rev)) if hist_rev else None
+    return int(streak), hist
+
+
+def compute_delivery_micro_from_parquet(
+    parquet_file: Path,
+    max_date_str: str | None = None,
+    terminal_map: dict | None = None,
+    should_purge=None,
+    hist_limit: int = 10,
+    threshold: float = 60.0,
+) -> dict:
+    """
+    Compute latest delivery %, canonical >= 60% delivery streak, 10D trailing deliv_hist,
+    vol_surge, and deliv_surge per '.NS' symbol from master parquet via DuckDB.
+    """
+    import duckdb
+    import datetime as _dt
+
+    pq_glob = str(parquet_file / "**" / "*.parquet") if parquet_file.is_dir() else str(parquet_file)
+    ref_year = int(max_date_str[:4]) if max_date_str else _dt.date.today().year
+    max_clause = f"AND CAST(b.trade_date AS DATE) <= DATE '{max_date_str}'" if max_date_str else ""
+
+    con = duckdb.connect()
+    try:
+        con.execute("PRAGMA max_memory = '256MB'")
+        con.execute("PRAGMA threads = 2")
+        anchor_row = con.execute(
+            f"""
+            SELECT MAX(CAST(b.trade_date AS DATE))
+            FROM read_parquet('{pq_glob}', union_by_name=true) b
+            WHERE b.series IN ('EQ', 'BE', 'BZ', 'SM', 'ST', 'SZ', 'RR', 'IV')
+              AND b.year >= {ref_year - 1}
+              {max_clause}
+            """
+        ).fetchone()
+        if not anchor_row or not anchor_row[0]:
+            return {}
+
+        anchor_dt = anchor_row[0]
+        anchor_str = str(anchor_dt)[:10]
+        anchor_ts = pd.Timestamp(anchor_str)
+        min_year = int(anchor_ts.year) - 1
+
+        q_micro = f"""
+        SELECT
+            TRIM(b.symbol) AS symbol,
+            CAST(b.trade_date AS DATE) AS trade_date,
+            UPPER(TRIM(b.series)) AS series,
+            b.deliv_pct,
+            b.deliv_qty,
+            b.volume
+        FROM read_parquet('{pq_glob}', union_by_name=true) b
+        WHERE b.series IN ('EQ', 'BE', 'BZ', 'SM', 'ST', 'SZ', 'RR', 'IV')
+          AND b.year >= {min_year}
+          AND CAST(b.trade_date AS DATE) BETWEEN (DATE '{anchor_str}' - INTERVAL 150 DAY) AND DATE '{anchor_str}'
+          AND NOT b.symbol LIKE '%-RE%'
+          AND NOT b.symbol LIKE '%-RE1%'
+          AND NOT b.symbol LIKE '%-RE2%'
+        """
+        df = con.execute(q_micro).df()
+    finally:
+        con.close()
+
+    if df.empty:
+        return {}
+
+    if should_purge is not None:
+        df = df[~df["symbol"].astype(str).map(should_purge)]
+    if terminal_map:
+        uniq = df["symbol"].unique()
+        smap = {s: terminal_map.get(str(s).strip().upper(), str(s).strip().upper()) for s in uniq}
+        df["symbol"] = df["symbol"].map(smap)
+        if should_purge is not None:
+            df = df[~df["symbol"].astype(str).map(should_purge)]
+
+    if df.empty:
+        return {}
+
+    df["trade_date"] = pd.to_datetime(df["trade_date"]).dt.tz_localize(None)
+    df["_sprio"] = df["series"].map(lambda s: _SERIES_PRIORITY_MAP.get(str(s).strip().upper(), 99))
+    df = df.sort_values(["symbol", "trade_date", "_sprio"]).drop_duplicates(subset=["symbol", "trade_date"], keep="first")
+
+    df["deliv_pct"] = pd.to_numeric(df["deliv_pct"], errors="coerce")
+    df["deliv_qty"] = pd.to_numeric(df["deliv_qty"], errors="coerce")
+    df["volume"] = pd.to_numeric(df["volume"], errors="coerce")
+
+    df["vol_sma20"] = df.groupby("symbol", sort=False)["volume"].transform(
+        lambda s: s.shift(1).rolling(20, min_periods=5).mean()
+    )
+    df["dq_sma20"] = df.groupby("symbol", sort=False)["deliv_qty"].transform(
+        lambda s: s.shift(1).rolling(20, min_periods=5).mean()
+    )
+
+    out = {}
+    for sym, grp in df.groupby("symbol", sort=False):
+        if grp.empty:
+            continue
+        last_row = grp.iloc[-1]
+        if last_row["trade_date"] != anchor_ts:
+            continue
+
+        sym_ns = sym if str(sym).endswith(".NS") else f"{sym}.NS"
+        last_series = str(last_row["series"] or "").strip().upper()
+        v = last_row["volume"]
+        vsma = last_row["vol_sma20"]
+        vol_surge = round(float(v) / float(vsma), 2) if (pd.notna(v) and pd.notna(vsma) and float(vsma) > 0) else None
+
+        if last_series in _NON_DELIV_SERIES:
+            out[sym_ns] = {
+                "deliv_pct": None,
+                "deliv_streak": None,
+                "deliv_hist": None,
+                "vol_surge": vol_surge,
+                "deliv_surge": None,
+            }
+            continue
+
+        dp = last_row["deliv_pct"]
+        dq = last_row["deliv_qty"]
+        dqsma = last_row["dq_sma20"]
+        deliv_pct_val = round(float(dp), 2) if (pd.notna(dp) and 0.0 <= float(dp) <= 100.0) else None
+        deliv_surge = (
+            round(float(dq) / float(dqsma), 2)
+            if (deliv_pct_val is not None and pd.notna(dq) and pd.notna(dqsma) and float(dqsma) > 0)
+            else None
+        )
+
+        bars = []
+        for row_t in zip(
+            grp["trade_date"].dt.strftime("%Y-%m-%d"),
+            grp["series"],
+            grp["deliv_pct"],
+            grp["volume"],
+            grp["vol_sma20"],
+        ):
+            bars.append({
+                "trade_date": row_t[0],
+                "series": row_t[1],
+                "deliv_pct": None if pd.isna(row_t[2]) else float(row_t[2]),
+                "volume": None if pd.isna(row_t[3]) else float(row_t[3]),
+                "vol_sma20": None if pd.isna(row_t[4]) else float(row_t[4]),
+            })
+
+        streak, hist = _build_deliv_streak_and_hist(
+            bars, anchor_str, threshold=threshold, hist_limit=hist_limit
+        )
+        out[sym_ns] = {
+            "deliv_pct": deliv_pct_val,
+            "deliv_streak": streak,
+            "deliv_hist": hist,
+            "vol_surge": vol_surge,
+            "deliv_surge": deliv_surge,
+        }
+    return out
+
+
+def _export_ipo_cohort_outputs(
+    df_pivot: "pd.DataFrame",
+    parquet_file: Path,
+    output_dir: Path,
+    result: dict,
+    terminal_map: dict | None = None,
+):
+    """
+    Dynamically compute the rolling IPO Cohort Breadth & Equal-Weighted Index
+    (data/breadth/market_breadth_ipo.json) and update market_status_latest.json['IPO']
+    so Broad Market -> IPO works automatically without manual symbol lists.
+    """
+    try:
+        import duckdb
+        n50_json = output_dir / "breadth" / "market_breadth_nifty50.json"
+        if not n50_json.exists():
+            print("  SKIP IPO cohort breadth (market_breadth_nifty50.json not found)")
+            return
+
+        with open(n50_json, "r") as f:
+            n50_dates = sorted({str(r["Date"])[:10] for r in json.load(f) if r.get("Date")})
+        if not n50_dates:
+            return
+
+        # Reindex df_pivot onto NSE Nifty 50 trading spine within pivot span
+        n50_ts = pd.to_datetime(n50_dates)
+        spine = n50_ts[(n50_ts >= df_pivot.index.min()) & (n50_ts <= df_pivot.index.max())]
+        if spine.empty:
+            return
+
+        # Query exact trading-day counts BEFORE df_pivot starts so seasoned equities listed earlier never misclassify as IPOs
+        pre_bars: dict[str, int] = {}
+        try:
+            pq_glob = str(parquet_file / "**" / "*.parquet") if parquet_file.is_dir() else str(parquet_file)
+            min_pivot_str = df_pivot.index.min().strftime("%Y-%m-%d")
+            con = duckdb.connect()
+            con.execute("PRAGMA max_memory = '256MB'")
+            q_pre = f"""
+            SELECT TRIM(symbol) AS symbol, COUNT(DISTINCT CAST(trade_date AS DATE)) AS pre_cnt
+            FROM read_parquet('{pq_glob}', union_by_name=true)
+            WHERE CAST(trade_date AS DATE) < DATE '{min_pivot_str}'
+              AND series IN ('EQ', 'BE', 'BZ', 'SM', 'ST', 'SZ', 'RR', 'IV')
+            GROUP BY 1
+            """
+            tmap = terminal_map or {}
+            for raw_sym, cnt in con.execute(q_pre).fetchall():
+                term = tmap.get(str(raw_sym).strip().upper(), str(raw_sym).strip().upper())
+                sym_ns = term if term.endswith(".NS") else f"{term}.NS"
+                pre_bars[sym_ns] = max(pre_bars.get(sym_ns, 0), int(cnt or 0))
+            con.close()
+        except Exception as pre_err:
+            print(f"    (Notice: pre-window listing age count skipped: {pre_err})")
+
+        # Identify which columns are genuine active/non-ETF equity series
+        try:
+            from etf_util import is_etf_or_re
+        except Exception:
+            def is_etf_or_re(_s):
+                return False
+
+        valid_cols = [
+            c for c in df_pivot.columns
+            if not is_etf_or_re(str(c).replace(".NS", "").strip().upper())
+        ]
+        mat = df_pivot[valid_cols].reindex(spine)
+        sma_200 = mat.rolling(window=200, min_periods=150).mean()
+
+        has_px = mat.notna()
+        cum_bars = has_px.cumsum()
+        for col in mat.columns:
+            offset = pre_bars.get(col, 0)
+            if offset > 0:
+                cum_bars[col] = cum_bars[col] + offset
+
+        # On each session t, IPO cohort = traded on day t AND cumulative NSE sessions < 252
+        ipo_mask = has_px & (cum_bars >= 1) & (cum_bars < 252)
+        daily_ret = mat.pct_change()
+
+        # Skip dates before pre-window correction or before meaningful IPO cohort exists
+        valid_sma = sma_200.notna() & ipo_mask
+        above_mask = (mat > sma_200) & valid_sma
+        below_mask = (mat <= sma_200) & valid_sma
+
+        rows = []
+        index_val = 100.0
+        dates_list = list(mat.index)
+        for i, dt_ts in enumerate(dates_list):
+            tot = int(ipo_mask.iloc[i].sum())
+            if tot == 0:
+                continue
+            abv = int(above_mask.iloc[i].sum())
+            blw = int(below_mask.iloc[i].sum())
+            den = abv + blw
+            pct = round((abv / den) * 100.0, 6) if den > 0 else 0.0
+            if i > 0:
+                r_ser = daily_ret.iloc[i][ipo_mask.iloc[i]].dropna()
+                if not r_ser.empty:
+                    # Clip single extreme corporate-action/listing outliers only for equal-weighted index stability
+                    mean_r = float(r_ser.clip(-0.5, 1.0).mean())
+                    if np.isfinite(mean_r):
+                        index_val *= (1.0 + mean_r)
+            rows.append({
+                "Date": dt_ts.strftime("%Y-%m-%d"),
+                "Above": abv,
+                "Below": blw,
+                "Total": tot,
+                "Percentage": pct,
+                "Index_Close": round(index_val, 6),
+            })
+
+        if not rows:
+            return
+
+        # Latest session market_status['IPO'] strictly aligned with active IPOs on latest date
+        last_idx = len(dates_list) - 1
+        last_ipo_cols = [col for col in mat.columns if bool(ipo_mask.iloc[last_idx][col])]
+        # Keep only active non-ETF symbols present in constituent_performance_latest.json
+        above_list, below_list, new_list = [], [], []
+        for col in sorted(last_ipo_cols):
+            cp_entry = result.get(col)
+            if not cp_entry or cp_entry.get("is_ipo") is not True:
+                continue
+            if cp_entry.get("vol_surge") is None and cp_entry.get("deliv_pct") is None:
+                continue
+            if bool(above_mask.iloc[last_idx][col]) and (cp_entry.get("listing_days") or 0) >= 150:
+                above_list.append(col)
+            elif bool(below_mask.iloc[last_idx][col]) and (cp_entry.get("listing_days") or 0) >= 150:
+                below_list.append(col)
+            else:
+                new_list.append(col)
+
+        # Guarantee 1:1 parity between last breadth row and market_status['IPO']
+        abv_cnt = len(above_list)
+        blw_cnt = len(below_list)
+        tot_cnt = abv_cnt + blw_cnt + len(new_list)
+        rows[-1]["Above"] = abv_cnt
+        rows[-1]["Below"] = blw_cnt
+        rows[-1]["Total"] = tot_cnt
+        rows[-1]["Percentage"] = round((abv_cnt / (abv_cnt + blw_cnt)) * 100.0, 6) if (abv_cnt + blw_cnt) > 0 else 0.0
+
+        breadth_dir = output_dir / "breadth"
+        breadth_dir.mkdir(parents=True, exist_ok=True)
+        with open(breadth_dir / "market_breadth_ipo.json", "w") as f:
+            json.dump(rows, f)
+
+        ms_path = output_dir / "market_status" / "market_status_latest.json"
+        if ms_path.exists():
+            with open(ms_path, "r") as f:
+                ms_data = json.load(f)
+            ms_data["IPO"] = {
+                "above": above_list,
+                "below": below_list,
+                "new_stock": new_list,
+            }
+            with open(ms_path, "w") as f:
+                json.dump(ms_data, f, indent=2)
+
+        print(f"  OK   Dynamic IPO cohort exported ({tot_cnt} active IPOs: above={abv_cnt}, below={blw_cnt}, new={len(new_list)} | {len(rows)} sessions)")
+    except Exception as ipo_err:
+        print(f"  WARN Dynamic IPO cohort export skipped: {ipo_err}")
+
+
 def export_constituent_performance(output_dir: Path, source_dir: Path):
     """Calculate constituent performance directly from master NSE Bhavcopy parquet file with corporate action ratio adjustments."""
     perf_dir = output_dir / "constituent_performance"
@@ -391,6 +794,8 @@ def export_constituent_performance(output_dir: Path, source_dir: Path):
         has_series = False
         is_adjusted = False
         df_pivot = None
+        latest_deliv_map = {}
+        deliv_micro_map = {}
 
         # ── Fast path: Zero-copy streaming DuckDB read & series-aware dedup (<2 sec, <60MB RAM) ──
         try:
@@ -407,6 +812,7 @@ def export_constituent_performance(output_dir: Path, source_dir: Path):
                     TRIM(b.symbol) as symbol,
                     CAST(b.trade_date AS DATE) as trade_date,
                     COALESCE(b.adj_close, b.close) as close,
+                    b.deliv_pct as deliv_pct,
                     ROW_NUMBER() OVER (
                         PARTITION BY TRIM(b.symbol), CAST(b.trade_date AS DATE)
                         ORDER BY CASE b.series 
@@ -427,7 +833,7 @@ def export_constituent_performance(output_dir: Path, source_dir: Path):
                   AND NOT b.symbol LIKE '%-RE1%'
                   AND NOT b.symbol LIKE '%-RE2%'
             )
-            SELECT symbol, trade_date, close FROM ranked WHERE rn = 1 ORDER BY trade_date ASC
+            SELECT symbol, trade_date, close, deliv_pct FROM ranked WHERE rn = 1 ORDER BY trade_date ASC
             """
             df_master = con.execute(q).df()
             con.close()
@@ -473,6 +879,36 @@ def export_constituent_performance(output_dir: Path, source_dir: Path):
 
             df_master = df_master.drop_duplicates(subset=["symbol", "trade_date"], keep="last")
             df_master["symbol_ns"] = df_master["symbol"].astype(str).apply(lambda s: s if s.endswith(".NS") else f"{s}.NS")
+
+            _td_ser = pd.to_datetime(df_master["trade_date"])
+            if hasattr(_td_ser.dt, "tz") and _td_ser.dt.tz is not None:
+                _td_ser = _td_ser.dt.tz_localize(None)
+            _max_td = _td_ser.max()
+
+            if "deliv_pct" in df_master.columns and pd.notna(_max_td):
+                for _, _dr in df_master[_td_ser == _max_td].iterrows():
+                    _dp = _dr.get("deliv_pct")
+                    if _dp is not None and pd.notna(_dp):
+                        _dp_f = float(_dp)
+                        if 0.0 <= _dp_f <= 100.0:
+                            latest_deliv_map[_dr["symbol_ns"]] = round(_dp_f, 2)
+
+            if pd.notna(_max_td):
+                try:
+                    _max_td_str = str(_max_td.date())
+                    _tmap = locals().get("terminal_map")
+                    _purge_fn = locals().get("should_purge")
+                    deliv_micro_map = compute_delivery_micro_from_parquet(
+                        parquet_file,
+                        max_date_str=_max_td_str,
+                        terminal_map=_tmap,
+                        should_purge=_purge_fn,
+                        hist_limit=10,
+                        threshold=60.0,
+                    )
+                except Exception as _dm_err:
+                    print(f"    (Notice: deliv_micro_map calculation skipped: {_dm_err})")
+
             df_pivot = df_master.pivot(index="trade_date", columns="symbol_ns", values="close").sort_index()
             df_pivot.index = pd.to_datetime(df_pivot.index)
             if hasattr(df_pivot.index, 'tz') and df_pivot.index.tz is not None:
@@ -651,9 +1087,22 @@ def export_constituent_performance(output_dir: Path, source_dir: Path):
             listing_days = int(len(ser))
             is_ipo = bool(listing_days < 252)
 
+            above_50sma = None
+            if listing_days >= 50:
+                sma_50 = float(ser.iloc[-50:].mean())
+                if pd.notna(sma_50) and sma_50 > 0:
+                    above_50sma = bool(curr_price > sma_50)
+
+            _dm = deliv_micro_map.get(col)
             c_row = {
                 "listing_days": listing_days,
                 "is_ipo": is_ipo,
+                "above_50sma": above_50sma,
+                "deliv_pct": _dm["deliv_pct"] if _dm is not None else latest_deliv_map.get(col),
+                "deliv_streak": _dm["deliv_streak"] if _dm is not None else None,
+                "deliv_hist": _dm["deliv_hist"] if _dm is not None else None,
+                "vol_surge": _dm["vol_surge"] if _dm is not None else None,
+                "deliv_surge": _dm["deliv_surge"] if _dm is not None else None,
             }
             for p_name, days in periods.items():
                 if p_name == "1D":
@@ -806,14 +1255,25 @@ def export_constituent_performance(output_dir: Path, source_dir: Path):
             print(f"    (Notice: symbol change aliasing skipped in export_constituent_performance: {e})")
 
         with open(out_file, "w") as f:
-            json.dump(result, f, indent=2)
+            json.dump(result, f, separators=(",", ":"))
+
+        _export_ipo_cohort_outputs(
+            df_pivot=df_pivot,
+            parquet_file=parquet_file,
+            output_dir=output_dir,
+            result=result,
+            terminal_map=locals().get("terminal_map"),
+        )
 
         ytd_valid = sum(1 for r in result.values() if r.get("YTD") is not None)
         rs20_valid = sum(1 for r in result.values() if r.get("RS (20D)") is not None)
         ibd_valid = sum(1 for r in result.values() if r.get("ibd_rs_rating") is not None)
         rs_lead_count = sum(1 for r in result.values() if r.get("rs_lead_breakout") is True)
         ipo_count = sum(1 for r in result.values() if r.get("is_ipo") is True)
-        print(f"  OK   constituent_performance_latest.json ({len(result)} stocks | IBD RS valid: {ibd_valid} | RS Lead Breakouts: {rs_lead_count} | IPOs: {ipo_count} | YTD valid: {ytd_valid})")
+        sma50_valid = sum(1 for r in result.values() if r.get("above_50sma") is not None)
+        deliv_valid = sum(1 for r in result.values() if r.get("deliv_pct") is not None)
+        deliv_streak_ge2 = sum(1 for r in result.values() if (r.get("deliv_streak") or 0) >= 2)
+        print(f"  OK   constituent_performance_latest.json ({len(result)} stocks | IBD RS valid: {ibd_valid} | 50SMA valid: {sma50_valid} | Deliv% valid: {deliv_valid} | Deliv 2D+>=60%: {deliv_streak_ge2} | RS Lead Breakouts: {rs_lead_count} | IPOs: {ipo_count} | YTD valid: {ytd_valid})")
     except Exception as e:
         print(f"  ERR  Calculating constituent performance: {e}")
         export_json_file(output_dir, source_dir, "constituent_performance_latest.json", "constituent_performance", "constituent_performance_latest.json")
@@ -2393,12 +2853,22 @@ def export_52w_high_low_history(output_dir: Path, source_dir: Path):
                 else:
                     item["vol_surge"] = None
 
-                # Delivery % and Delivery Surge
+                # Delivery %, Delivery Surge, and Delivery Streak / 10D History (EQ non-T2T only)
+                _item_series = str(m_data.get("series") or item.get("series") or "").strip().upper()
                 item["deliv_pct"] = round(float(dp), 2) if dp is not None else None
                 if dq is not None and dq_sma20 is not None and dq_sma20 > 0:
                     item["deliv_surge"] = round(float(dq) / float(dq_sma20), 2)
                 else:
                     item["deliv_surge"] = None
+                if _item_series in _NON_DELIV_SERIES:
+                    item["deliv_streak"] = None
+                    item["deliv_hist"] = None
+                else:
+                    _ds_52w, _dh_52w = _build_deliv_streak_and_hist(
+                        symbol_bars_map.get(clean, []), m_date, threshold=60.0, hist_limit=10
+                    )
+                    item["deliv_streak"] = _ds_52w
+                    item["deliv_hist"] = _dh_52w
 
                 # Candle Pattern
                 rng = (h - l) if (h is not None and l is not None) else 0.0
@@ -2462,6 +2932,8 @@ def export_52w_high_low_history(output_dir: Path, source_dir: Path):
                 item["vol_surge"] = None
                 item["deliv_pct"] = None
                 item["deliv_surge"] = None
+                item["deliv_streak"] = None
+                item["deliv_hist"] = None
                 item["candle_pattern"] = "normal"
                 item["prev_color"] = None
                 item["today_high"] = None
@@ -2768,6 +3240,10 @@ def export_52w_high_low_history(output_dir: Path, source_dir: Path):
             raise ValueError(f"Section 8 Invariant 7 Violation: Invalid vol_surge ({item.get('vol_surge')}) on {item['symbol']}")
         if item.get("deliv_pct") is not None and (not isinstance(item["deliv_pct"], (int, float)) or item["deliv_pct"] < 0 or item["deliv_pct"] > 100):
             raise ValueError(f"Section 8 Invariant 7 Violation: Invalid deliv_pct ({item.get('deliv_pct')}) on {item['symbol']}")
+        if item.get("deliv_streak") is not None and (not isinstance(item["deliv_streak"], int) or isinstance(item["deliv_streak"], bool) or item["deliv_streak"] < 0):
+            raise ValueError(f"Section 8 Invariant 7 Violation: Invalid deliv_streak ({item.get('deliv_streak')}) on {item['symbol']}")
+        if item.get("series") in ("BE", "BZ") and (item.get("deliv_streak") is not None or item.get("deliv_hist") is not None):
+            raise ValueError(f"Section 8 Invariant 7 Violation: T2T series {item.get('series')} leaked into deliv_streak/deliv_hist on {item['symbol']}")
         if item.get("candle_pattern") is not None and item["candle_pattern"] not in valid_patterns:
             raise ValueError(f"Section 8 Invariant 7 Violation: Invalid candle_pattern ({item.get('candle_pattern')}) on {item['symbol']}")
         if item.get("prev_color") is not None and item["prev_color"] not in valid_prev_color:
@@ -2908,11 +3384,15 @@ def main():
     except Exception as e:
         print(f"  (Notice: online symbol sync skipped: {e})\n")
 
+    # 0b. Sync latest NSE ETF list so newly listed AMC ETFs don't leak into IPOs or equity universe
+    try:
+        from etf_util import sync_etfs_from_nse
+        sync_etfs_from_nse()
+    except Exception as e:
+        print(f"  (Notice: online ETF sync skipped: {e})\n")
+
     print("Exporting breadth CSV files...")
     export_all_breadth_files(output_dir, source_dir)
-
-    print("\nExporting performance summary...")
-    export_performance_summary(output_dir, source_dir)
 
     print("\nExporting market status...")
     export_json_file(output_dir, source_dir, "market_status_latest.json", "market_status", "market_status_latest.json")
@@ -2967,11 +3447,14 @@ def main():
         except Exception as e:
             print(f"  Notice: market_status harmonization: {e}")
 
+    print("\nExporting constituent performance & dynamic IPO cohort...")
+    export_constituent_performance(output_dir, source_dir)
+
+    print("\nExporting performance summary...")
+    export_performance_summary(output_dir, source_dir)
+
     print("\nExporting 52W High/Low recurrence history...")
     export_52w_high_low_history(output_dir, source_dir)
-
-    print("\nExporting constituent performance...")
-    export_constituent_performance(output_dir, source_dir)
 
     print("\nExporting RRG Data...")
     export_rrg_data(output_dir, source_dir)

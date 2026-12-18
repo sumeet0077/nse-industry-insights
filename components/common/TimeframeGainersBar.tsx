@@ -6,7 +6,7 @@ import { GAINER_TIMEFRAMES, GainerTimeframe } from "@/lib/metrics";
 import { Activity, TrendingUp, X } from "lucide-react";
 
 export interface ActiveBreadthFilter {
-    type: "200sma" | "timeframe";
+    type: "200sma" | "50sma" | "timeframe";
     timeframe?: GainerTimeframe;
     direction?: "gainers" | "decliners" | "above" | "below";
 }
@@ -16,6 +16,11 @@ interface TimeframeGainersBarProps {
     above200Sma: number;
     below200Sma: number;
     pctAbove200Sma: number;
+    above50Sma?: number;
+    below50Sma?: number;
+    valid50Sma?: number;
+    unlisted50Sma?: number;
+    pctAbove50Sma?: number | null;
     timeframes: Record<string, TimeframeGainersStat>;
     activeFilter: ActiveBreadthFilter | null;
     onSelectFilter: (filter: ActiveBreadthFilter | null) => void;
@@ -36,16 +41,25 @@ export function TimeframeGainersBar({
     above200Sma,
     below200Sma,
     pctAbove200Sma,
+    above50Sma = 0,
+    below50Sma = 0,
+    valid50Sma = 0,
+    unlisted50Sma = 0,
+    pctAbove50Sma = null,
     timeframes,
     activeFilter,
     onSelectFilter,
 }: TimeframeGainersBarProps) {
     const is200SmaActive = activeFilter?.type === "200sma";
+    const is50SmaActive = activeFilter?.type === "50sma";
 
     const getFilterLabel = useMemo(() => {
         if (!activeFilter) return "";
         if (activeFilter.type === "200sma") {
             return `Stocks > 200 SMA (${above200Sma} stocks)`;
+        }
+        if (activeFilter.type === "50sma") {
+            return `Stocks > 50 SMA (${above50Sma} stocks)`;
         }
         if (activeFilter.type === "timeframe" && activeFilter.timeframe) {
             const stat = timeframes[activeFilter.timeframe];
@@ -53,7 +67,7 @@ export function TimeframeGainersBar({
             return `${label} Gainers (${stat?.gained ?? 0} stocks)`;
         }
         return "";
-    }, [activeFilter, above200Sma, timeframes]);
+    }, [activeFilter, above200Sma, above50Sma, timeframes]);
 
     return (
         <div className="bg-[#111118] border border-[#1e1e2e] rounded-lg p-3 mb-4 shadow-sm">
@@ -82,11 +96,12 @@ export function TimeframeGainersBar({
                 )}
             </div>
 
-            {/* Horizontal Grid of 8 Cards: >200 SMA + 7 Timeframes (1D to 1Y) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+            {/* Horizontal Grid of 9 Cards: >200 SMA, >50 SMA + 7 Timeframes (1D to 1Y) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-9 gap-2">
                 {/* 1. > 200 SMA Card */}
                 <button
                     type="button"
+                    aria-pressed={is200SmaActive}
                     onClick={() => {
                         if (is200SmaActive) onSelectFilter(null);
                         else onSelectFilter({ type: "200sma", direction: "above" });
@@ -100,13 +115,13 @@ export function TimeframeGainersBar({
                     <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-tight">
                         &gt; 200 SMA
                     </span>
-                    <div className="flex items-baseline justify-between mt-1 mb-1.5">
-                        <span className={`text-base font-bold font-mono ${
+                    <div className="flex items-baseline justify-between gap-1 mt-1 mb-1.5 min-w-0">
+                        <span className={`text-sm font-bold font-mono whitespace-nowrap ${
                             pctAbove200Sma >= 50 ? "text-emerald-400" : "text-red-400"
                         }`}>
                             {pctAbove200Sma.toFixed(1)}%
                         </span>
-                        <span className="text-[10px] text-slate-400 font-mono">
+                        <span className="text-[10px] text-slate-400 font-mono whitespace-nowrap shrink-0">
                             {above200Sma}/{totalStocks}
                         </span>
                     </div>
@@ -129,7 +144,70 @@ export function TimeframeGainersBar({
                     </span>
                 </button>
 
-                {/* 2 to 8. Timeframe Gainers Cards */}
+                {/* 2. > 50 SMA Card */}
+                <button
+                    type="button"
+                    aria-pressed={is50SmaActive}
+                    disabled={valid50Sma === 0}
+                    onClick={() => {
+                        if (is50SmaActive) onSelectFilter(null);
+                        else onSelectFilter({ type: "50sma", direction: "above" });
+                    }}
+                    className={`flex flex-col p-2 rounded-md border text-left transition-all ${
+                        valid50Sma === 0 ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
+                    } ${
+                        is50SmaActive
+                            ? "bg-blue-950/40 border-blue-500 ring-1 ring-blue-500/50"
+                            : "bg-[#0d0d14] border-slate-800 hover:border-slate-700 hover:bg-slate-900/50"
+                    }`}
+                >
+                    <div className="flex items-center justify-between gap-1 min-w-0">
+                        <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-tight whitespace-nowrap truncate">
+                            &gt; 50 SMA
+                        </span>
+                        {unlisted50Sma > 0 && (
+                            <span
+                                className="text-[8.5px] px-1 py-0.5 leading-none rounded bg-amber-500/10 text-amber-300 font-mono whitespace-nowrap shrink-0"
+                                title={`${unlisted50Sma} IPO stock(s) unseasoned for 50 SMA (excluded from denominator)`}
+                            >
+                                +{unlisted50Sma} IPO
+                            </span>
+                        )}
+                    </div>
+                    <div className="flex items-baseline justify-between gap-1 mt-1 mb-1.5 min-w-0">
+                        <span className={`text-sm font-bold font-mono whitespace-nowrap ${
+                            pctAbove50Sma === null
+                                ? "text-slate-400"
+                                : pctAbove50Sma >= 50
+                                    ? "text-emerald-400"
+                                    : "text-red-400"
+                        }`}>
+                            {pctAbove50Sma !== null ? `${pctAbove50Sma.toFixed(1)}%` : "—"}
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-mono whitespace-nowrap shrink-0">
+                            {above50Sma}/{valid50Sma}
+                        </span>
+                    </div>
+
+                    {/* Mini Participation Bar */}
+                    <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex">
+                        <div
+                            className="h-full bg-emerald-500 transition-all duration-300"
+                            style={{ width: `${valid50Sma > 0 ? (above50Sma / valid50Sma) * 100 : 0}%` }}
+                            title={`Above 50 SMA: ${above50Sma}`}
+                        />
+                        <div
+                            className="h-full bg-red-500 transition-all duration-300"
+                            style={{ width: `${valid50Sma > 0 ? (below50Sma / valid50Sma) * 100 : 0}%` }}
+                            title={`Below 50 SMA: ${below50Sma}`}
+                        />
+                    </div>
+                    <span className="text-[9px] text-slate-500 mt-1 truncate">
+                        {above50Sma} Above · {below50Sma} Below
+                    </span>
+                </button>
+
+                {/* 3 to 9. Timeframe Gainers Cards */}
                 {GAINER_TIMEFRAMES.map((tf) => {
                     const stat = timeframes[tf] || {
                         gained: 0,
@@ -149,6 +227,7 @@ export function TimeframeGainersBar({
                         <button
                             key={tf}
                             type="button"
+                            aria-pressed={isTfActive}
                             onClick={() => {
                                 if (isTfActive) onSelectFilter(null);
                                 else onSelectFilter({ type: "timeframe", timeframe: tf, direction: "gainers" });
@@ -159,13 +238,13 @@ export function TimeframeGainersBar({
                                     : "bg-[#0d0d14] border-slate-800 hover:border-slate-700 hover:bg-slate-900/50"
                             }`}
                         >
-                            <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-tight">
+                            <div className="flex items-center justify-between gap-1 min-w-0">
+                                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-tight whitespace-nowrap truncate">
                                     {label}
                                 </span>
                                 {stat.unlisted > 0 && (
                                     <span 
-                                        className="text-[9px] px-1 py-0.2 rounded bg-amber-500/10 text-amber-300 font-mono"
+                                        className="text-[8.5px] px-1 py-0.5 leading-none rounded bg-amber-500/10 text-amber-300 font-mono whitespace-nowrap shrink-0"
                                         title={`${stat.unlisted} IPO stock(s) unseasoned for ${label} (excluded from denominator)`}
                                     >
                                         +{stat.unlisted} IPO
@@ -173,13 +252,13 @@ export function TimeframeGainersBar({
                                 )}
                             </div>
 
-                            <div className="flex items-baseline justify-between mt-1 mb-1.5">
-                                <span className={`text-base font-bold font-mono ${
+                            <div className="flex items-baseline justify-between gap-1 mt-1 mb-1.5 min-w-0">
+                                <span className={`text-sm font-bold font-mono whitespace-nowrap ${
                                     stat.pct >= 50 ? "text-emerald-400" : "text-red-400"
                                 }`}>
                                     {stat.pct.toFixed(1)}%
                                 </span>
-                                <span className="text-[10px] text-slate-400 font-mono">
+                                <span className="text-[10px] text-slate-400 font-mono whitespace-nowrap shrink-0">
                                     {stat.gained}/{stat.total}
                                 </span>
                             </div>

@@ -8,8 +8,15 @@ import { PerformanceRow, MarketStatus, AllThemesBreadthMap, ThemeBreadthSummaryM
 import { ALL_CONFIGS, METRIC_CONFIG } from "@/lib/config";
 import { formatMetricReturn } from "@/lib/metrics";
 import { makeTradingViewUrl, resolveDataKey, resolveMarketStatusEntry } from "@/lib/utils";
+import {
+    computeExpansionOdds,
+    classifyRegimeTS,
+    lookupThemeBreadth,
+    augmentThemeRow,
+} from "@/lib/themeMetrics";
 import { CategoryFilter, getCategoryForTitle } from "@/components/common/CategoryFilter";
-import { Columns, ChevronDown, AlertCircle, Search, X, CheckSquare, ExternalLink, BarChart2, TrendingUp, Layers, Zap, Calendar, RotateCcw, Clock, Sparkles, BookOpen, Info, Waves, Flame } from "lucide-react";
+import { ColumnPickerDropdown, type ColumnPickerOption } from "@/components/common/ColumnPickerDropdown";
+import { ChevronDown, AlertCircle, Search, X, CheckSquare, ExternalLink, BarChart2, TrendingUp, Layers, Zap, Calendar, RotateCcw, Clock, Sparkles, BookOpen, Info, Waves, Flame } from "lucide-react";
 import { CaptureScreenshot } from "@/components/common/CaptureScreenshot";
 import { CopyWatchlistButton } from "@/components/common/CopyWatchlistButton";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -123,55 +130,84 @@ const TIMEFRAME_TO_METRIC_COL: Record<GainerTimeframe, string> = {
     "1Y": "1 Year",
 };
 
-function lookupThemeBreadth(title: string, metrics?: AllThemesBreadthMap): ThemeBreadthSummaryMetrics | null {
-    if (!metrics) return null;
-    if (metrics[title]) return metrics[title];
-    const upper = title.toUpperCase();
-    if (metrics[upper]) return metrics[upper];
-    if (title.startsWith("Nifty ")) {
-        const niftyUpper = "NIFTY " + title.slice(6).toUpperCase();
-        if (metrics[niftyUpper]) return metrics[niftyUpper];
-    }
-    const resolvedTitle = resolveDataKey(title);
-    for (const key of Object.keys(metrics)) {
-        if (key.toLowerCase() === resolvedTitle) return metrics[key];
-    }
-    return null;
-}
-
-export const MODEL1 = {
-    intercept: -0.30206,
-    coef_1w: 0.00726,
-    coef_1m: -0.03215,
-    coef_interaction: 0.01895,
-    coef_200sma: 0.00249,
+const PERIODIC_RS_COLUMNS = ["RS (5D)", "RS (10D)", "RS (20D)", "RS (50D)"] as const;
+const PERIODIC_RS_HIDDEN_DEFAULT = new Set<string>(PERIODIC_RS_COLUMNS);
+const RETURNS_HIDDEN_DEFAULT = new Set<string>(["Avg Deliv %", "3D+ Deliv %"]);
+const RS_HEADER_TOOLTIPS: Record<string, string> = {
+    "RS (5D)": "Relative Strength against Nifty 50 over 5 Trading Days",
+    "RS (10D)": "Relative Strength against Nifty 50 over 10 Trading Days",
+    "RS (20D)": "Relative Strength against Nifty 50 over 20 Trading Days",
+    "RS (50D)": "Relative Strength against Nifty 50 over 50 Trading Days",
 };
 
-export function computeExpansionOdds(b1w: number, b1m: number, b200sma: number): number {
-    const interaction = (b1w * (100 - b1m)) / 100;
-    const z = MODEL1.intercept +
-        MODEL1.coef_1w * b1w +
-        MODEL1.coef_1m * b1m +
-        MODEL1.coef_interaction * interaction +
-        MODEL1.coef_200sma * b200sma;
-    const p = 1 / (1 + Math.exp(-z));
-    return Number((p * 100).toFixed(1));
+const RETURNS_COLUMN_OPTIONS: ColumnPickerOption[] = [
+    ...returnColumns.map((col) => ({
+        key: col,
+        label: col,
+        group: col.startsWith("RS") || col === "IBD RS Rating" ? "Relative Strength" : "Returns",
+    })),
+    { key: "Avg Deliv %", label: "Avg Deliv %", group: "Volume & Delivery" },
+    { key: "3D+ Deliv %", label: "3D+ Deliv %", group: "Volume & Delivery" },
+];
+
+const BREADTH_COLUMN_OPTIONS: ColumnPickerOption[] = [
+    { key: "Total", label: "Total", group: "Breadth" },
+    { key: "> 200 SMA", label: "> 200 SMA", group: "Breadth" },
+    { key: "> 50 SMA", label: "> 50 SMA", group: "Breadth" },
+    ...GAINER_TIMEFRAMES.map((tf) => ({
+        key: `${tf} Gainers`,
+        label: `${tf} Gainers`,
+        group: "Timeframe Gainers",
+    })),
+    { key: "Avg Deliv %", label: "Avg Deliv %", group: "Volume & Delivery" },
+    { key: "3D+ Deliv %", label: "3D+ Deliv %", group: "Volume & Delivery" },
+    ...PERIODIC_RS_COLUMNS.map((rsCol) => ({
+        key: rsCol,
+        label: rsCol,
+        group: "Relative Strength",
+    })),
+    { key: "RS Rating", label: "RS Rating", group: "Relative Strength" },
+];
+
+const COMBINED_COLUMN_OPTIONS: ColumnPickerOption[] = [
+    { key: "Total", label: "Total", group: "Breadth" },
+    { key: "> 200 SMA", label: "> 200 SMA", group: "Breadth" },
+    { key: "> 50 SMA", label: "> 50 SMA", group: "Breadth" },
+    ...GAINER_TIMEFRAMES.map((tf) => {
+        const label = TIMEFRAME_TO_METRIC_COL[tf];
+        return {
+            key: label,
+            label,
+            group: "Returns & Gainers",
+        };
+    }),
+    { key: "Avg Deliv %", label: "Avg Deliv %", group: "Volume & Delivery" },
+    { key: "3D+ Deliv %", label: "3D+ Deliv %", group: "Volume & Delivery" },
+    ...PERIODIC_RS_COLUMNS.map((rsCol) => ({
+        key: rsCol,
+        label: rsCol,
+        group: "Relative Strength",
+    })),
+    { key: "RS Rating", label: "RS Rating", group: "Relative Strength" },
+];
+
+function buildColumnVisibilityMap(
+    options: ColumnPickerOption[],
+    defaultVisible: boolean,
+    hiddenByDefault?: Set<string>
+): Record<string, boolean> {
+    const map: Record<string, boolean> = {};
+    options.forEach((opt) => {
+        map[opt.key] = defaultVisible && !hiddenByDefault?.has(opt.key);
+    });
+    return map;
 }
 
+const DEFAULT_RETURNS_VISIBILITY = buildColumnVisibilityMap(RETURNS_COLUMN_OPTIONS, true, RETURNS_HIDDEN_DEFAULT);
+const DEFAULT_BREADTH_VISIBILITY = buildColumnVisibilityMap(BREADTH_COLUMN_OPTIONS, true, PERIODIC_RS_HIDDEN_DEFAULT);
+const DEFAULT_COMBINED_VISIBILITY = buildColumnVisibilityMap(COMBINED_COLUMN_OPTIONS, true, PERIODIC_RS_HIDDEN_DEFAULT);
 
-
-export function classifyRegimeTS(b1w: number, b1m: number, b200sma: number) {
-    if (b1w >= 70 && b1m <= 35) {
-        if (b200sma >= 50) return REGIME_CONFIGS.pullback_thrust;
-        if (b200sma < 35) return REGIME_CONFIGS.bear_bounce;
-        return REGIME_CONFIGS.early_thrust;
-    }
-    if (b1w >= 60 && b1m >= 60 && b200sma >= 60) return REGIME_CONFIGS.sustained_bull;
-    if (b1w <= 30 && b1m >= 60) return REGIME_CONFIGS.rollover_alert;
-    if (b1w <= 25 && b1m <= 25 && b200sma <= 25) return REGIME_CONFIGS.capitulation;
-    if (b1w >= 50 && b200sma <= 30) return REGIME_CONFIGS.accumulation;
-    return REGIME_CONFIGS.neutral;
-}
+export { computeExpansionOdds, classifyRegimeTS };
 
 export function formatDateLabel(dateStr?: string | null): string {
     if (!dateStr) return "Latest";
@@ -218,6 +254,11 @@ function unpackHistoricalSession(rows: (string | number | null)[][], showCagr: b
         const velo = r[26] !== null ? Number(r[26]) : 0;
         const odds = r[27] !== null ? Number(r[27]) : 0;
         const regimeCode = String(r[28] || "neutral");
+        const has50Sma = r.length >= 32;
+        const a50 = has50Sma && r[29] !== null ? Number(r[29]) : undefined;
+        const b50 = has50Sma && r[30] !== null ? Number(r[30]) : undefined;
+        const p50 = has50Sma && r[31] !== null ? Number(r[31]) : null;
+        const valid50 = a50 !== undefined && b50 !== undefined ? a50 + b50 : undefined;
         const regConfig = REGIME_CONFIGS[regimeCode] || REGIME_CONFIGS.neutral;
 
         if (showCagr) {
@@ -245,6 +286,10 @@ function unpackHistoricalSession(rows: (string | number | null)[][], showCagr: b
             above200Sma: a200,
             below200Sma: b200,
             pctAbove200Sma: p200,
+            above50Sma: a50,
+            below50Sma: b50,
+            valid50Sma: valid50,
+            pctAbove50Sma: p50,
             timeframes,
         };
 
@@ -278,6 +323,10 @@ function unpackHistoricalSession(rows: (string | number | null)[][], showCagr: b
             breadth_above200Sma: a200,
             breadth_below200Sma: b200,
             breadth_pctAbove200Sma: p200,
+            breadth_above50Sma: a50 ?? null,
+            breadth_below50Sma: b50 ?? null,
+            breadth_valid50Sma: valid50 ?? null,
+            breadth_pctAbove50Sma: p50,
             breadth_1D_pct: g1d,
             breadth_1W_pct: g1w,
             breadth_1M_pct: g1m,
@@ -408,7 +457,6 @@ export function PerformanceHeatmap({
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [showSelectedOnly, setShowSelectedOnly] = useLocalStorage("ph_showSelectedOnly", false);
     
     // Set is not serializable for localStorage directly, so we store string[] and convert
@@ -420,26 +468,34 @@ export function PerformanceHeatmap({
     const [showSectors, setShowSectors] = useLocalStorage("ph_showSectors", true);
     const [showIndustries, setShowIndustries] = useLocalStorage("ph_showIndustries", true);
     
-    const dropdownRef = useRef<HTMLDivElement>(null);
     const gridRef = useRef<AgGridReact>(null);
     const tableRef = useRef<HTMLDivElement>(null);
 
-    const [visibleColumns, setVisibleColumns] = useLocalStorage<Record<string, boolean>>("ph_visibleColumns", () => {
-        const initial: Record<string, boolean> = {};
-        returnColumns.forEach(c => initial[c] = true);
-        return initial;
-    });
+    const [visibleColumns, setVisibleColumns] = useLocalStorage<Record<string, boolean>>(
+        "ph_visibleColumns",
+        () => DEFAULT_RETURNS_VISIBILITY
+    );
+    const [visibleBreadthColumns, setVisibleBreadthColumns] = useLocalStorage<Record<string, boolean>>(
+        "ph_visibleBreadthColumns",
+        () => DEFAULT_BREADTH_VISIBILITY
+    );
+    const [visibleCombinedColumns, setVisibleCombinedColumns] = useLocalStorage<Record<string, boolean>>(
+        "ph_visibleCombinedColumns",
+        () => DEFAULT_COMBINED_VISIBILITY
+    );
 
-    // Close dropdown on click outside
-    useEffect(() => {
-        function handleClickOutside(event: MouseEvent) {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setIsDropdownOpen(false);
-            }
-        }
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
+    const mergedReturnsColumns = useMemo(
+        () => ({ ...DEFAULT_RETURNS_VISIBILITY, ...visibleColumns }),
+        [visibleColumns]
+    );
+    const mergedBreadthColumns = useMemo(
+        () => ({ ...DEFAULT_BREADTH_VISIBILITY, ...visibleBreadthColumns }),
+        [visibleBreadthColumns]
+    );
+    const mergedCombinedColumns = useMemo(
+        () => ({ ...DEFAULT_COMBINED_VISIBILITY, ...visibleCombinedColumns }),
+        [visibleCombinedColumns]
+    );
 
     const onSelectionChanged = useCallback((event: SelectionChangedEvent) => {
         const selectedNodes = event.api.getSelectedNodes();
@@ -521,75 +577,7 @@ export function PerformanceHeatmap({
         return data.map((row) => {
             const title = row["Theme/Index"];
             const breadth = breadthMetrics ? lookupThemeBreadth(title, breadthMetrics) : null;
-
-            const augmented: any = {
-                ...row,
-                breadth,
-                breadth_totalStocks: breadth?.totalStocks ?? null,
-                breadth_pctAbove200Sma: breadth?.pctAbove200Sma ?? null,
-                breadth_above200Sma: breadth?.above200Sma ?? null,
-                breadth_below200Sma: breadth?.below200Sma ?? null,
-            };
-
-            if (breadth) {
-                for (const tf of GAINER_TIMEFRAMES) {
-                    const stat = breadth.timeframes?.[tf];
-                    augmented[`breadth_${tf}_pct`] = stat ? stat.pct : null;
-                    augmented[`breadth_${tf}_gained`] = stat ? stat.gained : null;
-                    augmented[`breadth_${tf}_total`] = stat ? stat.total : null;
-                    augmented[`breadth_${tf}_declined`] = stat ? stat.declined : null;
-                    augmented[`breadth_${tf}_flat`] = stat ? stat.flat : null;
-                    augmented[`breadth_${tf}_unlisted`] = stat ? stat.unlisted : null;
-                }
-            }
-
-            if (showCagr) {
-                if (typeof augmented["3 Years"] === "number" && augmented["3 Years"] !== null) {
-                    augmented["3 Years"] = (Math.pow(1 + augmented["3 Years"] / 100, 1 / 3) - 1) * 100;
-                }
-                if (typeof augmented["5 Years"] === "number" && augmented["5 Years"] !== null) {
-                    augmented["5 Years"] = (Math.pow(1 + augmented["5 Years"] / 100, 1 / 5) - 1) * 100;
-                }
-            }
-
-            const g1w = augmented[`breadth_1W_pct`];
-            const g1m = augmented[`breadth_1M_pct`];
-            const p200 = augmented[`breadth_pctAbove200Sma`] ?? 0;
-            if (g1w !== null && g1w !== undefined && g1m !== null && g1m !== undefined) {
-                const velo = Number((g1w - g1m).toFixed(1));
-                const odds = computeExpansionOdds(g1w, g1m, p200);
-                const regObj = classifyRegimeTS(g1w, g1m, p200);
-                augmented.breadth_velocity = velo;
-                augmented.expansion_odds = odds;
-                augmented.regime = regObj.code;
-                augmented.forward_guidance = regObj.guidance;
-            } else {
-                augmented.breadth_velocity = null;
-                augmented.expansion_odds = null;
-                augmented.regime = "neutral";
-                augmented.forward_guidance = REGIME_CONFIGS.neutral.guidance;
-            }
-
-            const waveCtx = waveContext?.[title];
-            const rrgQuadrant = waveCtx?.rrgQuadrant;
-            const headingNE = waveCtx?.headingNE;
-            const breakouts10d = waveCtx?.breakouts10d ?? 0;
-
-            const unifiedWave = getUnifiedWaveSignal({
-                b1w: g1w ?? 0,
-                b1d: augmented["breadth_1D_pct"] ?? 0,
-                b200: p200,
-                b1m: g1m ?? 0,
-                regime: augmented.regime,
-                rrgQuadrant,
-                rrgHeadingNE: headingNE,
-                breakouts10d,
-            });
-            augmented.unified_wave = unifiedWave;
-            augmented.wave_code = unifiedWave.code;
-            augmented.wave_badge = unifiedWave.badge;
-
-            return augmented;
+            return augmentThemeRow(row, breadth, waveContext?.[title], showCagr);
         });
     }, [data, showCagr, breadthMetrics, waveContext]);
 
@@ -744,6 +732,125 @@ export function PerformanceHeatmap({
             },
         ];
 
+        const makeMetricOrRsCol = (col: string, hide: boolean): ColDef => {
+            const width = col.startsWith("RS") ? 132 : col.includes("CAGR") ? 150 : 124;
+            const minWidth = col.startsWith("RS") ? 118 : 110;
+            return {
+                headerName: col,
+                field: col,
+                hide,
+                width,
+                minWidth,
+                valueFormatter: returnFormatter,
+                cellStyle: getHeatmapStyle,
+                sortable: true,
+                filter: "agNumberColumnFilter",
+                filterParams: numberFilterParams,
+                filterValueGetter: (params) => {
+                    const val = params.data?.[col];
+                    if (val === null || val === undefined || val === "") return null;
+                    const num = Number(val);
+                    return isNaN(num) ? null : num;
+                },
+                headerTooltip: RS_HEADER_TOOLTIPS[col],
+            };
+        };
+
+        const makeAvgDelivCol = (hide: boolean): ColDef => ({
+            headerName: "Avg Deliv %",
+            field: "breadth_avgDelivPct",
+            hide,
+            width: 142,
+            minWidth: 128,
+            sortable: true,
+            suppressHeaderMenuButton: true,
+            filter: "agNumberColumnFilter",
+            filterParams: numberFilterParams,
+            filterValueGetter: (params) => {
+                const val = params.data?.breadth_avgDelivPct ?? params.data?.breadth?.avgDelivPct;
+                if (val === null || val === undefined || val === "") return null;
+                const num = Number(val);
+                return isNaN(num) ? null : num;
+            },
+            headerTooltip: "Equal-weighted average Daily Delivery % across active constituents in this theme",
+            cellRenderer: (params: any) => {
+                const b: ThemeBreadthSummaryMetrics | null = params.data?.breadth;
+                const pct = params.data?.breadth_avgDelivPct ?? b?.avgDelivPct;
+                if (pct === null || pct === undefined || isNaN(Number(pct))) {
+                    return <span className="text-gray-500">—</span>;
+                }
+                const v = Number(pct);
+                const valid = b?.validDelivCount ?? 0;
+                const total = b?.totalStocks ?? 0;
+                const color =
+                    v >= 55 ? "text-emerald-400" :
+                    v >= 45 ? "text-cyan-300" :
+                    "text-slate-300";
+                const tooltip = `${params.data["Theme/Index"]}\nAvg Delivery %: ${v.toFixed(1)}%${total > 0 ? `\nCoverage: ${valid} / ${total} stocks` : ""}`;
+                return (
+                    <div className="flex flex-col items-center justify-center h-full py-0.5 leading-none text-center antialiased" title={tooltip}>
+                        <span className={`text-[13px] font-medium font-mono tracking-tight ${color}`}>
+                            {v.toFixed(1)}%
+                        </span>
+                        {total > 0 && (
+                            <span className="text-[11px] text-slate-400 font-normal mt-1">
+                                {valid}/{total}
+                            </span>
+                        )}
+                    </div>
+                );
+            },
+        });
+
+        const makeDelivStreak3dCol = (hide: boolean): ColDef => ({
+            headerName: "3D+ Deliv %",
+            field: "breadth_pctDelivStreak3d",
+            hide,
+            width: 145,
+            minWidth: 130,
+            sortable: true,
+            suppressHeaderMenuButton: true,
+            filter: "agNumberColumnFilter",
+            filterParams: numberFilterParams,
+            filterValueGetter: (params) => {
+                const val = params.data?.breadth_pctDelivStreak3d ?? params.data?.breadth?.pctDelivStreak3d;
+                if (val === null || val === undefined || val === "") return null;
+                const num = Number(val);
+                return isNaN(num) ? null : num;
+            },
+            headerTooltip: "% of active non-T2T constituents with a ≥ 3D consecutive Delivery % ≥ 60% streak",
+            cellRenderer: (params: any) => {
+                const b: ThemeBreadthSummaryMetrics | null = params.data?.breadth;
+                const pct = params.data?.breadth_pctDelivStreak3d ?? b?.pctDelivStreak3d;
+                if (pct === null || pct === undefined || isNaN(Number(pct))) {
+                    return <span className="text-gray-500">—</span>;
+                }
+                const v = Number(pct);
+                const cnt = b?.delivStreak3dCount ?? 0;
+                const volCnt = b?.delivStreak3dVolCount ?? 0;
+                const valid = b?.validDelivCount ?? 0;
+                const color =
+                    v >= 20 ? "text-emerald-400" :
+                    v >= 10 ? "text-cyan-300" :
+                    v > 0 ? "text-slate-200" :
+                    "text-slate-500";
+                const tooltip = `${params.data["Theme/Index"]}\n3D+ Delivery Streak (≥60%): ${v.toFixed(1)}% (${cnt}/${valid} stocks)${volCnt > 0 ? `\nVolume Confirmed (≥1.2×): ${volCnt}` : ""}`;
+                return (
+                    <div className="flex flex-col items-center justify-center h-full py-0.5 leading-none text-center antialiased" title={tooltip}>
+                        <span className={`text-[13px] font-medium font-mono tracking-tight ${color}`}>
+                            {v.toFixed(1)}%
+                        </span>
+                        {valid > 0 && (
+                            <span className="text-[11px] text-slate-400 font-normal mt-1">
+                                {cnt}/{valid}
+                                {volCnt > 0 ? ` · ${volCnt}🔥` : ""}
+                            </span>
+                        )}
+                    </div>
+                );
+            },
+        });
+
         // 1. RETURNS MODE (Original Heatmap)
         if (viewMode === "returns") {
             const cols = [...baseCols];
@@ -751,87 +858,85 @@ export function PerformanceHeatmap({
                 if (col === "RS Rating" || col === "IBD RS Rating") {
                     cols.push({
                         ...rsRatingCol,
-                        hide: !visibleColumns[col],
+                        hide: !mergedReturnsColumns[col],
                     });
                 } else {
-                    cols.push({
-                        headerName: col,
-                        field: col,
-                        hide: !visibleColumns[col],
-                        width: col.startsWith("RS") ? 125 : 115,
-                        minWidth: col.startsWith("RS") ? 115 : 105,
-                        valueFormatter: returnFormatter,
-                        cellStyle: getHeatmapStyle,
-                        sortable: true,
-                        filter: "agNumberColumnFilter",
-                        filterParams: numberFilterParams,
-                        filterValueGetter: (params) => {
-                            const val = params.data?.[col];
-                            if (val === null || val === undefined || val === "") return null;
-                            const num = Number(val);
-                            return isNaN(num) ? null : num;
-                        },
-                        headerTooltip: col === "RS (5D)" ? "Relative Strength against Nifty 50 over 5 Trading Days" : col === "RS (10D)" ? "Relative Strength against Nifty 50 over 10 Trading Days" : col === "RS (20D)" ? "Relative Strength against Nifty 50 over 20 Trading Days" : col === "RS (50D)" ? "Relative Strength against Nifty 50 over 50 Trading Days" : undefined
-                    });
+                    cols.push(makeMetricOrRsCol(col, !mergedReturnsColumns[col]));
                 }
             }
+            cols.push(makeAvgDelivCol(!mergedReturnsColumns["Avg Deliv %"]));
+            cols.push(makeDelivStreak3dCol(!mergedReturnsColumns["3D+ Deliv %"]));
             return cols;
         }
 
-        // 2. BREADTH & GAINERS MODE (Strictly 1D to 1Y)
-        if (viewMode === "breadth") {
-            const cols = [...baseCols];
+        const makeTotalStocksCol = (hide: boolean): ColDef => ({
+            headerName: "Total",
+            field: "breadth_totalStocks",
+            hide,
+            width: 96,
+            minWidth: 88,
+            sortable: true,
+            suppressHeaderMenuButton: true,
+            filter: "agNumberColumnFilter",
+            filterParams: numberFilterParams,
+            filterValueGetter: (params) => {
+                const val = params.data?.breadth_totalStocks ?? params.data?.breadth?.totalStocks;
+                if (val === null || val === undefined || val === "") return null;
+                const num = Number(val);
+                return isNaN(num) ? null : num;
+            },
+            headerTooltip: "Total number of constituent stocks tracked in this theme",
+            cellRenderer: (params: { value: number | null }) => {
+                if (params.value === null || params.value === undefined) return <span className="text-gray-500">—</span>;
+                return (
+                    <div className="flex items-center justify-center h-full">
+                        <span className="px-2 py-0.5 rounded bg-slate-800/80 border border-slate-700/60 text-xs text-slate-200 font-medium antialiased">
+                            {params.value}
+                        </span>
+                    </div>
+                );
+            },
+        });
 
-            // Total Stocks
-            cols.push({
-                headerName: "Total",
-                field: "breadth_totalStocks",
-                width: 75,
-                minWidth: 65,
-                sortable: true,
-                suppressHeaderMenuButton: true,
-                filter: "agNumberColumnFilter",
-                filterParams: numberFilterParams,
-                filterValueGetter: (params) => {
-                    const val = params.data?.breadth_totalStocks ?? params.data?.breadth?.totalStocks;
-                    if (val === null || val === undefined || val === "") return null;
-                    const num = Number(val);
-                    return isNaN(num) ? null : num;
-                },
-                headerTooltip: "Total number of constituent stocks tracked in this theme",
-                cellRenderer: (params: { value: number | null }) => {
-                    if (params.value === null || params.value === undefined) return <span className="text-gray-500">—</span>;
-                    return (
-                        <div className="flex items-center justify-center h-full">
-                            <span className="px-2 py-0.5 rounded bg-slate-800/80 border border-slate-700/60 text-xs text-slate-200 font-medium antialiased">
-                                {params.value}
-                            </span>
-                        </div>
-                    );
-                },
-            });
+        const makeSmaBreadthCol = ({
+            headerName,
+            field,
+            smaType,
+            hide,
+        }: {
+            headerName: string;
+            field: string;
+            smaType: 200 | 50;
+            hide: boolean;
+        }): ColDef => ({
+            headerName,
+            field,
+            hide,
+            width: 136,
+            minWidth: 122,
+            sortable: true,
+            suppressHeaderMenuButton: true,
+            cellStyle: getBreadthHeatmapStyle,
+            filter: "agNumberColumnFilter",
+            filterParams: numberFilterParams,
+            filterValueGetter: (params) => {
+                const breadthVal = smaType === 200
+                    ? params.data?.breadth?.pctAbove200Sma
+                    : params.data?.breadth?.pctAbove50Sma;
+                const val = params.data?.[field] ?? breadthVal;
+                if (val === null || val === undefined || val === "") return null;
+                const num = Number(val);
+                return isNaN(num) ? null : num;
+            },
+            headerTooltip: smaType === 200
+                ? "% and count of constituents trading above their 200-day Simple Moving Average"
+                : "% and count of constituents trading above their 50-day Simple Moving Average",
+            cellRenderer: (params: any) => {
+                const b: ThemeBreadthSummaryMetrics | null = params.data?.breadth;
+                if (!b) return <span className="text-gray-500">—</span>;
 
-            // > 200 SMA
-            cols.push({
-                headerName: "> 200 SMA",
-                field: "breadth_pctAbove200Sma",
-                width: 125,
-                minWidth: 110,
-                sortable: true,
-                suppressHeaderMenuButton: true,
-                cellStyle: getBreadthHeatmapStyle,
-                filter: "agNumberColumnFilter",
-                filterParams: numberFilterParams,
-                filterValueGetter: (params) => {
-                    const val = params.data?.breadth_pctAbove200Sma ?? params.data?.breadth?.pctAbove200Sma;
-                    if (val === null || val === undefined || val === "") return null;
-                    const num = Number(val);
-                    return isNaN(num) ? null : num;
-                },
-                headerTooltip: "% and count of constituents trading above their 200-day Simple Moving Average",
-                cellRenderer: (params: any) => {
-                    const b: ThemeBreadthSummaryMetrics | null = params.data?.breadth;
-                    if (!b || b.pctAbove200Sma === undefined) return <span className="text-gray-500">—</span>;
+                if (smaType === 200) {
+                    if (b.pctAbove200Sma === undefined) return <span className="text-gray-500">—</span>;
                     const tooltip = `${params.data["Theme/Index"]}\nAbove 200 SMA: ${b.above200Sma} / ${b.totalStocks} (${b.pctAbove200Sma.toFixed(1)}%)\nBelow 200 SMA: ${b.below200Sma} / ${b.totalStocks}`;
                     return (
                         <div className="flex flex-col items-center justify-center h-full py-0.5 leading-none text-center antialiased" title={tooltip}>
@@ -841,16 +946,54 @@ export function PerformanceHeatmap({
                             </span>
                         </div>
                     );
-                },
-            });
+                }
+
+                if (b.pctAbove50Sma === null || b.pctAbove50Sma === undefined) {
+                    return <span className="text-gray-500">—</span>;
+                }
+                const above = b.above50Sma ?? 0;
+                const validTotal = b.valid50Sma ?? b.totalStocks;
+                const below = b.below50Sma ?? Math.max(0, validTotal - above);
+                const unlisted50 = Math.max(0, b.totalStocks - validTotal);
+                const tooltip = `${params.data["Theme/Index"]}\nAbove 50 SMA: ${above} / ${validTotal} (${b.pctAbove50Sma.toFixed(1)}%)\nBelow 50 SMA: ${below} / ${validTotal}${unlisted50 > 0 ? `\nNew IPOs (<50D): ${unlisted50} (Excluded from denominator)` : ""}`;
+                return (
+                    <div className="flex flex-col items-center justify-center h-full py-0.5 leading-none text-center antialiased" title={tooltip}>
+                        <span className="text-[13px] font-medium tracking-tight">{b.pctAbove50Sma.toFixed(1)}%</span>
+                        <span className="text-[11px] text-slate-300/80 font-normal mt-1">
+                            {above}/{validTotal}
+                        </span>
+                    </div>
+                );
+            },
+        });
+
+        // 2. BREADTH & GAINERS MODE (Strictly 1D to 1Y)
+        if (viewMode === "breadth") {
+            const cols = [...baseCols];
+
+            cols.push(makeTotalStocksCol(!mergedBreadthColumns["Total"]));
+            cols.push(makeSmaBreadthCol({
+                headerName: "> 200 SMA",
+                field: "breadth_pctAbove200Sma",
+                smaType: 200,
+                hide: !mergedBreadthColumns["> 200 SMA"],
+            }));
+            cols.push(makeSmaBreadthCol({
+                headerName: "> 50 SMA",
+                field: "breadth_pctAbove50Sma",
+                smaType: 50,
+                hide: !mergedBreadthColumns["> 50 SMA"],
+            }));
 
             // Timeframes: 1D, 1W, 1M, 3M, 6M, YTD, 1Y
             for (const tf of GAINER_TIMEFRAMES) {
+                const colLabel = `${tf} Gainers`;
                 cols.push({
-                    headerName: `${tf} Gainers`,
+                    headerName: colLabel,
                     field: `breadth_${tf}_pct`,
-                    width: 120,
-                    minWidth: 105,
+                    hide: !mergedBreadthColumns[colLabel],
+                    width: 140,
+                    minWidth: 124,
                     sortable: true,
                     suppressHeaderMenuButton: true,
                     cellStyle: getBreadthHeatmapStyle,
@@ -880,8 +1023,16 @@ export function PerformanceHeatmap({
                 });
             }
 
-            // RS Rating
-            cols.push(rsRatingCol);
+            // Volume & Delivery + Periodic RS & RS Rating
+            cols.push(makeAvgDelivCol(!mergedBreadthColumns["Avg Deliv %"]));
+            cols.push(makeDelivStreak3dCol(!mergedBreadthColumns["3D+ Deliv %"]));
+            for (const rsCol of PERIODIC_RS_COLUMNS) {
+                cols.push(makeMetricOrRsCol(rsCol, !mergedBreadthColumns[rsCol]));
+            }
+            cols.push({
+                ...rsRatingCol,
+                hide: !mergedBreadthColumns["RS Rating"],
+            });
             return cols;
         }
 
@@ -889,66 +1040,19 @@ export function PerformanceHeatmap({
         if (viewMode === "combined") {
             const cols = [...baseCols];
 
-            // Total Stocks
-            cols.push({
-                headerName: "Total",
-                field: "breadth_totalStocks",
-                width: 75,
-                minWidth: 65,
-                sortable: true,
-                suppressHeaderMenuButton: true,
-                filter: "agNumberColumnFilter",
-                filterParams: numberFilterParams,
-                filterValueGetter: (params) => {
-                    const val = params.data?.breadth_totalStocks ?? params.data?.breadth?.totalStocks;
-                    if (val === null || val === undefined || val === "") return null;
-                    const num = Number(val);
-                    return isNaN(num) ? null : num;
-                },
-                headerTooltip: "Total number of constituent stocks tracked in this theme",
-                cellRenderer: (params: { value: number | null }) => {
-                    if (params.value === null || params.value === undefined) return <span className="text-gray-500">—</span>;
-                    return (
-                        <div className="flex items-center justify-center h-full">
-                            <span className="px-2 py-0.5 rounded bg-slate-800/80 border border-slate-700/60 text-xs text-slate-200 font-medium antialiased">
-                                {params.value}
-                            </span>
-                        </div>
-                    );
-                },
-            });
-
-            // > 200 SMA
-            cols.push({
+            cols.push(makeTotalStocksCol(!mergedCombinedColumns["Total"]));
+            cols.push(makeSmaBreadthCol({
                 headerName: "> 200 SMA",
                 field: "breadth_pctAbove200Sma",
-                width: 125,
-                minWidth: 110,
-                sortable: true,
-                suppressHeaderMenuButton: true,
-                cellStyle: getBreadthHeatmapStyle,
-                filter: "agNumberColumnFilter",
-                filterParams: numberFilterParams,
-                filterValueGetter: (params) => {
-                    const val = params.data?.breadth_pctAbove200Sma ?? params.data?.breadth?.pctAbove200Sma;
-                    if (val === null || val === undefined || val === "") return null;
-                    const num = Number(val);
-                    return isNaN(num) ? null : num;
-                },
-                headerTooltip: "% and count of constituents trading above their 200-day Simple Moving Average",
-                cellRenderer: (params: any) => {
-                    const b: ThemeBreadthSummaryMetrics | null = params.data?.breadth;
-                    if (!b || b.pctAbove200Sma === undefined) return <span className="text-gray-500">—</span>;
-                    return (
-                        <div className="flex flex-col items-center justify-center h-full text-center leading-none py-0.5 antialiased">
-                            <span className="text-[13px] font-medium tracking-tight">{b.pctAbove200Sma.toFixed(1)}%</span>
-                            <span className="text-[11px] text-slate-300/80 font-normal mt-1">
-                                {b.above200Sma}/{b.totalStocks}
-                            </span>
-                        </div>
-                    );
-                },
-            });
+                smaType: 200,
+                hide: !mergedCombinedColumns["> 200 SMA"],
+            }));
+            cols.push(makeSmaBreadthCol({
+                headerName: "> 50 SMA",
+                field: "breadth_pctAbove50Sma",
+                smaType: 50,
+                hide: !mergedCombinedColumns["> 50 SMA"],
+            }));
 
             // Combined Timeframes: 1D to 1Y
             for (const tf of GAINER_TIMEFRAMES) {
@@ -956,8 +1060,9 @@ export function PerformanceHeatmap({
                 cols.push({
                     headerName: metricCol,
                     field: metricCol,
-                    width: 120,
-                    minWidth: 105,
+                    hide: !mergedCombinedColumns[metricCol],
+                    width: 126,
+                    minWidth: 112,
                     sortable: true,
                     suppressHeaderMenuButton: true,
                     cellStyle: getHeatmapStyle,
@@ -992,8 +1097,16 @@ export function PerformanceHeatmap({
                 });
             }
 
-            // RS Rating
-            cols.push(rsRatingCol);
+            // Volume & Delivery + Periodic RS & RS Rating
+            cols.push(makeAvgDelivCol(!mergedCombinedColumns["Avg Deliv %"]));
+            cols.push(makeDelivStreak3dCol(!mergedCombinedColumns["3D+ Deliv %"]));
+            for (const rsCol of PERIODIC_RS_COLUMNS) {
+                cols.push(makeMetricOrRsCol(rsCol, !mergedCombinedColumns[rsCol]));
+            }
+            cols.push({
+                ...rsRatingCol,
+                hide: !mergedCombinedColumns["RS Rating"],
+            });
             return cols;
         }
 
@@ -1192,8 +1305,8 @@ export function PerformanceHeatmap({
                 {
                     headerName: "Edge & Odds",
                     colId: "edge_and_odds",
-                    width: 140,
-                    minWidth: 125,
+                    width: 152,
+                    minWidth: 136,
                     sortable: true,
                     filter: "agNumberColumnFilter",
                     filterParams: numberFilterParams,
@@ -1320,12 +1433,13 @@ export function PerformanceHeatmap({
         }
 
         return baseCols;
-    }, [viewMode, visibleColumns, rsRatingCol, themeRenderer, swingHorizon, topLeadersMap, constituentPerfMap, marketStatus]);
+    }, [viewMode, mergedReturnsColumns, mergedBreadthColumns, mergedCombinedColumns, rsRatingCol, themeRenderer, swingHorizon, topLeadersMap, constituentPerfMap, marketStatus]);
 
     const defaultColDef = useMemo<ColDef>(
         () => ({
             resizable: true,
             suppressMovable: true,
+            suppressHeaderMenuButton: true,
             filter: "agNumberColumnFilter",
             filterParams: numberFilterParams,
             minWidth: 90,
@@ -1333,9 +1447,41 @@ export function PerformanceHeatmap({
         []
     );
 
-    const toggleColumn = (col: string) => {
-        setVisibleColumns(prev => ({ ...prev, [col]: !prev[col] }));
-    };
+    const activeColumnPicker = useMemo(() => {
+        if (viewMode === "returns") {
+            return {
+                options: RETURNS_COLUMN_OPTIONS,
+                visibility: mergedReturnsColumns,
+                defaults: DEFAULT_RETURNS_VISIBILITY,
+                setVisibility: setVisibleColumns,
+            };
+        }
+        if (viewMode === "breadth") {
+            return {
+                options: BREADTH_COLUMN_OPTIONS,
+                visibility: mergedBreadthColumns,
+                defaults: DEFAULT_BREADTH_VISIBILITY,
+                setVisibility: setVisibleBreadthColumns,
+            };
+        }
+        if (viewMode === "combined") {
+            return {
+                options: COMBINED_COLUMN_OPTIONS,
+                visibility: mergedCombinedColumns,
+                defaults: DEFAULT_COMBINED_VISIBILITY,
+                setVisibility: setVisibleCombinedColumns,
+            };
+        }
+        return null;
+    }, [
+        viewMode,
+        mergedReturnsColumns,
+        mergedBreadthColumns,
+        mergedCombinedColumns,
+        setVisibleColumns,
+        setVisibleBreadthColumns,
+        setVisibleCombinedColumns,
+    ]);
 
     const isExternalFilterPresent = useCallback(() => {
         return (
@@ -1442,53 +1588,65 @@ export function PerformanceHeatmap({
                 />
             </div>
 
-            <div className="flex flex-wrap justify-between pr-2 gap-y-3 gap-x-6 items-center">
-                <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[280px]">
+            <div role="toolbar" aria-label="Performance heatmap controls" className="flex flex-wrap justify-between pr-2 gap-y-2.5 gap-x-4 items-center">
+                <div className="flex flex-wrap items-center gap-3 max-w-full">
                     {/* View Mode Switcher */}
-                    <div className="flex items-center bg-slate-900 border border-slate-700/80 rounded-lg p-0.5 shadow-sm">
+                    <div
+                        role="group"
+                        aria-label="Performance view mode"
+                        className="inline-flex items-center shrink-0 max-w-full overflow-x-auto bg-slate-900 border border-slate-700/80 rounded-lg p-0.5 shadow-sm"
+                    >
                         <button
+                            type="button"
+                            aria-pressed={viewMode === "returns"}
                             onClick={() => setViewMode("returns")}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-all font-medium ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-all font-medium whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ${
                                 viewMode === "returns"
                                     ? "bg-blue-600 text-white shadow-sm font-semibold"
                                     : "text-slate-400 hover:text-slate-200"
                             }`}
                         >
-                            <TrendingUp size={13} />
-                            Returns (%)
+                            <TrendingUp size={13} aria-hidden="true" />
+                            <span>Returns (%)</span>
                         </button>
                         <button
+                            type="button"
+                            aria-pressed={viewMode === "breadth"}
                             onClick={() => setViewMode("breadth")}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-all font-medium ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-all font-medium whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ${
                                 viewMode === "breadth"
                                     ? "bg-blue-600 text-white shadow-sm font-semibold"
                                     : "text-slate-400 hover:text-slate-200"
                             }`}
                         >
-                            <BarChart2 size={13} />
-                            Breadth & Gainers
+                            <BarChart2 size={13} aria-hidden="true" />
+                            <span>Breadth & Gainers</span>
                         </button>
                         <button
+                            type="button"
+                            aria-pressed={viewMode === "combined"}
                             onClick={() => setViewMode("combined")}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-all font-medium ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-all font-medium whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ${
                                 viewMode === "combined"
                                     ? "bg-blue-600 text-white shadow-sm font-semibold"
                                     : "text-slate-400 hover:text-slate-200"
                             }`}
                         >
-                            <Layers size={13} />
-                            Combined
+                            <Layers size={13} aria-hidden="true" />
+                            <span>Combined</span>
                         </button>
                         <button
+                            type="button"
+                            aria-pressed={viewMode === "forecaster"}
                             onClick={() => setViewMode("forecaster")}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-all font-medium ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition-all font-medium whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 ${
                                 viewMode === "forecaster"
                                     ? "bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-sm font-semibold"
                                     : "text-amber-400/90 hover:text-amber-300"
                             }`}
                         >
-                            <Zap size={13} className={viewMode === "forecaster" ? "text-amber-200 fill-amber-200" : ""} />
-                            ⚡ Forecaster
+                            <Zap size={13} aria-hidden="true" className={viewMode === "forecaster" ? "text-amber-200 fill-amber-200" : ""} />
+                            <span>Forecaster</span>
                         </button>
                     </div>
 
@@ -1497,26 +1655,29 @@ export function PerformanceHeatmap({
                         <>
                             {/* Concept & Logic Guide Pop-out Trigger */}
                             <button
+                                type="button"
                                 onClick={() => {
                                     setActiveGuideConcept(null);
                                     setIsGuideOpen(true);
                                 }}
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 text-xs font-semibold shadow-sm transition-all cursor-pointer"
+                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 text-xs font-semibold shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0"
                                 title="Open Concept & Logic Guide explaining wave tags, formulas, institutional logic, and 12-year empirical edge"
                             >
-                                <BookOpen size={13} className="text-blue-400" />
-                                <span>📖 Concept & Logic Guide</span>
+                                <BookOpen size={13} aria-hidden="true" className="text-blue-400" />
+                                <span>Concept & Logic Guide</span>
                             </button>
 
                             {/* Minimal Horizon Switcher */}
-                            <div className="flex items-center bg-slate-900 border border-slate-700/80 rounded-lg p-0.5 shadow-sm">
-                                <span className="text-[11px] text-slate-400 font-medium px-2 flex items-center gap-1">
-                                    <Clock size={11} className="text-amber-400" />
+                            <div role="group" aria-label="Forecast horizon" className="inline-flex items-center bg-slate-900 border border-slate-700/80 rounded-lg p-0.5 shadow-sm shrink-0">
+                                <span className="text-[11px] text-slate-400 font-medium px-2 flex items-center gap-1 whitespace-nowrap">
+                                    <Clock size={11} aria-hidden="true" className="text-amber-400" />
                                     Horizon:
                                 </span>
                                 <button
+                                    type="button"
+                                    aria-pressed={swingHorizon === "2D"}
                                     onClick={() => setSwingHorizon("2D")}
-                                    className={`px-2.5 py-1 text-xs rounded-md transition-all font-semibold ${
+                                    className={`px-2.5 py-1 text-xs rounded-md transition-all font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                                         swingHorizon === "2D"
                                             ? "bg-amber-500 text-slate-950 shadow-sm"
                                             : "text-slate-400 hover:text-slate-200"
@@ -1526,8 +1687,10 @@ export function PerformanceHeatmap({
                                     2D Quick
                                 </button>
                                 <button
+                                    type="button"
+                                    aria-pressed={swingHorizon === "5D"}
                                     onClick={() => setSwingHorizon("5D")}
-                                    className={`px-2.5 py-1 text-xs rounded-md transition-all font-semibold ${
+                                    className={`px-2.5 py-1 text-xs rounded-md transition-all font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                                         swingHorizon === "5D"
                                             ? "bg-amber-500 text-slate-950 shadow-sm"
                                             : "text-slate-400 hover:text-slate-200"
@@ -1537,8 +1700,10 @@ export function PerformanceHeatmap({
                                     5D Swing (1W)
                                 </button>
                                 <button
+                                    type="button"
+                                    aria-pressed={swingHorizon === "10D"}
                                     onClick={() => setSwingHorizon("10D")}
-                                    className={`px-2.5 py-1 text-xs rounded-md transition-all font-semibold ${
+                                    className={`px-2.5 py-1 text-xs rounded-md transition-all font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                                         swingHorizon === "10D"
                                             ? "bg-amber-500 text-slate-950 shadow-sm"
                                             : "text-slate-400 hover:text-slate-200"
@@ -1550,10 +1715,12 @@ export function PerformanceHeatmap({
                             </div>
 
                             {/* One-click Filter Pills */}
-                            <div className="flex items-center bg-slate-900/90 border border-slate-700/80 rounded-lg p-0.5 shadow-sm">
+                            <div role="group" aria-label="Wave filter presets" className="inline-flex items-center bg-slate-900/90 border border-slate-700/80 rounded-lg p-0.5 shadow-sm shrink-0">
                                 <button
+                                    type="button"
+                                    aria-pressed={forecasterFilterTab === "all"}
                                     onClick={() => setForecasterFilterTab("all")}
-                                    className={`px-2.5 py-1 text-xs rounded-md transition-all font-medium ${
+                                    className={`px-2.5 py-1 text-xs rounded-md transition-all font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                                         forecasterFilterTab === "all"
                                             ? "bg-slate-700 text-white font-semibold shadow-sm"
                                             : "text-slate-400 hover:text-slate-200"
@@ -1562,32 +1729,36 @@ export function PerformanceHeatmap({
                                     All (96)
                                 </button>
                                 <button
+                                    type="button"
+                                    aria-pressed={forecasterFilterTab === "waves_dips"}
                                     onClick={() => setForecasterFilterTab("waves_dips")}
-                                    className={`px-2.5 py-1 text-xs rounded-md transition-all font-medium flex items-center gap-1 ${
+                                    className={`px-2.5 py-1 text-xs rounded-md transition-all font-medium flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
                                         forecasterFilterTab === "waves_dips"
                                             ? "bg-emerald-600 text-white font-semibold shadow-sm"
                                             : "text-emerald-400/90 hover:text-emerald-300"
                                     }`}
                                     title="Filter for Apex Waves, Springboard Waves, and Prime Dips"
                                 >
-                                    <Waves size={11} />
-                                    <span>🌊 Waves & Dips Only</span>
+                                    <Waves size={11} aria-hidden="true" />
+                                    <span>Waves & Dips Only</span>
                                 </button>
                                 <button
+                                    type="button"
+                                    aria-pressed={forecasterFilterTab === "bull_trends"}
                                     onClick={() => setForecasterFilterTab("bull_trends")}
-                                    className={`px-2.5 py-1 text-xs rounded-md transition-all font-medium flex items-center gap-1 ${
+                                    className={`px-2.5 py-1 text-xs rounded-md transition-all font-medium flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${
                                         forecasterFilterTab === "bull_trends"
                                             ? "bg-cyan-600 text-white font-semibold shadow-sm"
                                             : "text-cyan-400/90 hover:text-cyan-300"
                                     }`}
                                     title="Filter for Sustained Bull Trends"
                                 >
-                                    <Flame size={11} />
-                                    <span>🔥 Bull Trends</span>
+                                    <Flame size={11} aria-hidden="true" />
+                                    <span>Bull Trends</span>
                                 </button>
                             </div>
 
-                            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/80 border border-slate-800 text-[11px] text-slate-300">
+                            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/80 border border-slate-800 text-[11px] text-slate-300 whitespace-nowrap shrink-0">
                                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                                 <span>EOD Data: Signals for <strong className="text-white">Next-Day (T+1)</strong> Entry</span>
                             </div>
@@ -1702,7 +1873,7 @@ export function PerformanceHeatmap({
                         )}
                     </div>
 
-                    <div className="relative flex-1 max-w-xs min-w-[200px]">
+                    <div className="relative w-52 sm:w-60 shrink-0">
                         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" size={14} />
                         <input
                             type="text"
@@ -1735,10 +1906,10 @@ export function PerformanceHeatmap({
                     </div>
                 </div>
 
-                <div className="flex flex-wrap gap-3 items-center">
+                <div className="flex flex-wrap gap-2.5 items-center ml-auto">
                     {isStale && (
-                        <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] px-2 py-1 rounded flex items-center gap-1.5">
-                            <AlertCircle size={12} className="animate-pulse" />
+                        <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] px-2 py-1 rounded flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                            <AlertCircle size={12} aria-hidden="true" className="animate-pulse" />
                             <span>Syncing...</span>
                         </div>
                     )}
@@ -1821,51 +1992,21 @@ export function PerformanceHeatmap({
                             }}
                         />
                         
-                        {viewMode === "returns" && (
-                            <div className="relative" ref={dropdownRef}>
-                                <button
-                                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                    className="flex items-center gap-2 text-xs font-medium text-slate-300 bg-slate-800/50 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-md transition-colors shadow-sm"
-                                >
-                                    <Columns size={14} className="text-blue-400" />
-                                    Columns
-                                    <ChevronDown size={14} className={`transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`} />
-                                </button>
-
-                                {isDropdownOpen && (
-                                    <div className="absolute right-0 top-full mt-2 w-52 bg-[#111118] border border-slate-700 rounded-md shadow-2xl overflow-hidden z-50">
-                                        <div className="p-2 flex flex-col gap-1 max-h-64 overflow-y-auto">
-                                            <div className="flex justify-between items-center px-1 mb-1 pb-2 border-b border-slate-700/50">
-                                                <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Columns</span>
-                                                <div className="flex gap-2">
-                                                    <button onClick={() => {
-                                                        const allSelected: Record<string, boolean> = {};
-                                                        returnColumns.forEach(c => allSelected[c] = true);
-                                                        setVisibleColumns(allSelected);
-                                                    }} className="text-[10px] text-blue-400 hover:text-blue-300 font-medium">All</button>
-                                                    <span className="text-slate-600 text-[10px]">|</span>
-                                                    <button onClick={() => {
-                                                        const noneSelected: Record<string, boolean> = {};
-                                                        returnColumns.forEach(c => noneSelected[c] = false);
-                                                        setVisibleColumns(noneSelected);
-                                                    }} className="text-[10px] text-red-400 hover:text-red-300 font-medium">None</button>
-                                                </div>
-                                            </div>
-                                            {returnColumns.map(col => (
-                                                <label key={col} className="flex items-center gap-2 px-2 py-1.5 hover:bg-white/5 rounded cursor-pointer text-xs text-slate-300 transition-colors">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={visibleColumns[col]}
-                                                        onChange={() => toggleColumn(col)}
-                                                        className="rounded border-slate-600 bg-slate-800 text-blue-500 focus:ring-blue-500 h-3.5 w-3.5"
-                                                    />
-                                                    {col}
-                                                </label>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
+                        {activeColumnPicker && (
+                            <ColumnPickerDropdown
+                                buttonLabel="Columns"
+                                ariaLabel={`Select ${viewMode} columns`}
+                                accentColor="blue"
+                                options={activeColumnPicker.options}
+                                visibility={activeColumnPicker.visibility}
+                                onToggle={(col) => activeColumnPicker.setVisibility((prev) => {
+                                    const base = { ...activeColumnPicker.defaults, ...prev };
+                                    return { ...base, [col]: !base[col] };
+                                })}
+                                onSelectAll={() => activeColumnPicker.setVisibility(buildColumnVisibilityMap(activeColumnPicker.options, true))}
+                                onSelectNone={() => activeColumnPicker.setVisibility(buildColumnVisibilityMap(activeColumnPicker.options, false))}
+                                onResetDefaults={() => activeColumnPicker.setVisibility(activeColumnPicker.defaults)}
+                            />
                         )}
                     </div>
                 </div>

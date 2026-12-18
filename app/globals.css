@@ -66,24 +66,46 @@ body {
 }
 
 /* AG Grid Header Layout & Alignment Uniformity */
+.ag-header-cell {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+
+.ag-header-cell:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 .ag-header-cell-comp-wrapper {
   display: flex !important;
   align-items: center !important;
   width: 100% !important;
+  min-width: 0 !important;
+}
+
+.ag-cell-label-container {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  width: 100% !important;
+  min-width: 0 !important;
 }
 
 .ag-header-cell-label {
   display: flex !important;
   align-items: center !important;
+  gap: 4px !important;
   flex: 1 1 auto !important;
   min-width: 0 !important;
+  overflow: hidden !important;
 }
 
 .ag-header-cell-text {
   white-space: nowrap !important;
-  flex-shrink: 0 !important;
-  overflow: visible !important;
-  text-overflow: clip !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 
 /* Hide sort indicator completely when no child icon is active */
@@ -91,19 +113,22 @@ body {
   display: none !important;
 }
 
-/* Only display and take space when a sort icon is actually active */
+/* Compact sort indicator that never collides with adjacent filter icons */
 .ag-sort-indicator-container:has(.ag-sort-indicator-icon:not(.ag-hidden)) {
-  display: flex !important;
+  display: inline-flex !important;
   align-items: center !important;
+  gap: 2px !important;
   margin-left: auto !important;
-  padding-left: 6px !important;
-  padding-right: 2px !important;
+  padding-left: 2px !important;
+  padding-right: 0 !important;
+  width: auto !important;
   flex-shrink: 0 !important;
 }
 
-/* Filter button right-aligned when unsorted, or adjacent with 4px gap when sorted */
+/* Filter button right-aligned when unsorted, or 4px gap when sorted */
 .ag-header-cell-filter-button {
   margin-left: auto !important;
+  margin-right: 0 !important;
   flex-shrink: 0 !important;
   display: flex !important;
   align-items: center !important;
@@ -121,6 +146,17 @@ body {
 
 .ag-header-cell-filter-button.ag-filter-active {
   color: #3b82f6 !important;
+}
+
+/* Native modal dialog backdrop & scroll containment */
+dialog.universal-search-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.universal-search-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 

@@ -15,8 +15,8 @@
     "RS (20D)":1.48,
     "RS (50D)":-2.28,
     "rs_raw_score":7.91,
-    "RS Rating":68,
-    "IBD RS Rating":68
+    "RS Rating":69,
+    "IBD RS Rating":69
   },
   {
     "Theme\/Index":"Nifty Bank",
@@ -34,8 +34,8 @@
     "RS (20D)":-0.82,
     "RS (50D)":1.32,
     "rs_raw_score":9.6,
-    "RS Rating":72,
-    "IBD RS Rating":72
+    "RS Rating":73,
+    "IBD RS Rating":73
   },
   {
     "Theme\/Index":"Nifty Consumer Durables",
@@ -53,8 +53,8 @@
     "RS (20D)":-0.37,
     "RS (50D)":-8.34,
     "rs_raw_score":2.77,
-    "RS Rating":45,
-    "IBD RS Rating":45
+    "RS Rating":44,
+    "IBD RS Rating":44
   },
   {
     "Theme\/Index":"Nifty Energy",
@@ -72,8 +72,8 @@
     "RS (20D)":-3.15,
     "RS (50D)":-13.22,
     "rs_raw_score":-1.47,
-    "RS Rating":35,
-    "IBD RS Rating":35
+    "RS Rating":34,
+    "IBD RS Rating":34
   },
   {
     "Theme\/Index":"Nifty Financial Services",
@@ -91,8 +91,8 @@
     "RS (20D)":-2.63,
     "RS (50D)":-3.21,
     "rs_raw_score":1.87,
-    "RS Rating":41,
-    "IBD RS Rating":41
+    "RS Rating":40,
+    "IBD RS Rating":40
   },
   {
     "Theme\/Index":"Nifty FMCG",
@@ -110,8 +110,8 @@
     "RS (20D)":-1.54,
     "RS (50D)":-6.58,
     "rs_raw_score":-2.78,
-    "RS Rating":30,
-    "IBD RS Rating":30
+    "RS Rating":29,
+    "IBD RS Rating":29
   },
   {
     "Theme\/Index":"Nifty Healthcare",
@@ -186,8 +186,8 @@
     "RS (20D)":-10.01,
     "RS (50D)":-11.87,
     "rs_raw_score":7.35,
-    "RS Rating":64,
-    "IBD RS Rating":64
+    "RS Rating":65,
+    "IBD RS Rating":65
   },
   {
     "Theme\/Index":"Nifty Metal",
@@ -281,8 +281,8 @@
     "RS (20D)":0.63,
     "RS (50D)":-2.55,
     "rs_raw_score":9.11,
-    "RS Rating":71,
-    "IBD RS Rating":71
+    "RS Rating":72,
+    "IBD RS Rating":72
   },
   {
     "Theme\/Index":"Nifty Realty",
@@ -357,8 +357,8 @@
     "RS (20D)":-4.63,
     "RS (50D)":-13.31,
     "rs_raw_score":-1.96,
-    "RS Rating":33,
-    "IBD RS Rating":33
+    "RS Rating":32,
+    "IBD RS Rating":32
   },
   {
     "Theme\/Index":"Auto Ancillary",
@@ -395,8 +395,8 @@
     "RS (20D)":-2.37,
     "RS (50D)":-5.39,
     "rs_raw_score":-2.04,
-    "RS Rating":32,
-    "IBD RS Rating":32
+    "RS Rating":31,
+    "IBD RS Rating":31
   },
   {
     "Theme\/Index":"Aviation",
@@ -414,8 +414,8 @@
     "RS (20D)":-7.66,
     "RS (50D)":-10.74,
     "rs_raw_score":3.9,
-    "RS Rating":47,
-    "IBD RS Rating":47
+    "RS Rating":46,
+    "IBD RS Rating":46
   },
   {
     "Theme\/Index":"Building Materials",
@@ -471,8 +471,8 @@
     "RS (20D)":1.06,
     "RS (50D)":-15.32,
     "rs_raw_score":5.62,
-    "RS Rating":59,
-    "IBD RS Rating":59
+    "RS Rating":60,
+    "IBD RS Rating":60
   },
   {
     "Theme\/Index":"Capital Market",
@@ -585,8 +585,8 @@
     "RS (20D)":-2.92,
     "RS (50D)":-22.63,
     "rs_raw_score":-0.69,
-    "RS Rating":39,
-    "IBD RS Rating":39
+    "RS Rating":38,
+    "IBD RS Rating":38
   },
   {
     "Theme\/Index":"Defence & Aerospace",
@@ -642,8 +642,8 @@
     "RS (20D)":-0.62,
     "RS (50D)":-8.82,
     "rs_raw_score":8.93,
-    "RS Rating":70,
-    "IBD RS Rating":70
+    "RS Rating":71,
+    "IBD RS Rating":71
   },
   {
     "Theme\/Index":"Fintech",
@@ -661,8 +661,8 @@
     "RS (20D)":-2.31,
     "RS (50D)":-3.9,
     "rs_raw_score":2.58,
-    "RS Rating":43,
-    "IBD RS Rating":43
+    "RS Rating":42,
+    "IBD RS Rating":42
   },
   {
     "Theme\/Index":"FMCG Staples",
@@ -699,8 +699,8 @@
     "RS (20D)":8.26,
     "RS (50D)":-2.66,
     "rs_raw_score":-3.0,
-    "RS Rating":29,
-    "IBD RS Rating":29
+    "RS Rating":28,
+    "IBD RS Rating":28
   },
   {
     "Theme\/Index":"General Insurance",
@@ -737,8 +737,8 @@
     "RS (20D)":-7.66,
     "RS (50D)":-12.05,
     "rs_raw_score":-1.34,
-    "RS Rating":36,
-    "IBD RS Rating":36
+    "RS Rating":35,
+    "IBD RS Rating":35
   },
   {
     "Theme\/Index":"Hospitals",
@@ -775,8 +775,8 @@
     "RS (20D)":-0.81,
     "RS (50D)":-3.08,
     "rs_raw_score":3.91,
-    "RS Rating":48,
-    "IBD RS Rating":48
+    "RS Rating":47,
+    "IBD RS Rating":47
   },
   {
     "Theme\/Index":"Housing Finance",
@@ -851,8 +851,8 @@
     "RS (20D)":1.54,
     "RS (50D)":3.92,
     "rs_raw_score":7.39,
-    "RS Rating":65,
-    "IBD RS Rating":65
+    "RS Rating":66,
+    "IBD RS Rating":66
   },
   {
     "Theme\/Index":"Jewellery & Gold",
@@ -889,8 +889,8 @@
     "RS (20D)":0.77,
     "RS (50D)":-4.96,
     "rs_raw_score":-3.09,
-    "RS Rating":27,
-    "IBD RS Rating":27
+    "RS Rating":26,
+    "IBD RS Rating":26
   },
   {
     "Theme\/Index":"Logistics",
@@ -908,8 +908,8 @@
     "RS (20D)":-4.28,
     "RS (50D)":-12.95,
     "rs_raw_score":5.17,
-    "RS Rating":56,
-    "IBD RS Rating":56
+    "RS Rating":57,
+    "IBD RS Rating":57
   },
   {
     "Theme\/Index":"Luxury",
@@ -927,8 +927,8 @@
     "RS (20D)":-3.4,
     "RS (50D)":-11.57,
     "rs_raw_score":-1.83,
-    "RS Rating":34,
-    "IBD RS Rating":34
+    "RS Rating":33,
+    "IBD RS Rating":33
   },
   {
     "Theme\/Index":"Marine & Offshore Services",
@@ -1041,8 +1041,8 @@
     "RS (20D)":-7.23,
     "RS (50D)":-15.12,
     "rs_raw_score":0.23,
-    "RS Rating":40,
-    "IBD RS Rating":40
+    "RS Rating":39,
+    "IBD RS Rating":39
   },
   {
     "Theme\/Index":"Oil & Gas Midstream",
@@ -1060,8 +1060,8 @@
     "RS (20D)":-3.01,
     "RS (50D)":-8.71,
     "rs_raw_score":7.48,
-    "RS Rating":66,
-    "IBD RS Rating":66
+    "RS Rating":67,
+    "IBD RS Rating":67
   },
   {
     "Theme\/Index":"Oil & Gas Upstream",
@@ -1098,8 +1098,8 @@
     "RS (20D)":-7.92,
     "RS (50D)":-14.95,
     "rs_raw_score":7.01,
-    "RS Rating":62,
-    "IBD RS Rating":62
+    "RS Rating":63,
+    "IBD RS Rating":63
   },
   {
     "Theme\/Index":"Paints",
@@ -1117,8 +1117,8 @@
     "RS (20D)":3.21,
     "RS (50D)":-0.09,
     "rs_raw_score":9.74,
-    "RS Rating":73,
-    "IBD RS Rating":73
+    "RS Rating":74,
+    "IBD RS Rating":74
   },
   {
     "Theme\/Index":"Paper",
@@ -1155,8 +1155,8 @@
     "RS (20D)":-2.87,
     "RS (50D)":-14.38,
     "rs_raw_score":7.21,
-    "RS Rating":63,
-    "IBD RS Rating":63
+    "RS Rating":64,
+    "IBD RS Rating":64
   },
   {
     "Theme\/Index":"Pharma CDMO & API",
@@ -1231,8 +1231,8 @@
     "RS (20D)":0.12,
     "RS (50D)":-16.05,
     "rs_raw_score":6.09,
-    "RS Rating":60,
-    "IBD RS Rating":60
+    "RS Rating":61,
+    "IBD RS Rating":61
   },
   {
     "Theme\/Index":"Private Banking",
@@ -1250,8 +1250,8 @@
     "RS (20D)":-1.15,
     "RS (50D)":-4.21,
     "rs_raw_score":8.86,
-    "RS Rating":69,
-    "IBD RS Rating":69
+    "RS Rating":70,
+    "IBD RS Rating":70
   },
   {
     "Theme\/Index":"PSU Banking",
@@ -1383,8 +1383,8 @@
     "RS (20D)":1.47,
     "RS (50D)":-10.86,
     "rs_raw_score":4.16,
-    "RS Rating":49,
-    "IBD RS Rating":49
+    "RS Rating":48,
+    "IBD RS Rating":48
   },
   {
     "Theme\/Index":"Semiconductors & EMS",
@@ -1478,8 +1478,8 @@
     "RS (20D)":2.38,
     "RS (50D)":-10.94,
     "rs_raw_score":3.06,
-    "RS Rating":46,
-    "IBD RS Rating":46
+    "RS Rating":45,
+    "IBD RS Rating":45
   },
   {
     "Theme\/Index":"Sugar",
@@ -1592,8 +1592,8 @@
     "RS (20D)":1.26,
     "RS (50D)":-8.67,
     "rs_raw_score":-0.83,
-    "RS Rating":38,
-    "IBD RS Rating":38
+    "RS Rating":37,
+    "IBD RS Rating":37
   },
   {
     "Theme\/Index":"Two & Three Wheelers",
@@ -1611,8 +1611,8 @@
     "RS (20D)":-1.88,
     "RS (50D)":-5.83,
     "rs_raw_score":4.32,
-    "RS Rating":50,
-    "IBD RS Rating":50
+    "RS Rating":49,
+    "IBD RS Rating":49
   },
   {
     "Theme\/Index":"Tyres & Rubber Products",
@@ -1630,8 +1630,8 @@
     "RS (20D)":-1.48,
     "RS (50D)":-4.61,
     "rs_raw_score":2.18,
-    "RS Rating":42,
-    "IBD RS Rating":42
+    "RS Rating":41,
+    "IBD RS Rating":41
   },
   {
     "Theme\/Index":"Water & Irrigation Infrastructure",
@@ -1649,8 +1649,8 @@
     "RS (20D)":-3.43,
     "RS (50D)":-20.61,
     "rs_raw_score":-1.18,
-    "RS Rating":37,
-    "IBD RS Rating":37
+    "RS Rating":36,
+    "IBD RS Rating":36
   },
   {
     "Theme\/Index":"Wealth Management",
@@ -1687,8 +1687,8 @@
     "RS (20D)":-3.12,
     "RS (50D)":-9.01,
     "rs_raw_score":-3.04,
-    "RS Rating":28,
-    "IBD RS Rating":28
+    "RS Rating":27,
+    "IBD RS Rating":27
   },
   {
     "Theme\/Index":"Wires and Cables",
@@ -1706,8 +1706,8 @@
     "RS (20D)":-4.22,
     "RS (50D)":-28.81,
     "rs_raw_score":-2.38,
-    "RS Rating":31,
-    "IBD RS Rating":31
+    "RS Rating":30,
+    "IBD RS Rating":30
   },
   {
     "Theme\/Index":"Nifty Midcap 150",
@@ -1725,8 +1725,8 @@
     "RS (20D)":-1.15,
     "RS (50D)":-8.04,
     "rs_raw_score":2.72,
-    "RS Rating":44,
-    "IBD RS Rating":44
+    "RS Rating":43,
+    "IBD RS Rating":43
   },
   {
     "Theme\/Index":"Nifty MidSmallcap 400",
@@ -1744,8 +1744,8 @@
     "RS (20D)":-0.93,
     "RS (50D)":-9.47,
     "rs_raw_score":5.19,
-    "RS Rating":57,
-    "IBD RS Rating":57
+    "RS Rating":58,
+    "IBD RS Rating":58
   },
   {
     "Theme\/Index":"Nifty 50",
@@ -1763,8 +1763,8 @@
     "RS (20D)":0.0,
     "RS (50D)":0.0,
     "rs_raw_score":7.57,
-    "RS Rating":67,
-    "IBD RS Rating":67
+    "RS Rating":68,
+    "IBD RS Rating":68
   },
   {
     "Theme\/Index":"Nifty 500",
@@ -1782,8 +1782,8 @@
     "RS (20D)":-0.83,
     "RS (50D)":-8.26,
     "rs_raw_score":5.44,
-    "RS Rating":58,
-    "IBD RS Rating":58
+    "RS Rating":59,
+    "IBD RS Rating":59
   },
   {
     "Theme\/Index":"Nifty Next 50",
@@ -1801,8 +1801,8 @@
     "RS (20D)":-0.86,
     "RS (50D)":-6.53,
     "rs_raw_score":5.11,
-    "RS Rating":55,
-    "IBD RS Rating":55
+    "RS Rating":56,
+    "IBD RS Rating":56
   },
   {
     "Theme\/Index":"Nifty Smallcap 250",
@@ -1820,7 +1820,26 @@
     "RS (20D)":-0.81,
     "RS (50D)":-10.35,
     "rs_raw_score":6.71,
-    "RS Rating":61,
-    "IBD RS Rating":61
+    "RS Rating":62,
+    "IBD RS Rating":62
+  },
+  {
+    "Theme\/Index":"IPO",
+    "1 Day":0.37,
+    "1 Week":-0.69,
+    "1 Month":-1.92,
+    "3 Months":-5.86,
+    "6 Months":2.88,
+    "YTD":7.44,
+    "1 Year":9.3,
+    "3 Years":45.07,
+    "5 Years":298.65,
+    "RS (5D)":-0.44,
+    "RS (10D)":-1.22,
+    "RS (20D)":-2.72,
+    "RS (50D)":-15.05,
+    "rs_raw_score":4.99,
+    "RS Rating":53,
+    "IBD RS Rating":53
   }
 ]

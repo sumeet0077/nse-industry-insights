@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getConfigById, BROAD_MARKET } from "@/lib/config";
-import { getBreadthData, getConstituentPerformance, getMarketStatusForIndex, getLatestDataDate, getStockRRGData } from "@/lib/data";
+import { getBreadthData, getConstituentPerformance, getInactiveIpoConstituents, getMarketStatusForIndex, getLatestDataDate, getStockRRGData } from "@/lib/data";
 import { IndexDetailPage } from "@/components/common/IndexDetailPage";
 
 interface Props {
@@ -48,12 +48,15 @@ export default async function BroadMarketPage({ params }: Props) {
         });
     }
 
+    const inactiveConstituents = config.id === "market_breadth_ipo" ? getInactiveIpoConstituents() : undefined;
+
     return (
         <IndexDetailPage
             title={config.title}
             description={config.description}
             breadthData={breadthData}
             constituentData={constituents}
+            inactiveConstituentData={inactiveConstituents}
             marketStatus={marketStatus}
             globalLatestDate={getLatestDataDate()}
             themeId={config.id}

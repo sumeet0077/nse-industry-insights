@@ -3,7 +3,7 @@
 export_daily_breadth_history.py
 ================================
 Backfills and exports the full historical daily breadth and performance panel
-for all 96 themes across all trading sessions (2014 to present).
+for all configured themes across all trading sessions (2014 to present).
 
 Outputs:
 1. data/history/master_daily_breadth_history.parquet (Complete 12-year deep store, zstd compressed)
@@ -335,6 +335,11 @@ def export_daily_breadth_history(
     pos_matrices = {}
     valid_matrices = {}
 
+    # Vectorized 50-Day SMA breadth across (Date x Symbol) matrix
+    sma50_vals = pivot_df.rolling(window=50, min_periods=50).mean().values
+    valid_50sma_mat = (~np.isnan(P)) & (~np.isnan(sma50_vals)) & (sma50_vals > 0)
+    above_50sma_mat = (P > sma50_vals) & valid_50sma_mat
+
     for tf in ["1D", "1W", "1M", "3M", "6M", "YTD", "1Y"]:
         p_idx = idx_map[tf]
         valid_mask = p_idx >= 0
@@ -435,7 +440,7 @@ def export_daily_breadth_history(
             ratings = np.clip(ratings.values, 1, 99)
             rs_ratings_matrix[i, mask] = ratings
 
-    # 7. Build Full Historical Panel (All dates x 96 themes)
+    # 7. Build Full Historical Panel (All dates x configured themes)
     print("  Synthesizing full historical panel...")
     date_strs = [d.strftime("%Y-%m-%d") for d in master_dates]
     
@@ -449,6 +454,9 @@ def export_daily_breadth_history(
     col_above200 = np.zeros(total_rows, dtype=int)
     col_below200 = np.zeros(total_rows, dtype=int)
     col_pct200 = np.zeros(total_rows, dtype=float)
+    col_above50 = np.zeros(total_rows, dtype=int)
+    col_below50 = np.zeros(total_rows, dtype=int)
+    col_pct50 = np.full(total_rows, np.nan, dtype=float)
     col_index_close = np.zeros(total_rows, dtype=float)
 
     col_ret_1d = np.zeros(total_rows, dtype=float)
@@ -554,7 +562,7 @@ def export_daily_breadth_history(
             col_rs_20d[row_cursor] = get_rs_val(p20)
             col_rs_50d[row_cursor] = get_rs_val(p50)
 
-            # Constituent Gainers %
+            # Constituent Gainers % & 50 SMA breadth
             indices = theme_col_indices[tid]
             if len(indices) > 0:
                 def get_g_pct(tf_name):
@@ -569,8 +577,19 @@ def export_daily_breadth_history(
                 g6m = get_g_pct("6M")
                 gytd = get_g_pct("YTD")
                 g1y = get_g_pct("1Y")
+
+                a50_val = int(above_50sma_mat[d_idx, indices].sum())
+                v50_val = int(valid_50sma_mat[d_idx, indices].sum())
+                b50_val = v50_val - a50_val
+                p50_val = round(float(a50_val / v50_val * 100.0), 1) if v50_val > 0 else np.nan
             else:
                 g1d = g1w = g1m = g3m = g6m = gytd = g1y = 0.0
+                a50_val = b50_val = 0
+                p50_val = np.nan
+
+            col_above50[row_cursor] = a50_val
+            col_below50[row_cursor] = b50_val
+            col_pct50[row_cursor] = p50_val
 
             col_g_1d[row_cursor] = g1d
             col_g_1w[row_cursor] = g1w
@@ -605,6 +624,9 @@ def export_daily_breadth_history(
         "above_200sma": col_above200,
         "below_200sma": col_below200,
         "pct_200sma": col_pct200,
+        "above_50sma": col_above50,
+        "below_50sma": col_below50,
+        "pct_50sma": col_pct50,
         "index_close": col_index_close,
         "return_1d": col_ret_1d,
         "return_1w": col_ret_1w,
@@ -647,14 +669,14 @@ def export_daily_breadth_history(
     # Filter to rolling window
     df_rolling = df_master[df_master["date"].isin(rolling_dates)]
     
-    # Complete 29-column Compact Schema:
-    # columns: ['theme', 'r1d', 'r1w', 'r1m', 'r3m', 'r6m', 'rytd', 'r1y', 'r3y', 'r5y', 'rs5d', 'rs10d', 'rs20d', 'rs50d', 'rs', 'tot', 'a200', 'b200', 'p200', 'g1d', 'g1w', 'g1m', 'g3m', 'g6m', 'gytd', 'g1y', 'velo', 'odds', 'regime']
+    # Complete 32-column Compact Schema:
     json_columns = [
         "theme", "r1d", "r1w", "r1m", "r3m", "r6m", "rytd", "r1y", "r3y", "r5y",
         "rs5d", "rs10d", "rs20d", "rs50d", "rs",
         "tot", "a200", "b200", "p200",
         "g1d", "g1w", "g1m", "g3m", "g6m", "gytd", "g1y",
-        "velo", "odds", "regime"
+        "velo", "odds", "regime",
+        "a50", "b50", "p50"
     ]
 
     sessions_map: dict[str, list[list]] = {}
@@ -690,7 +712,10 @@ def export_daily_breadth_history(
                 r["gainers_1y_pct"],
                 r["velocity"],
                 r["expansion_odds"],
-                r["regime"]
+                r["regime"],
+                int(r["above_50sma"]),
+                int(r["below_50sma"]),
+                None if pd.isna(r["pct_50sma"]) else r["pct_50sma"],
             ])
         sessions_map[d_str] = session_rows
 
@@ -738,16 +763,19 @@ def verify_history(data_dir: Path):
     print(f"  ✓ Parquet loaded: {len(df_pq):,} rows, {len(df_pq.columns)} columns")
     assert len(df_pq) >= 280000, f"Expected >= 280,000 rows, got {len(df_pq)}"
     
+    config_path = data_dir.parent / "lib" / "config.ts"
+    expected_themes = len(load_theme_configs(config_path)) if config_path.exists() else 96
     unique_themes = df_pq["theme_id"].nunique()
-    print(f"  ✓ Unique themes in Parquet: {unique_themes} (Expected 96)")
-    assert unique_themes == 96, f"Expected 96 themes, got {unique_themes}"
+    print(f"  ✓ Unique themes in Parquet: {unique_themes} (Expected {expected_themes})")
+    assert unique_themes == expected_themes, f"Expected {expected_themes} themes, got {unique_themes}"
 
     # 3. Value range assertions
     assert df_pq["expansion_odds"].between(0, 100).all(), "Expansion odds out of range [0, 100]"
     assert df_pq["rs_rating"].between(1, 99).all(), "RS rating out of range [1, 99]"
     assert df_pq["pct_200sma"].between(0, 100).all(), "Pct 200 SMA out of range [0, 100]"
+    assert df_pq["pct_50sma"].dropna().between(0, 100).all(), "Pct 50 SMA out of range [0, 100]"
     assert df_pq["velocity"].between(-100, 100).all(), "Velocity out of range [-100, 100]"
-    print("  ✓ Value invariants verified: Odds [0, 100], RS [1, 99], Velocity [-100, 100], 200 SMA [0, 100]")
+    print("  ✓ Value invariants verified: Odds [0, 100], RS [1, 99], Velocity [-100, 100], 200 SMA [0, 100], 50 SMA [0, 100]")
 
     # Check Nifty Oil & Gas specifically
     oil_gas = df_pq[df_pq["theme_id"] == "breadth_oilgas"]
@@ -760,12 +788,12 @@ def verify_history(data_dir: Path):
         js = json.load(f)
     assert "dates" in js and len(js["dates"]) >= 240, f"Expected >= 240 dates in JSON, got {len(js.get('dates', []))}"
     assert "sessions" in js, "Missing sessions in JSON"
-    assert "columns" in js and len(js["columns"]) == 29, f"Expected 29 columns in JSON, got {len(js.get('columns', []))}"
+    assert "columns" in js and len(js["columns"]) == 32, f"Expected 32 columns in JSON, got {len(js.get('columns', []))}"
     latest_date = js["dates"][0]
     oldest_date = js["dates"][-1]
     latest_session = js["sessions"][latest_date]
-    assert len(latest_session) == 96, f"Expected 96 themes in latest session, got {len(latest_session)}"
-    print(f"  ✓ JSON verified: {len(js['dates'])} sessions ({oldest_date} to {latest_date}), 29 metrics per row, {len(latest_session)} themes")
+    assert len(latest_session) == expected_themes, f"Expected {expected_themes} themes in latest session, got {len(latest_session)}"
+    print(f"  ✓ JSON verified: {len(js['dates'])} sessions ({oldest_date} to {latest_date}), 32 metrics per row, {len(latest_session)} themes")
 
     # 5. Print Thrust Scanner Table for latest date
     print(f"\n⚡ Top Thrust & Predictive Signals on Latest Date ({latest_date}):")

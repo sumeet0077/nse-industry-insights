@@ -18,7 +18,13 @@ import {
     ConstituentLeader,
 } from "../lib/swingTiming";
 import { getTickerLabel, resolveMarketStatusEntry } from "../lib/utils";
-import { getThemeTopLeaders, getMarketStatus } from "../lib/data";
+import { getThemeTopLeaders, getMarketStatus, getInactiveIpoConstituents } from "../lib/data";
+import { BROAD_MARKET } from "../lib/config";
+import { resolveTickerThemes } from "../lib/themeMetrics";
+import {
+    computeDeliveryStreakState,
+    matchesDeliveryStreakFilters,
+} from "../lib/deliveryStreak";
 
 console.log("==================================================");
 console.log("🧪 Comprehensive Table Column Filter Audit Gate");
@@ -131,8 +137,9 @@ assert(
 assert(
     heatmapCode.includes('field: "breadth_totalStocks"') &&
     heatmapCode.includes('field: "breadth_pctAbove200Sma"') &&
+    heatmapCode.includes('field: "breadth_pctAbove50Sma"') &&
     heatmapCode.includes('field: `breadth_${tf}_pct`'),
-    "Breadth view contains numeric columns for Total, > 200 SMA, and tf Gainers"
+    "Breadth view contains numeric columns for Total, > 200 SMA, > 50 SMA, and tf Gainers"
 );
 
 console.log("\n--- 4. Semantic Evaluation of Unified Wave Concepts & Classifiers ---");
@@ -369,6 +376,166 @@ const cleanTicker = getTickerLabel(tickerRaw);
 assert(cleanTicker === "RELIANCE", `getTickerLabel('RELIANCE.NS') returns 'RELIANCE'`);
 assert(cleanTicker.startsWith("RELIANCE"), "starts-with 'RELIANCE' matches ticker label");
 assert(cleanTicker === "RELIANCE", "equals 'RELIANCE' matches ticker label");
+
+console.log("\n--- 7. Auditing Dynamic Delivery Streak Engine & UI Wiring ---");
+const sampleHist: [string, number, number | null][] = [
+    ["2026-12-03", 52.0, 0.9],
+    ["2026-12-04", 58.5, 1.0],
+    ["2026-12-07", 62.1, 1.1],
+    ["2026-12-08", 68.4, 1.25],
+    ["2026-12-09", 74.2, 1.59],
+];
+const st60 = computeDeliveryStreakState({ delivHist: sampleHist, threshold: 60 });
+assert(st60.streak === 3, `Expected 3D streak @60%, got ${st60.streak}`);
+assert(st60.risingStreak === 3, `Expected 3D strictly rising @60%, got ${st60.risingStreak}`);
+assert(st60.isFullStreakRising === true, "Expected full streak rising indicator @60%");
+assert(st60.qualityTier === "confirmed", `Expected confirmed Vol>=1.2x tier, got ${st60.qualityTier}`);
+assert(st60.inlineSequence === "62→68→74%", `Expected 62→68→74% sequence, got ${st60.inlineSequence}`);
+
+const st55 = computeDeliveryStreakState({ delivHist: sampleHist, threshold: 55 });
+assert(st55.streak === 4 && st55.risingStreak === 4, `Expected 4D rising @55%, got ${st55.streak}/${st55.risingStreak}`);
+const st65 = computeDeliveryStreakState({ delivHist: sampleHist, threshold: 65 });
+assert(st65.streak === 2 && st65.risingStreak === 2, `Expected 2D rising @65%, got ${st65.streak}/${st65.risingStreak}`);
+
+const mixedHist: [string, number, number | null][] = [
+    ["2026-12-04", 71.0, 0.8],
+    ["2026-12-07", 62.0, 0.9],
+    ["2026-12-08", 66.5, 0.65],
+    ["2026-12-09", 73.0, 0.55],
+];
+const stDry = computeDeliveryStreakState({ delivHist: mixedHist, threshold: 60 });
+assert(stDry.streak === 4, `Expected 4D >=60% on mixedHist, got ${stDry.streak}`);
+assert(stDry.risingStreak === 3, `Expected trailing 3D strictly rising (62<66.5<73), got ${stDry.risingStreak}`);
+assert(stDry.isFullStreakRising === false, "Non-monotonic start should not flag full streak rising");
+assert(stDry.qualityTier === "dry", `Expected dry tier for Vol 0.55x, got ${stDry.qualityTier}`);
+assert(
+    matchesDeliveryStreakFilters(stDry, { minStreak: 3, volConfirmedOnly: false, risingOnly: true }) === true,
+    "3D+ rising filter matches trailing 3D ascending run"
+);
+assert(
+    matchesDeliveryStreakFilters(stDry, { minStreak: 4, volConfirmedOnly: false, risingOnly: true }) === false,
+    "4D+ rising filter rejects streak whose D-3 dipped (71->62)"
+);
+assert(
+    matchesDeliveryStreakFilters(stDry, { minStreak: 2, volConfirmedOnly: true, risingOnly: false }) === false,
+    "Vol >= 1.2x filter rejects dry-volume trap"
+);
+
+const stNull = computeDeliveryStreakState({ delivHist: null, delivPct: null, fallbackStreak: null, threshold: 60 });
+assert(stNull.streak === null, "Missing / T2T delivery state yields null streak");
+assert(
+    matchesDeliveryStreakFilters(stNull, { minStreak: 2, volConfirmedOnly: false, risingOnly: false }) === false,
+    "T2T / null streak rejected by 2D+ filter"
+);
+
+const shortExBeHist: [string, number, number | null][] = [
+    ["2026-12-07", 64.0, 1.1],
+    ["2026-12-08", 68.0, 1.3],
+    ["2026-12-09", 72.0, 1.5],
+];
+const stShortExact = computeDeliveryStreakState({ delivHist: shortExBeHist, fallbackStreak: 3, threshold: 60 });
+assert(stShortExact.streak === 3 && stShortExact.cappedByHist === false && stShortExact.badgeLabel === "3D", `Short ex-BE/IPO hist renders exact 3D without '+' cap, got ${stShortExact.badgeLabel}`);
+
+const tenDayHist: [string, number, number | null][] = Array.from({ length: 10 }, (_, idx) => [
+    `2026-11-${String(idx + 10).padStart(2, "0")}`,
+    58.0 + idx * 0.5,
+    1.1,
+]);
+const stCapped55 = computeDeliveryStreakState({ delivHist: tenDayHist, fallbackStreak: 3, threshold: 55 });
+assert(stCapped55.streak === 10 && stCapped55.cappedByHist === true && stCapped55.badgeLabel === "10D+", `10D capped hist @55% renders 10D+, got ${stCapped55.badgeLabel}`);
+
+assert(
+    constituentCode.includes('key: "Deliv Streak"') &&
+    heatmapCode.includes('key: "3D+ Deliv %"') &&
+    heatmapCode.includes('field: "breadth_pctDelivStreak3d"'),
+    "ConstituentTable and PerformanceHeatmap declare new Delivery Streak columns"
+);
+
+console.log("\n--- 6. Auditing Header Spacing, Scanner Sticky Borders & Stocks Master Regression Fixes ---");
+const globalsCss = fs.readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf-8");
+const sectorColumnsCode = fs.readFileSync(path.join(process.cwd(), "lib", "sectorColumns.tsx"), "utf-8");
+const scannerCode = fs.readFileSync(path.join(process.cwd(), "components", "watchlist", "Recurrence52WScanner.tsx"), "utf-8");
+const stocksMasterCode = fs.readFileSync(path.join(process.cwd(), "components", "StocksMasterClient.tsx"), "utf-8");
+
+assert(
+    globalsCss.includes("padding-left: 10px !important;") &&
+    globalsCss.includes("flex: 0 1 auto !important;"),
+    "app/globals.css compacts AG Grid header cell padding and prevents label text squeeze"
+);
+
+assert(
+    heatmapCode.includes("suppressHeaderMenuButton: true") &&
+    constituentCode.includes("suppressHeaderMenuButton: true"),
+    "PerformanceHeatmap and ConstituentTable suppress redundant AG Grid header menu buttons"
+);
+
+assert(
+    sectorColumnsCode.includes('if (def.key === "sec_pctDelivStreak3d")') &&
+    sectorColumnsCode.includes("width: 165,") &&
+    sectorColumnsCode.includes("minWidth: 148,"),
+    "lib/sectorColumns.tsx widens Watchlist Sector header columns to prevent icon/text overlap"
+);
+
+assert(
+    scannerCode.includes("border-separate border-spacing-0") &&
+    scannerCode.includes('ArrowUpDown className="w-3 h-3 shrink-0') &&
+    scannerCode.includes("streak: 136,") &&
+    scannerCode.includes("frequency: 146,"),
+    "Recurrence52WScanner uses border-separate for sticky cols, shrink-0 sort icons, and widened MIN_COLUMN_WIDTHS"
+);
+
+assert(
+    stocksMasterCode.includes("const CATEGORY_PRIORITY: Record<string, number> =") &&
+    stocksMasterCode.includes("}, [allConfigs, selectedThemeIds, marketStatus, constituentPerformance, statusKeys]);") &&
+    stocksMasterCode.includes("const themeTickerIndex = useMemo(() => {") &&
+    stocksMasterCode.includes("const trimmedQ = searchQuery.trim().toLowerCase();") &&
+    stocksMasterCode.includes('const [stockSearchQuery, setStockSearchQuery] = useState("");') &&
+    stocksMasterCode.includes("No themes match") &&
+    stocksMasterCode.includes("No stocks match current filters.") &&
+    stocksMasterCode.includes("sectorData.length === 1") &&
+    stocksMasterCode.includes("grid-cols-1 gap-6") &&
+    stocksMasterCode.includes("xl:grid-cols-2 gap-6"),
+    "StocksMasterClient decouples dropdown filters from Unified leaderboard, prioritizes Industries, supports ticker/trimmed search, dynamic Grid cols, and clear empty states"
+);
+
+console.log("\n--- 7. Auditing Broad Market IPO Category, Universe Partitioning & Duration Filtering ---");
+const ipoConfig = BROAD_MARKET.find((c) => c.id === "market_breadth_ipo");
+assert(
+    Boolean(ipoConfig && ipoConfig.title === "IPO" && ipoConfig.category === "broad-market"),
+    "BROAD_MARKET includes IPO category (id=market_breadth_ipo)"
+);
+
+const msData = getMarketStatus();
+const ipoStatus = msData["IPO"];
+const activeIpoTotal = ipoStatus ? (ipoStatus.above?.length ?? 0) + (ipoStatus.below?.length ?? 0) + (ipoStatus.new_stock?.length ?? 0) : 0;
+const inactiveIpos = getInactiveIpoConstituents();
+assert(
+    activeIpoTotal > 100 && inactiveIpos.length > 0,
+    `Active IPO cohort (${activeIpoTotal}) and canonical inactive/low-data IPO pool (${inactiveIpos.length}) loaded cleanly`
+);
+
+const mockIpoSearchIdx = {
+    TESTIPO: [
+        { id: "market_breadth_ipo", title: "IPO", category: "broad-market" },
+        { id: "breadth_theme_defence_and_aerospace", title: "Defence & Aerospace", category: "industries" },
+    ],
+};
+const resolvedWithIndustry = resolveTickerThemes("TESTIPO.NS", mockIpoSearchIdx);
+assert(
+    resolvedWithIndustry.primary?.title === "Defence & Aerospace" &&
+    resolvedWithIndustry.secondaryCurated.length === 0,
+    "IPO attribution prioritizes curated Industry over Broad Market IPO fallback"
+);
+
+const ipoPopoverCode = fs.readFileSync(path.join(process.cwd(), "components", "common", "IpoListingTiersPopover.tsx"), "utf-8");
+const indexDetailCode = fs.readFileSync(path.join(process.cwd(), "components", "common", "IndexDetailPage.tsx"), "utf-8");
+assert(
+    ipoPopoverCode.includes("ipoOnly = false") &&
+    constituentCode.includes('key: "Listing Age"') &&
+    indexDetailCode.includes('themeId === "market_breadth_ipo"') &&
+    indexDetailCode.includes("includeInactiveIpos"),
+    "IPO UI components support ipoOnly tier popover, inline chips, Listing Age column, and active/inactive toggle"
+);
 
 console.log("\n==================================================");
 console.log(`Audit Summary: ${passedChecks} Passed | ${failedChecks} Failed`);

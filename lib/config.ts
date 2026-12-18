@@ -34,6 +34,7 @@ export const BROAD_MARKET: IndexConfig[] = [
     { id: "market_breadth_midcap", title: "Nifty Midcap 150", description: "Midcap Segment", dataFile: "market_breadth_midcap", category: "broad-market" },
     { id: "market_breadth_midsmallcap400", title: "Nifty MidSmallcap 400", description: "Mid & Small Cap Combined", dataFile: "market_breadth_midsmallcap400", category: "broad-market" },
     { id: "market_breadth_smallcap", title: "Nifty Smallcap 250", description: "Smallcap Segment", dataFile: "market_breadth_smallcap", category: "broad-market" },
+    { id: "market_breadth_ipo", title: "IPO", description: "Newly Listed Equities (< 1 Year)", dataFile: "market_breadth_ipo", category: "broad-market" },
 ];
 
 export const SECTORS: IndexConfig[] = [

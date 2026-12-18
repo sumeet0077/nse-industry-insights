@@ -35,6 +35,8 @@ export interface PerformanceRow {
     forward_guidance?: string | null;
 }
 
+export type DelivHistEntry = [string, number, number | null];
+
 export interface ConstituentPerformance {
     ticker: string;
     "1D"?: number | null;
@@ -59,6 +61,12 @@ export interface ConstituentPerformance {
     price_dist_52w_pct?: number | null;
     is_ipo?: boolean;
     listing_days?: number;
+    above_50sma?: boolean | null;
+    deliv_pct?: number | null;
+    deliv_streak?: number | null;
+    deliv_hist?: DelivHistEntry[] | null;
+    vol_surge?: number | null;
+    deliv_surge?: number | null;
 }
 
 export interface MarketStatusEntry {
@@ -84,6 +92,15 @@ export interface ThemeBreadthSummaryMetrics {
     above200Sma: number;
     below200Sma: number;
     pctAbove200Sma: number;
+    above50Sma?: number;
+    below50Sma?: number;
+    valid50Sma?: number;
+    pctAbove50Sma?: number | null;
+    avgDelivPct?: number | null;
+    validDelivCount?: number;
+    delivStreak3dCount?: number;
+    delivStreak3dVolCount?: number;
+    pctDelivStreak3d?: number | null;
     timeframes: Record<string, TimeframeGainersStat>;
 }
 
@@ -302,4 +319,42 @@ export interface EMAStretchUniverseData {
         total_stocks: number;
     };
     items: EMAStretchUniverseItem[];
+}
+
+export interface StockThemeTag {
+    id: string;
+    title: string;
+    category: ThemeCategory;
+    path: string;
+}
+
+export interface WatchlistSectorSummary extends PerformanceRow {
+    id: string;
+    category: ThemeCategory;
+    path: string;
+    breadth: ThemeBreadthSummaryMetrics | null;
+    breadth_totalStocks: number | null;
+    breadth_pctAbove200Sma: number | null;
+    breadth_above200Sma: number | null;
+    breadth_below200Sma: number | null;
+    breadth_pctAbove50Sma?: number | null;
+    breadth_above50Sma?: number | null;
+    breadth_below50Sma?: number | null;
+    breadth_valid50Sma?: number | null;
+    breadth_avgDelivPct?: number | null;
+    breadth_pctDelivStreak3d?: number | null;
+    breadth_1D_pct?: number | null;
+    breadth_1W_pct?: number | null;
+    breadth_1M_pct?: number | null;
+    breadth_3M_pct?: number | null;
+    breadth_6M_pct?: number | null;
+    breadth_YTD_pct?: number | null;
+    breadth_1Y_pct?: number | null;
+    rrgQuadrant?: QuadrantType;
+    headingNE?: boolean;
+    breakouts10d?: number;
+    unified_wave?: UnifiedWaveConcept;
+    wave_code?: string;
+    wave_badge?: string;
+    [key: string]: unknown;
 }

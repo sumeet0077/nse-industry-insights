@@ -41,6 +41,14 @@ import { CaptureScreenshot } from "@/components/common/CaptureScreenshot";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { WaveConceptGuideDrawer } from "@/components/drawers/WaveConceptGuideDrawer";
 import { EmaStretchMatrixModal } from "@/components/modals/EmaStretchMatrixModal";
+import { DeliveryStreakBreakdownRows } from "@/components/common/DeliveryStreakBadge";
+import {
+    computeDeliveryStreakState,
+    DEFAULT_DELIV_THRESHOLD,
+    DELIV_STREAK_LENGTH_CHIPS,
+    DELIV_THRESHOLD_PRESETS,
+    matchesDeliveryStreakFilters,
+} from "@/lib/deliveryStreak";
 
 interface Recurrence52WScannerProps {
     historyData: Market52WHistory;
@@ -160,6 +168,10 @@ export interface ColumnFilters {
     minVolSurge: number;
     minDelivPct: number;
     minDelivSurge: number;
+    delivThreshold: number;
+    minDelivStreak: number;
+    delivVolConfirmed: boolean;
+    delivRisingOnly: boolean;
     minSectorWave: number;
 }
 
@@ -191,34 +203,54 @@ export const defaultColumnFilters: ColumnFilters = {
     minVolSurge: 0,
     minDelivPct: 0,
     minDelivSurge: 0,
+    delivThreshold: DEFAULT_DELIV_THRESHOLD,
+    minDelivStreak: 0,
+    delivVolConfirmed: false,
+    delivRisingOnly: false,
     minSectorWave: 0,
 };
 
 export interface ScannerColumnConfig {
     key: string;
     label: string;
+    group: string;
 }
 
 export const SCANNER_COLUMNS: ScannerColumnConfig[] = [
-    { key: "alpha_score", label: "Alpha Score" },
-    { key: "time_symmetry", label: "Time Symmetry" },
-    { key: "band", label: "Price Band" },
-    { key: "candle", label: "Candle & Signal" },
-    { key: "ema_ext", label: "20 EMA" },
-    { key: "cpr", label: "Monthly CPR" },
-    { key: "vol_deliv", label: "Vol & Deliv" },
-    { key: "sector_wave", label: "Sector Wave (10D)" },
-    { key: "theme", label: "Theme" },
-    { key: "streak", label: "Active Streak" },
-    { key: "frequency", label: "Frequency" },
-    { key: "timeline", label: "20D / 60D Hits Timeline" },
-    { key: "rs", label: "RS Rating" },
-    { key: "close", label: "Close Price" },
-    { key: "pct_1d", label: "1D %" },
-    { key: "pct_5d", label: "5D %" },
-    { key: "turnover", label: "Turnover (Cr)" },
-    { key: "quick_add", label: "Quick Add" },
+    { key: "alpha_score", label: "Alpha Score", group: "Alpha & Signals" },
+    { key: "time_symmetry", label: "Time Symmetry", group: "Alpha & Signals" },
+    { key: "candle", label: "Candle & Signal", group: "Alpha & Signals" },
+    { key: "ema_ext", label: "20 EMA", group: "Alpha & Signals" },
+    { key: "cpr", label: "Monthly CPR", group: "Alpha & Signals" },
+    { key: "vol_deliv", label: "Vol & Deliv", group: "Volume & Delivery" },
+    { key: "rs", label: "RS Rating", group: "Relative Strength" },
+    { key: "pct_1d", label: "1D %", group: "Returns & Price" },
+    { key: "pct_5d", label: "5D %", group: "Returns & Price" },
+    { key: "close", label: "Close Price", group: "Returns & Price" },
+    { key: "turnover", label: "Turnover (Cr)", group: "Returns & Price" },
+    { key: "band", label: "Price Band", group: "Returns & Price" },
+    { key: "sector_wave", label: "Sector Wave (10D)", group: "Theme & Recurrence" },
+    { key: "theme", label: "Theme", group: "Theme & Recurrence" },
+    { key: "streak", label: "Active Streak", group: "Theme & Recurrence" },
+    { key: "frequency", label: "Frequency", group: "Theme & Recurrence" },
+    { key: "timeline", label: "20D / 60D Hits Timeline", group: "Theme & Recurrence" },
+    { key: "quick_add", label: "Quick Add", group: "Theme & Recurrence" },
 ];
+
+const SCANNER_COLUMN_GROUPS: Array<{ group: string; items: ScannerColumnConfig[] }> = (() => {
+    const groups: Array<{ group: string; items: ScannerColumnConfig[] }> = [];
+    const byName = new Map<string, ScannerColumnConfig[]>();
+    for (const col of SCANNER_COLUMNS) {
+        let bucket = byName.get(col.group);
+        if (!bucket) {
+            bucket = [];
+            byName.set(col.group, bucket);
+            groups.push({ group: col.group, items: bucket });
+        }
+        bucket.push(col);
+    }
+    return groups;
+})();
 
 export const defaultVisibleColumns: Record<string, boolean> = {
     alpha_score: true,
@@ -263,47 +295,47 @@ export const CONFLUENCE_VISIBLE_COLUMNS: Record<string, boolean> = {
 };
 
 export const DEFAULT_COLUMN_WIDTHS: Record<string, number> = {
-    symbol: 144,
-    alpha_score: 110,
+    symbol: 152,
+    alpha_score: 112,
     time_symmetry: 145,
-    band: 90,
+    band: 110,
     candle: 210,
-    ema_ext: 120,
-    cpr: 140,
-    vol_deliv: 150,
-    sector_wave: 160,
+    ema_ext: 132,
+    cpr: 152,
+    vol_deliv: 164,
+    sector_wave: 168,
     theme: 150,
-    streak: 110,
-    frequency: 110,
-    timeline: 170,
-    rs: 115,
-    close: 115,
-    pct_1d: 100,
-    pct_5d: 100,
-    turnover: 125,
-    quick_add: 85,
+    streak: 148,
+    frequency: 158,
+    timeline: 190,
+    rs: 134,
+    close: 126,
+    pct_1d: 108,
+    pct_5d: 108,
+    turnover: 148,
+    quick_add: 106,
 };
 
 export const MIN_COLUMN_WIDTHS: Record<string, number> = {
-    symbol: 110,
-    alpha_score: 85,
-    time_symmetry: 105,
-    band: 65,
-    candle: 130,
-    ema_ext: 80,
-    cpr: 90,
-    vol_deliv: 100,
-    sector_wave: 110,
-    theme: 100,
-    streak: 75,
-    frequency: 75,
-    timeline: 120,
-    rs: 75,
-    close: 80,
-    pct_1d: 70,
-    pct_5d: 70,
-    turnover: 85,
-    quick_add: 60,
+    symbol: 120,
+    alpha_score: 95,
+    time_symmetry: 115,
+    band: 98,
+    candle: 140,
+    ema_ext: 112,
+    cpr: 128,
+    vol_deliv: 142,
+    sector_wave: 140,
+    theme: 110,
+    streak: 136,
+    frequency: 146,
+    timeline: 150,
+    rs: 122,
+    close: 114,
+    pct_1d: 95,
+    pct_5d: 95,
+    turnover: 136,
+    quick_add: 96,
 };
 
 function getBandBadgeStyle(band?: string): string {
@@ -703,7 +735,17 @@ export function Recurrence52WScanner({
         if (col === "candle") return columnFilters.candlePatterns.length > 0 || columnFilters.prevColor !== "all";
         if (col === "ema_ext") return columnFilters.minEmaExt !== null || columnFilters.maxEmaExt !== null || (columnFilters.emaPresets && columnFilters.emaPresets.length > 0);
         if (col === "cpr") return columnFilters.cprPositions.length > 0 || columnFilters.maxCprWidth > 0;
-        if (col === "vol_deliv") return columnFilters.minVolSurge > 0 || columnFilters.minDelivPct > 0 || columnFilters.minDelivSurge > 0;
+        if (col === "vol_deliv") {
+            return (
+                columnFilters.minVolSurge > 0 ||
+                columnFilters.minDelivPct > 0 ||
+                columnFilters.minDelivSurge > 0 ||
+                columnFilters.minDelivStreak > 0 ||
+                columnFilters.delivVolConfirmed ||
+                columnFilters.delivRisingOnly ||
+                columnFilters.delivThreshold !== DEFAULT_DELIV_THRESHOLD
+            );
+        }
         if (col === "wave") return columnFilters.minSectorWave > 0;
         return false;
     }, [columnFilters]);
@@ -723,7 +765,14 @@ export function Recurrence52WScanner({
         if (columnFilters.candlePatterns.length > 0 || columnFilters.prevColor !== "all") count++;
         if (columnFilters.minEmaExt !== null || columnFilters.maxEmaExt !== null || (columnFilters.emaPresets && columnFilters.emaPresets.length > 0)) count++;
         if (columnFilters.cprPositions.length > 0 || columnFilters.maxCprWidth > 0) count++;
-        if (columnFilters.minVolSurge > 0 || columnFilters.minDelivPct > 0 || columnFilters.minDelivSurge > 0) count++;
+        if (
+            columnFilters.minVolSurge > 0 ||
+            columnFilters.minDelivPct > 0 ||
+            columnFilters.minDelivSurge > 0 ||
+            columnFilters.minDelivStreak > 0 ||
+            columnFilters.delivVolConfirmed ||
+            columnFilters.delivRisingOnly
+        ) count++;
         if (columnFilters.minSectorWave > 0) count++;
         return count;
     }, [columnFilters]);
@@ -767,6 +816,10 @@ export function Recurrence52WScanner({
                 next.minVolSurge = 0;
                 next.minDelivPct = 0;
                 next.minDelivSurge = 0;
+                next.delivThreshold = DEFAULT_DELIV_THRESHOLD;
+                next.minDelivStreak = 0;
+                next.delivVolConfirmed = false;
+                next.delivRisingOnly = false;
             } else if (col === "wave") {
                 next.minSectorWave = 0;
             }
@@ -780,12 +833,12 @@ export function Recurrence52WScanner({
 
     const getSortIcon = (field: SortField) => {
         if (sortField !== field) {
-            return <ArrowUpDown className="w-3 h-3 text-gray-500 opacity-60 group-hover:opacity-100 transition-opacity" />;
+            return <ArrowUpDown className="w-3 h-3 shrink-0 text-gray-500 opacity-60 group-hover:opacity-100 transition-opacity" />;
         }
         return sortOrder === "desc" ? (
-            <span className="text-cyan-400 font-bold text-xs">▼</span>
+            <span className="shrink-0 leading-none text-cyan-400 font-bold text-xs">▼</span>
         ) : (
-            <span className="text-cyan-400 font-bold text-xs">▲</span>
+            <span className="shrink-0 leading-none text-cyan-400 font-bold text-xs">▲</span>
         );
     };
 
@@ -1120,6 +1173,32 @@ export function Recurrence52WScanner({
             if (columnFilters.minDelivSurge > 0) {
                 if (item.deliv_surge == null || item.deliv_surge < columnFilters.minDelivSurge) return false;
             }
+            if (
+                columnFilters.minDelivStreak > 0 ||
+                columnFilters.delivVolConfirmed ||
+                columnFilters.delivRisingOnly
+            ) {
+                const isT2T = item.series === "BE" || item.series === "BZ";
+                if (isT2T) return false;
+                const cpItem = constituentPerformanceMap?.[item.symbol] ?? constituentPerformanceMap?.[item.clean_symbol];
+                const st = computeDeliveryStreakState({
+                    delivHist: item.deliv_hist ?? cpItem?.deliv_hist,
+                    delivPct: item.deliv_pct ?? cpItem?.deliv_pct,
+                    fallbackStreak: item.deliv_streak ?? cpItem?.deliv_streak,
+                    volSurge: item.vol_surge ?? cpItem?.vol_surge,
+                    delivSurge: item.deliv_surge ?? cpItem?.deliv_surge,
+                    threshold: columnFilters.delivThreshold,
+                });
+                if (
+                    !matchesDeliveryStreakFilters(st, {
+                        minStreak: columnFilters.minDelivStreak,
+                        volConfirmedOnly: columnFilters.delivVolConfirmed,
+                        risingOnly: columnFilters.delivRisingOnly,
+                    })
+                ) {
+                    return false;
+                }
+            }
 
             // Sector Wave filter
             if (columnFilters.minSectorWave > 0) {
@@ -1165,6 +1244,11 @@ export function Recurrence52WScanner({
         columnFilters.minVolSurge,
         columnFilters.minDelivPct,
         columnFilters.minDelivSurge,
+        columnFilters.delivThreshold,
+        columnFilters.minDelivStreak,
+        columnFilters.delivVolConfirmed,
+        columnFilters.delivRisingOnly,
+        constituentPerformanceMap,
         columnFilters.minSectorWave,
         getRSMetrics,
         getStockTheme,
@@ -2578,23 +2662,32 @@ export function Recurrence52WScanner({
                                             </button>
                                         </div>
                                     </div>
-                                    {SCANNER_COLUMNS.map((col) => {
-                                        const isChecked = visibleColumns[col.key] !== false;
-                                        return (
-                                            <label
-                                                key={col.key}
-                                                className="flex items-center gap-2 px-2 py-1.5 hover:bg-white/5 rounded-lg cursor-pointer text-xs text-gray-300 transition-colors select-none"
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    checked={isChecked}
-                                                    onChange={() => toggleColumn(col.key)}
-                                                    className="rounded border-gray-600 bg-gray-800 text-blue-500 focus:ring-0 h-3.5 w-3.5 cursor-pointer"
-                                                />
-                                                <span>{col.label}</span>
-                                            </label>
-                                        );
-                                    })}
+                                    <div className="flex flex-col gap-2">
+                                        {SCANNER_COLUMN_GROUPS.map(({ group, items }) => (
+                                            <div key={group}>
+                                                <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500 border-b border-gray-800/80 mb-0.5">
+                                                    {group}
+                                                </div>
+                                                {items.map((col) => {
+                                                    const isChecked = visibleColumns[col.key] !== false;
+                                                    return (
+                                                        <label
+                                                            key={col.key}
+                                                            className="flex items-center gap-2 px-2 py-1.5 hover:bg-white/5 rounded-lg cursor-pointer text-xs text-gray-300 transition-colors select-none"
+                                                        >
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={isChecked}
+                                                                onChange={() => toggleColumn(col.key)}
+                                                                className="rounded border-gray-600 bg-gray-800 text-blue-500 focus:ring-0 h-3.5 w-3.5 cursor-pointer"
+                                                            />
+                                                            <span>{col.label}</span>
+                                                        </label>
+                                                    );
+                                                })}
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -2611,7 +2704,7 @@ export function Recurrence52WScanner({
 
             {/* Recurrence Table */}
             <div ref={tableContainerRef} className="overflow-x-auto min-h-[480px] max-h-[70vh] border border-gray-800 rounded-xl relative bg-gray-900 shadow-xl">
-                <table style={{ width: `${totalTableWidth}px`, minWidth: `${totalTableWidth}px` }} className="text-left text-xs text-gray-300 border-collapse">
+                <table style={{ width: `${totalTableWidth}px`, minWidth: `${totalTableWidth}px` }} className="text-left text-xs text-gray-300 border-separate border-spacing-0">
                     <colgroup>
                         <col style={{ width: "40px", minWidth: "40px" }} />
                         <col style={{ width: `${colWidths.symbol}px`, minWidth: `${colWidths.symbol}px` }} />
@@ -2634,12 +2727,12 @@ export function Recurrence52WScanner({
                         {visibleColumns.turnover !== false && <col style={{ width: `${colWidths.turnover}px`, minWidth: `${colWidths.turnover}px` }} />}
                         {visibleColumns.quick_add !== false && <col style={{ width: `${colWidths.quick_add}px`, minWidth: `${colWidths.quick_add}px` }} />}
                     </colgroup>
-                        <thead className="sticky top-0 z-30 bg-[#0d0d14] text-gray-400 font-semibold border-b border-gray-800 uppercase text-[10px] tracking-wider shadow-sm select-none">
-                            <tr className="bg-[#0d0d14]">
-                                <th style={{ width: "40px", minWidth: "40px", maxWidth: "40px" }} className="p-3 w-10 min-w-10 max-w-10 text-center sticky left-0 z-40 bg-[#0d0d14]">
+                        <thead className="sticky top-0 z-40 bg-[#0d0d14] text-gray-400 font-semibold border-b border-gray-800 uppercase text-[10px] tracking-wider shadow-sm select-none">
+                            <tr className="bg-[#0d0d14] whitespace-nowrap">
+                                <th style={{ width: "40px", minWidth: "40px", maxWidth: "40px" }} className="p-3 w-10 min-w-10 max-w-10 text-center sticky left-0 z-40 bg-[#0d0d14] border-b border-gray-800">
                                     <span className="sr-only">Select</span>
                                 </th>
-                                <th style={{ width: `${colWidths.symbol}px`, minWidth: `${colWidths.symbol}px`, maxWidth: `${colWidths.symbol}px` }} className={`p-2.5 sticky left-10 ${activeFilterPopover === "symbol" ? "z-50" : "z-40"} bg-[#0d0d14]`}>
+                                <th style={{ width: `${colWidths.symbol}px`, minWidth: `${colWidths.symbol}px`, maxWidth: `${colWidths.symbol}px` }} className={`p-2.5 sticky left-10 ${activeFilterPopover === "symbol" ? "z-50" : "z-40"} bg-[#0d0d14] border-b border-r border-gray-800/80 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.65)]`}>
                                     <div className="flex items-center justify-between gap-1.5">
                                         <div
                                             className="flex items-center gap-1 cursor-pointer hover:text-white transition-colors"
@@ -2654,7 +2747,7 @@ export function Recurrence52WScanner({
                                                 e.stopPropagation();
                                                 setActiveFilterPopover(activeFilterPopover === "symbol" ? null : "symbol");
                                             }}
-                                            className={`p-1 rounded transition-colors ${
+                                            className={`shrink-0 p-1 rounded transition-colors ${
                                                 hasColumnFilter("symbol")
                                                     ? "text-blue-400 bg-blue-500/20"
                                                     : "text-gray-500 hover:text-gray-300 hover:bg-gray-800/60"
@@ -2769,7 +2862,7 @@ export function Recurrence52WScanner({
                                                     e.stopPropagation();
                                                     setActiveFilterPopover(activeFilterPopover === "band" ? null : "band");
                                                 }}
-                                                className={`p-1 rounded transition-colors ${
+                                                className={`shrink-0 p-1 rounded transition-colors ${
                                                     hasColumnFilter("band")
                                                         ? "text-blue-400 bg-blue-500/20"
                                                         : "text-gray-500 hover:text-gray-300 hover:bg-gray-800/60"
@@ -3308,7 +3401,7 @@ export function Recurrence52WScanner({
                                 {activeFilterPopover === "vol_deliv" && (
                                     <div
                                         ref={filterPopoverRef}
-                                        className="absolute right-0 top-full mt-1.5 w-64 max-h-[380px] overflow-y-auto bg-[#14141f] border border-gray-700/80 rounded-xl shadow-2xl p-3 z-50 normal-case font-normal text-xs text-gray-200 text-left"
+                                        className="absolute right-0 top-full mt-1.5 w-72 max-h-[430px] overflow-y-auto bg-[#14141f] border border-gray-700/80 rounded-xl shadow-2xl p-3 z-50 normal-case font-normal text-xs text-gray-200 text-left"
                                         onClick={(e) => e.stopPropagation()}
                                     >
                                         <div className="flex items-center justify-between border-b border-gray-800 pb-2 mb-2">
@@ -3408,6 +3501,95 @@ export function Recurrence52WScanner({
                                                             {ds.label}
                                                         </button>
                                                     ))}
+                                                </div>
+                                            </div>
+                                            <div className="border-t border-gray-800 pt-2 space-y-2">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <label className="text-[10px] uppercase font-semibold text-gray-400 tracking-wider">
+                                                        Deliv Streak Threshold
+                                                    </label>
+                                                    <div className="flex items-center gap-1">
+                                                        <input
+                                                            type="number"
+                                                            min={10}
+                                                            max={99}
+                                                            value={columnFilters.delivThreshold}
+                                                            onChange={(e) => {
+                                                                const v = Number(e.target.value);
+                                                                if (Number.isFinite(v) && v >= 10 && v <= 99) {
+                                                                    setColumnFilters((prev) => ({ ...prev, delivThreshold: Math.round(v) }));
+                                                                }
+                                                            }}
+                                                            aria-label="Scanner delivery streak percentage threshold"
+                                                            className="w-11 bg-gray-900 border border-gray-700 rounded px-1 py-0.5 text-[10px] font-mono text-gray-200 text-center focus:outline-none focus:border-blue-500"
+                                                        />
+                                                        <span className="text-[10px] text-gray-500 font-mono">%</span>
+                                                    </div>
+                                                </div>
+                                                <div className="flex flex-wrap gap-1">
+                                                    {DELIV_THRESHOLD_PRESETS.map((pct) => (
+                                                        <button
+                                                            key={pct}
+                                                            type="button"
+                                                            onClick={() => setColumnFilters((prev) => ({ ...prev, delivThreshold: pct }))}
+                                                            className={`px-2 py-0.5 rounded text-[10px] font-mono border transition-colors ${
+                                                                columnFilters.delivThreshold === pct
+                                                                    ? "bg-blue-600 text-white border-blue-500 font-semibold"
+                                                                    : "bg-gray-800 text-gray-300 border-gray-700 hover:text-white"
+                                                            }`}
+                                                        >
+                                                            ≥ {pct}%
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                                <label className="text-[10px] uppercase font-semibold text-gray-400 tracking-wider block pt-0.5">
+                                                    Min Streak (≥ {columnFilters.delivThreshold}%)
+                                                </label>
+                                                <div className="flex flex-wrap gap-1">
+                                                    {DELIV_STREAK_LENGTH_CHIPS.map((chip) => (
+                                                        <button
+                                                            key={chip.key}
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setColumnFilters((prev) => ({
+                                                                    ...prev,
+                                                                    minDelivStreak:
+                                                                        prev.minDelivStreak === chip.key && chip.key !== 0 ? 0 : chip.key,
+                                                                }))
+                                                            }
+                                                            className={`px-2 py-0.5 rounded text-[10px] border transition-colors ${
+                                                                columnFilters.minDelivStreak === chip.key
+                                                                    ? "bg-cyan-600 text-white border-cyan-500 font-semibold"
+                                                                    : "bg-gray-800 text-gray-300 border-gray-700 hover:text-white"
+                                                            }`}
+                                                        >
+                                                            {chip.label}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setColumnFilters((prev) => ({ ...prev, delivVolConfirmed: !prev.delivVolConfirmed }))}
+                                                        className={`px-2 py-0.5 rounded text-[10px] font-semibold border transition-colors ${
+                                                            columnFilters.delivVolConfirmed
+                                                                ? "bg-emerald-600 text-white border-emerald-500"
+                                                                : "bg-gray-800 text-gray-300 border-gray-700 hover:text-emerald-300"
+                                                        }`}
+                                                    >
+                                                        Vol ≥ 1.2×
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setColumnFilters((prev) => ({ ...prev, delivRisingOnly: !prev.delivRisingOnly }))}
+                                                        className={`px-2 py-0.5 rounded text-[10px] font-semibold border transition-colors ${
+                                                            columnFilters.delivRisingOnly
+                                                                ? "bg-violet-600 text-white border-violet-500"
+                                                                : "bg-gray-800 text-gray-300 border-gray-700 hover:text-violet-300"
+                                                        }`}
+                                                    >
+                                                        ↗ Rising (d1&lt;d2…)
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -3529,7 +3711,7 @@ export function Recurrence52WScanner({
                                                     e.stopPropagation();
                                                     setActiveFilterPopover(activeFilterPopover === "theme" ? null : "theme");
                                                 }}
-                                                className={`p-1 rounded transition-colors ${
+                                                className={`shrink-0 p-1 rounded transition-colors ${
                                                     hasColumnFilter("theme")
                                                         ? "text-blue-400 bg-blue-500/20"
                                                         : "text-gray-500 hover:text-gray-300 hover:bg-gray-800/60"
@@ -3636,7 +3818,7 @@ export function Recurrence52WScanner({
                                                     e.stopPropagation();
                                                     setActiveFilterPopover(activeFilterPopover === "streak" ? null : "streak");
                                                 }}
-                                                className={`p-1 rounded transition-colors ${
+                                                className={`shrink-0 p-1 rounded transition-colors ${
                                                     hasColumnFilter("streak")
                                                         ? "text-blue-400 bg-blue-500/20"
                                                         : "text-gray-500 hover:text-gray-300 hover:bg-gray-800/60"
@@ -3730,7 +3912,7 @@ export function Recurrence52WScanner({
                                                     e.stopPropagation();
                                                     setActiveFilterPopover(activeFilterPopover === "frequency" ? null : "frequency");
                                                 }}
-                                                className={`p-1 rounded transition-colors ${
+                                                className={`shrink-0 p-1 rounded transition-colors ${
                                                     hasColumnFilter("frequency")
                                                         ? "text-blue-400 bg-blue-500/20"
                                                         : "text-gray-500 hover:text-gray-300 hover:bg-gray-800/60"
@@ -3840,7 +4022,7 @@ export function Recurrence52WScanner({
                                                     e.stopPropagation();
                                                     setActiveFilterPopover(activeFilterPopover === "rs_rating" ? null : "rs_rating");
                                                 }}
-                                                className={`p-1 rounded transition-colors ${
+                                                className={`shrink-0 p-1 rounded transition-colors ${
                                                     hasColumnFilter("rs_rating")
                                                         ? "text-blue-400 bg-blue-500/20"
                                                         : "text-gray-500 hover:text-gray-300 hover:bg-gray-800/60"
@@ -3942,7 +4124,7 @@ export function Recurrence52WScanner({
                                                     e.stopPropagation();
                                                     setActiveFilterPopover(activeFilterPopover === "close" ? null : "close");
                                                 }}
-                                                className={`p-1 rounded transition-colors ${
+                                                className={`shrink-0 p-1 rounded transition-colors ${
                                                     hasColumnFilter("close")
                                                         ? "text-blue-400 bg-blue-500/20"
                                                         : "text-gray-500 hover:text-gray-300 hover:bg-gray-800/60"
@@ -4059,7 +4241,7 @@ export function Recurrence52WScanner({
                                                 e.stopPropagation();
                                                 setActiveFilterPopover(activeFilterPopover === "pct_1d" ? null : "pct_1d");
                                             }}
-                                            className={`p-1 rounded transition-colors ${
+                                            className={`shrink-0 p-1 rounded transition-colors ${
                                                 hasColumnFilter("pct_1d")
                                                     ? "text-blue-400 bg-blue-500/20"
                                                     : "text-gray-500 hover:text-gray-300 hover:bg-gray-800/60"
@@ -4198,7 +4380,7 @@ export function Recurrence52WScanner({
                                                         e.stopPropagation();
                                                         setActiveFilterPopover(activeFilterPopover === "pct_5d" ? null : "pct_5d");
                                                     }}
-                                                    className={`p-1 rounded transition-colors ${
+                                                    className={`shrink-0 p-1 rounded transition-colors ${
                                                         hasColumnFilter("pct_5d")
                                                             ? "text-blue-400 bg-blue-500/20"
                                                             : "text-gray-500 hover:text-gray-300 hover:bg-gray-800/60"
@@ -4337,7 +4519,7 @@ export function Recurrence52WScanner({
                                                         e.stopPropagation();
                                                         setActiveFilterPopover(activeFilterPopover === "turnover" ? null : "turnover");
                                                     }}
-                                                    className={`p-1 rounded transition-colors ${
+                                                    className={`shrink-0 p-1 rounded transition-colors ${
                                                         hasColumnFilter("turnover")
                                                             ? "text-blue-400 bg-blue-500/20"
                                                             : "text-gray-500 hover:text-gray-300 hover:bg-gray-800/60"
@@ -4458,7 +4640,7 @@ export function Recurrence52WScanner({
                                             }`}
                                         >
                                             {/* Checkbox */}
-                                            <td style={{ width: "40px", minWidth: "40px", maxWidth: "40px" }} className={`p-3 text-center sticky left-0 z-20 w-10 min-w-10 max-w-10 transition-colors ${
+                                            <td style={{ width: "40px", minWidth: "40px", maxWidth: "40px" }} className={`p-3 text-center sticky left-0 z-30 w-10 min-w-10 max-w-10 border-b border-gray-800/60 transition-colors ${
                                                 isSelected ? "bg-[#0c1e3a]" : "bg-[#0d0d14] group-hover:bg-[#151522]"
                                             }`}>
                                                 <button
@@ -4475,7 +4657,7 @@ export function Recurrence52WScanner({
                                             </td>
 
                                             {/* Symbol */}
-                                            <td style={{ width: `${colWidths.symbol}px`, minWidth: `${colWidths.symbol}px`, maxWidth: `${colWidths.symbol}px` }} className={`p-3 font-semibold whitespace-nowrap sticky left-10 z-20 transition-colors ${
+                                            <td style={{ width: `${colWidths.symbol}px`, minWidth: `${colWidths.symbol}px`, maxWidth: `${colWidths.symbol}px` }} className={`p-3 font-semibold whitespace-nowrap sticky left-10 z-30 border-b border-r border-gray-800/70 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.65)] transition-colors ${
                                                 isSelected ? "bg-[#0c1e3a]" : "bg-[#0d0d14] group-hover:bg-[#151522]"
                                             }`}>
                                                 <div className="flex items-center gap-1.5 font-sans">
@@ -4935,20 +5117,50 @@ export function Recurrence52WScanner({
                                         )}
 
                                         {/* 4. Vol & Deliv */}
-                                        {visibleColumns.vol_deliv !== false && (
+                                        {visibleColumns.vol_deliv !== false && (() => {
+                                            const isT2T = item.series === "BE" || item.series === "BZ";
+                                            const cpItem = constituentPerformanceMap?.[item.symbol] ?? constituentPerformanceMap?.[item.clean_symbol];
+                                            const streakState = isT2T
+                                                ? null
+                                                : computeDeliveryStreakState({
+                                                      delivHist: item.deliv_hist ?? cpItem?.deliv_hist,
+                                                      delivPct: item.deliv_pct ?? cpItem?.deliv_pct,
+                                                      fallbackStreak: item.deliv_streak ?? cpItem?.deliv_streak,
+                                                      volSurge: item.vol_surge ?? cpItem?.vol_surge,
+                                                      delivSurge: item.deliv_surge ?? cpItem?.deliv_surge,
+                                                      threshold: columnFilters.delivThreshold,
+                                                  });
+                                            const hasDelivStreak = Boolean(streakState && streakState.streak != null && streakState.streak >= 2);
+                                            return (
                                             <td style={{ width: `${colWidths.vol_deliv}px`, minWidth: `${colWidths.vol_deliv}px` }} className="p-3 whitespace-nowrap font-mono text-xs">
                                                 <div className="flex items-center gap-1.5 group/voldeliv relative">
                                                     <span className={`font-semibold ${item.vol_surge && item.vol_surge >= 1.5 ? "text-emerald-400" : "text-gray-300"}`}>
                                                         {item.vol_surge != null ? `${item.vol_surge.toFixed(1)}×` : "—"}
                                                     </span>
                                                     <span className="text-gray-600">•</span>
-                                                    {item.series === "BE" || item.series === "BZ" ? (
+                                                    {isT2T ? (
                                                         <span className="px-1 py-0.2 rounded text-[9px] font-sans font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">
                                                             100% (T2T)
                                                         </span>
                                                     ) : item.deliv_pct != null ? (
-                                                        <span className={`font-medium ${item.deliv_pct >= 40.0 ? "text-cyan-300 font-semibold" : "text-gray-400"}`}>
-                                                            {item.deliv_pct.toFixed(0)}%
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <span className={`font-medium ${item.deliv_pct >= 40.0 ? "text-cyan-300 font-semibold" : "text-gray-400"}`}>
+                                                                {item.deliv_pct.toFixed(0)}%
+                                                            </span>
+                                                            {hasDelivStreak && streakState && (
+                                                                <span
+                                                                    className={`px-1 py-0.2 rounded text-[9px] font-bold border ${
+                                                                        streakState.qualityTier === "confirmed"
+                                                                            ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                                                                            : streakState.qualityTier === "dry"
+                                                                            ? "bg-slate-800/80 text-amber-300/80 border-amber-500/30"
+                                                                            : "bg-cyan-500/15 text-cyan-300 border-cyan-500/40"
+                                                                    }`}
+                                                                >
+                                                                    {streakState.badgeLabel}
+                                                                    {streakState.isFullStreakRising ? "↗" : ""}
+                                                                </span>
+                                                            )}
                                                         </span>
                                                     ) : (
                                                         <span className="text-gray-600">—</span>
@@ -4970,7 +5182,7 @@ export function Recurrence52WScanner({
                                                             <div className="flex justify-between items-center gap-2">
                                                                 <span className="text-gray-400 shrink-0 font-sans">Delivery %:</span>
                                                                 <span className="text-gray-200 whitespace-nowrap text-right">
-                                                                    {item.series === "BE" || item.series === "BZ" ? "100% (Trade-to-Trade)" : item.deliv_pct != null ? `${item.deliv_pct.toFixed(1)}%` : "—"}
+                                                                    {isT2T ? "100% (Trade-to-Trade)" : item.deliv_pct != null ? `${item.deliv_pct.toFixed(1)}%` : "—"}
                                                                 </span>
                                                             </div>
                                                             <div className="flex justify-between items-center gap-2">
@@ -4978,10 +5190,37 @@ export function Recurrence52WScanner({
                                                                 <span className="text-gray-200 whitespace-nowrap text-right">{item.deliv_surge != null ? `${item.deliv_surge.toFixed(2)}× SMA20` : "—"}</span>
                                                             </div>
                                                         </div>
+                                                        {hasDelivStreak && streakState && streakState.days.length > 0 && (
+                                                            <div className="border-t border-gray-800 pt-2 mt-2">
+                                                                <div className="flex items-center justify-between text-[10px] font-semibold text-gray-200 mb-1.5">
+                                                                    <span>{streakState.badgeLabel} Streak (≥{columnFilters.delivThreshold}%)</span>
+                                                                    <span
+                                                                        className={
+                                                                            streakState.qualityTier === "confirmed"
+                                                                                ? "text-emerald-400"
+                                                                                : streakState.qualityTier === "dry"
+                                                                                ? "text-amber-400"
+                                                                                : "text-cyan-400"
+                                                                        }
+                                                                    >
+                                                                        {streakState.qualityTier === "confirmed"
+                                                                            ? "Vol Confirmed"
+                                                                            : streakState.qualityTier === "dry"
+                                                                            ? "Low Vol Drift"
+                                                                            : "Sustained"}
+                                                                    </span>
+                                                                </div>
+                                                                <DeliveryStreakBreakdownRows
+                                                                    state={streakState}
+                                                                    threshold={columnFilters.delivThreshold}
+                                                                />
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </td>
-                                        )}
+                                            );
+                                        })()}
 
                                         {/* 5. Sector Wave (10D) */}
                                         {visibleColumns.sector_wave !== false && (

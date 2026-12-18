@@ -6,19 +6,29 @@ import { ThemePriceChart } from "@/components/charts/ThemePriceChart";
 import { StockRRGClient } from "@/components/StockRRGClient";
 import { MetricCardsRow } from "@/components/common/MetricCard";
 import { ConstituentTable } from "@/components/tables/ConstituentTable";
-import type { BreadthDataPoint, MarketStatusEntry, TimeframeGainersStat } from "@/types";
+import type { BreadthDataPoint, DelivHistEntry, MarketStatusEntry, TimeframeGainersStat } from "@/types";
 import type { StockRRGPayload } from "@/lib/data";
 import { GAINER_TIMEFRAMES } from "@/lib/metrics";
 import { CaptureScreenshot } from "@/components/common/CaptureScreenshot";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { makeTradingViewUrl, getTickerLabel } from "@/lib/utils";
 import { TimeframeGainersBar, ActiveBreadthFilter } from "@/components/common/TimeframeGainersBar";
+import { IpoListingTiersPopover } from "@/components/common/IpoListingTiersPopover";
+import {
+    IPO_TIERS,
+    IPO_TIER_ORDER,
+    getIpoTier,
+    matchesIpoTiers,
+    type IpoTierId,
+} from "@/lib/ipoTiers";
+import type { ConstituentPerformance } from "@/types";
 
 interface IndexDetailPageProps {
     title: string;
     description: string;
     breadthData: BreadthDataPoint[];
-    constituentData?: Array<{ ticker: string; [k: string]: number | string | null | undefined }>;
+    constituentData?: Array<{ ticker: string; above_50sma?: boolean | null; [k: string]: number | string | boolean | DelivHistEntry[] | null | undefined }>;
+    inactiveConstituentData?: Array<{ ticker: string; above_50sma?: boolean | null; [k: string]: number | string | boolean | DelivHistEntry[] | null | undefined }>;
     marketStatus?: MarketStatusEntry | null;
     isIndustry?: boolean;
     globalLatestDate?: string | null;
@@ -31,13 +41,25 @@ export function IndexDetailPage({
     description,
     breadthData,
     constituentData,
+    inactiveConstituentData,
     marketStatus,
     isIndustry = false,
     globalLatestDate,
     themeId,
     stockRRGData,
 }: IndexDetailPageProps) {
+    const isIpoIndex = themeId === "market_breadth_ipo";
     const [activeTab, setActiveTab] = useState<"chart" | "constituents" | "price" | "rrg">("constituents");
+    const [includeInactiveIpos, setIncludeInactiveIpos] = useState(false);
+    const [activeIpoTiers, setActiveIpoTiers] = useState<Record<IpoTierId, boolean>>({
+        day1: true,
+        fresh: true,
+        recent: true,
+        m1_3: true,
+        m3_6: true,
+        m6_12: true,
+        seasoned: false,
+    });
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -60,9 +82,51 @@ export function IndexDetailPage({
     // Compute performance trend from Index_Close if available
     const performanceTrend = computePerformanceTrend(breadthData, showCagr);
 
+    // IPO base universe (active latest-session by default + optional inactive toggle)
+    const baseConstituentPool = useMemo(() => {
+        const primary = constituentData ?? [];
+        if (!isIpoIndex || !includeInactiveIpos || !inactiveConstituentData?.length) {
+            return primary;
+        }
+        return [...primary, ...inactiveConstituentData];
+    }, [isIpoIndex, includeInactiveIpos, constituentData, inactiveConstituentData]);
+
+    const ipoTierCounts = useMemo<Record<IpoTierId, number>>(() => {
+        const counts: Record<IpoTierId, number> = {
+            day1: 0,
+            fresh: 0,
+            recent: 0,
+            m1_3: 0,
+            m3_6: 0,
+            m6_12: 0,
+            seasoned: 0,
+        };
+        if (!isIpoIndex) return counts;
+        for (const row of baseConstituentPool) {
+            const days = typeof row.listing_days === "number" ? row.listing_days : null;
+            const tier = getIpoTier(days, row.is_ipo !== false);
+            if (tier) counts[tier.id]++;
+            else counts.seasoned++;
+        }
+        return counts;
+    }, [isIpoIndex, baseConstituentPool]);
+
+    const allIpoTiersSelected = useMemo(
+        () => IPO_TIER_ORDER.every((k) => activeIpoTiers[k]),
+        [activeIpoTiers]
+    );
+
+    const activeTierFilteredConstituents = useMemo(() => {
+        if (!isIpoIndex) return baseConstituentPool;
+        return baseConstituentPool.filter((row) =>
+            matchesIpoTiers(row as unknown as ConstituentPerformance, activeIpoTiers)
+        );
+    }, [isIpoIndex, baseConstituentPool, activeIpoTiers]);
+
     // Compute CAGR-converted constituent data
-    const displayConstituents = showCagr && constituentData
-        ? constituentData.map((row) => {
+    const displayConstituents = useMemo(() => {
+        if (!showCagr) return activeTierFilteredConstituents;
+        return activeTierFilteredConstituents.map((row) => {
             const newRow = { ...row };
             // 1Y CAGR same as absolute for 1 year
             if (typeof row["3Y"] === "number" && row["3Y"] !== null) {
@@ -72,15 +136,36 @@ export function IndexDetailPage({
                 newRow["5Y"] = (Math.pow(1 + (row["5Y"] as number) / 100, 1 / 5) - 1) * 100;
             }
             return newRow;
-        })
-        : constituentData;
+        });
+    }, [activeTierFilteredConstituents, showCagr]);
 
     // Compute breadth and timeframe gainers metrics
     const themeBreadth = useMemo(() => {
-        const totalStocks = constituentData?.length || 0;
-        const above200Sma = marketStatus?.above?.length || 0;
-        const below200Sma = marketStatus?.below?.length || 0;
+        const totalStocks = activeTierFilteredConstituents.length;
+        const above200Set = new Set(marketStatus?.above || []);
+        const below200Set = new Set(marketStatus?.below || []);
+        const above200Sma = isIpoIndex
+            ? activeTierFilteredConstituents.reduce((acc, row) => acc + (above200Set.has(row.ticker) ? 1 : 0), 0)
+            : (marketStatus?.above?.length || 0);
+        const below200Sma = isIpoIndex
+            ? activeTierFilteredConstituents.reduce((acc, row) => acc + (below200Set.has(row.ticker) ? 1 : 0), 0)
+            : (marketStatus?.below?.length || 0);
         const pctAbove200Sma = totalStocks > 0 ? (above200Sma / totalStocks) * 100 : 0;
+
+        let above50Sma = 0;
+        let below50Sma = 0;
+        let unlisted50Sma = 0;
+        for (const row of activeTierFilteredConstituents) {
+            if (row.above_50sma === true) {
+                above50Sma++;
+            } else if (row.above_50sma === false) {
+                below50Sma++;
+            } else {
+                unlisted50Sma++;
+            }
+        }
+        const valid50Sma = above50Sma + below50Sma;
+        const pctAbove50Sma = valid50Sma > 0 ? (above50Sma / valid50Sma) * 100 : null;
 
         const timeframes: Record<string, TimeframeGainersStat> = {};
         for (const tf of GAINER_TIMEFRAMES) {
@@ -89,16 +174,14 @@ export function IndexDetailPage({
             let flat = 0;
             let active = 0;
 
-            if (constituentData) {
-                for (const row of constituentData) {
-                    const ret = row[tf];
-                    if (ret === null || ret === undefined || isNaN(Number(ret))) continue;
-                    active++;
-                    const val = Number(ret);
-                    if (val > 0) gained++;
-                    else if (val < 0) declined++;
-                    else flat++;
-                }
+            for (const row of activeTierFilteredConstituents) {
+                const ret = row[tf];
+                if (ret === null || ret === undefined || isNaN(Number(ret))) continue;
+                active++;
+                const val = Number(ret);
+                if (val > 0) gained++;
+                else if (val < 0) declined++;
+                else flat++;
             }
             const unlisted = totalStocks - active;
             const pct = active > 0 ? (gained / active) * 100 : 0;
@@ -110,9 +193,40 @@ export function IndexDetailPage({
             above200Sma,
             below200Sma,
             pctAbove200Sma,
+            above50Sma,
+            below50Sma,
+            valid50Sma,
+            unlisted50Sma,
+            pctAbove50Sma,
             timeframes,
         };
-    }, [constituentData, marketStatus]);
+    }, [activeTierFilteredConstituents, marketStatus, isIpoIndex]);
+
+    const handleQuickTierChipClick = (tierKey: IpoTierId, isMultiSelect: boolean) => {
+        if (isMultiSelect) {
+            setActiveIpoTiers((prev) => ({ ...prev, [tierKey]: !prev[tierKey] }));
+            return;
+        }
+        const activeKeys = IPO_TIER_ORDER.filter((k) => activeIpoTiers[k]);
+        const isOnlyThisSelected = activeKeys.length === 1 && activeKeys[0] === tierKey;
+        if (isOnlyThisSelected) {
+            setActiveIpoTiers({ day1: true, fresh: true, recent: true, m1_3: true, m3_6: true, m6_12: true, seasoned: false });
+        } else {
+            const next: Record<IpoTierId, boolean> = {
+                day1: false,
+                fresh: false,
+                recent: false,
+                m1_3: false,
+                m3_6: false,
+                m6_12: false,
+                seasoned: false,
+            };
+            next[tierKey] = true;
+            setActiveIpoTiers(next);
+        }
+    };
+
+    const isIpoSubsetActive = isIpoIndex && (!allIpoTiersSelected || includeInactiveIpos);
 
     // Handle clicking a card in TimeframeGainersBar
     const handleBreadthFilterChange = (filter: ActiveBreadthFilter | null) => {
@@ -130,6 +244,10 @@ export function IndexDetailPage({
         if (activeBreadthFilter.type === "200sma") {
             const aboveSet = new Set(marketStatus?.above || []);
             return displayConstituents.filter((row) => aboveSet.has(row.ticker));
+        }
+
+        if (activeBreadthFilter.type === "50sma") {
+            return displayConstituents.filter((row) => row.above_50sma === true);
         }
 
         if (activeBreadthFilter.type === "timeframe" && activeBreadthFilter.timeframe) {
@@ -174,17 +292,130 @@ export function IndexDetailPage({
                 </div>
             </div>
 
+            {/* IPO Duration Filter Bar (Quick Chips + Listing Tiers Checklist + Active/Inactive Toggle) */}
+            {isIpoIndex && (
+                <div className="bg-[#111118] border border-[#1e1e2e] rounded-xl p-3.5 mb-4 shadow-sm space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <IpoListingTiersPopover
+                                ipoOnly
+                                activeTiers={activeIpoTiers}
+                                onChange={setActiveIpoTiers}
+                                tierCounts={ipoTierCounts}
+                            />
+                            <span className="text-xs text-slate-400">
+                                Showing{" "}
+                                <strong className="font-mono text-purple-300">
+                                    {activeTierFilteredConstituents.length}
+                                </strong>{" "}
+                                of{" "}
+                                <span className="font-mono text-slate-300">
+                                    {baseConstituentPool.length}
+                                </span>{" "}
+                                {includeInactiveIpos ? "listed IPOs" : "active IPOs"}
+                            </span>
+                        </div>
+
+                        {inactiveConstituentData && inactiveConstituentData.length > 0 && (
+                            <button
+                                type="button"
+                                aria-pressed={includeInactiveIpos}
+                                onClick={() => setIncludeInactiveIpos((prev) => !prev)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                                    includeInactiveIpos
+                                        ? "bg-amber-500/15 border-amber-500/40 text-amber-200 hover:bg-amber-500/25"
+                                        : "bg-slate-900/80 border-slate-700/70 text-slate-400 hover:text-slate-200 hover:border-slate-600"
+                                }`}
+                                title="Toggle symbols with < 252 trading bars that lacked latest-session volume or delivery telemetry"
+                            >
+                                {includeInactiveIpos
+                                    ? `Active + Low-Data (${inactiveConstituentData.length} extra)`
+                                    : `+ Include Inactive / Low-Data (${inactiveConstituentData.length})`}
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setActiveIpoTiers({
+                                    day1: true,
+                                    fresh: true,
+                                    recent: true,
+                                    m1_3: true,
+                                    m3_6: true,
+                                    m6_12: true,
+                                    seasoned: false,
+                                })
+                            }
+                            aria-pressed={allIpoTiersSelected}
+                            className={`px-2.5 py-1 rounded-md text-xs font-semibold border transition-all cursor-pointer ${
+                                allIpoTiersSelected
+                                    ? "bg-purple-600/25 border-purple-500/50 text-purple-200 shadow-sm"
+                                    : "bg-[#0d0d14] border-slate-800 text-slate-400 hover:text-white hover:border-slate-700"
+                            }`}
+                        >
+                            All IPOs ({baseConstituentPool.length})
+                        </button>
+                        {IPO_TIER_ORDER.map((tierKey) => {
+                            const tier = IPO_TIERS[tierKey];
+                            const cnt = ipoTierCounts[tierKey] || 0;
+                            const isSelected = Boolean(activeIpoTiers[tierKey]);
+                            const activeKeys = IPO_TIER_ORDER.filter((k) => activeIpoTiers[k]);
+                            const isIsolated = isSelected && activeKeys.length === 1;
+
+                            return (
+                                <button
+                                    key={tier.id}
+                                    type="button"
+                                    aria-pressed={isSelected}
+                                    onClick={(e) => handleQuickTierChipClick(tierKey, e.shiftKey || e.metaKey || e.ctrlKey)}
+                                    title={`${tier.label} (${tier.badgeTag}): ${tier.description}. Click to focus this stage; Shift+Click to multi-select.`}
+                                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-all cursor-pointer ${
+                                        isIsolated
+                                            ? `${tier.badgeBg} ${tier.badgeBorder} ${tier.badgeText} ring-1 ring-purple-500/40 font-semibold`
+                                            : isSelected
+                                            ? "bg-[#171726] border-slate-700/80 text-slate-200 hover:border-purple-500/40"
+                                            : "bg-[#0d0d14] border-slate-800/80 text-slate-500 opacity-65 hover:opacity-100 hover:text-slate-300"
+                                    }`}
+                                >
+                                    <span>{tier.label}</span>
+                                    <span className="text-[10px] font-mono opacity-80">{tier.badgeTag}</span>
+                                    <span className="px-1.5 py-0.2 rounded bg-black/30 text-[10px] font-mono font-semibold">
+                                        {cnt}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+
             {/* Metric Cards */}
-            {latest && prev && (
+            {isIpoSubsetActive ? (
                 <MetricCardsRow
-                    total={latest.Total}
-                    above={latest.Above}
-                    below={latest.Below}
-                    percentage={latest.Percentage}
-                    prevAbove={prev.Above}
-                    prevBelow={prev.Below}
-                    prevPercentage={prev.Percentage}
+                    total={themeBreadth.totalStocks}
+                    above={themeBreadth.above200Sma}
+                    below={themeBreadth.below200Sma}
+                    percentage={
+                        themeBreadth.above200Sma + themeBreadth.below200Sma > 0
+                            ? (themeBreadth.above200Sma / (themeBreadth.above200Sma + themeBreadth.below200Sma)) * 100
+                            : 0
+                    }
                 />
+            ) : (
+                latest && prev && (
+                    <MetricCardsRow
+                        total={latest.Total}
+                        above={latest.Above}
+                        below={latest.Below}
+                        percentage={latest.Percentage}
+                        prevAbove={prev.Above}
+                        prevBelow={prev.Below}
+                        prevPercentage={prev.Percentage}
+                    />
+                )
             )}
 
             {/* Timeframe Gainers & Breadth Breakdown Strip */}
@@ -194,6 +425,11 @@ export function IndexDetailPage({
                     above200Sma={themeBreadth.above200Sma}
                     below200Sma={themeBreadth.below200Sma}
                     pctAbove200Sma={themeBreadth.pctAbove200Sma}
+                    above50Sma={themeBreadth.above50Sma}
+                    below50Sma={themeBreadth.below50Sma}
+                    valid50Sma={themeBreadth.valid50Sma}
+                    unlisted50Sma={themeBreadth.unlisted50Sma}
+                    pctAbove50Sma={themeBreadth.pctAbove50Sma}
                     timeframes={themeBreadth.timeframes}
                     activeFilter={activeBreadthFilter}
                     onSelectFilter={handleBreadthFilterChange}
@@ -382,7 +618,7 @@ export function IndexDetailPage({
 
             {activeTab === "constituents" && filteredConstituents && (
                 <div>
-                    <ConstituentTable data={filteredConstituents} showCagr={showCagr} />
+                    <ConstituentTable data={filteredConstituents} showCagr={showCagr} defaultShowListingAge={isIpoIndex} />
                 </div>
             )}
 

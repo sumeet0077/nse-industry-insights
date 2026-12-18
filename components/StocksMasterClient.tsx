@@ -1,22 +1,58 @@
 "use client";
 
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
-import { Search, X, Check, ChevronDown, ChevronUp, CheckSquare, LayoutGrid, List, Table2, Settings2, Filter, Copy, ArrowUpDown, Sparkles, Zap } from "lucide-react";
+import { Search, X, Check, ChevronDown, ChevronUp, CheckSquare, LayoutGrid, List, Table2, Filter, Copy, ArrowUpDown, Sparkles, Zap } from "lucide-react";
 import { IndexConfig, PerformanceRow, MarketStatus, ConstituentPerformanceMap, ConstituentPerformance } from "@/types";
 import { METRIC_CONFIG, CATEGORIES } from "@/lib/config";
 import { getTickerLabel, makeTradingViewUrl, makeTradingViewSymbol, resolveDataKey } from "@/lib/utils";
 import { getMetricValue, formatMetricReturn, getMetricColor } from "@/lib/metrics";
 import { CaptureScreenshot } from "@/components/common/CaptureScreenshot";
 import { CopyWatchlistButton } from "@/components/common/CopyWatchlistButton";
+import { ColumnPickerDropdown, type ColumnPickerOption } from "@/components/common/ColumnPickerDropdown";
+import { DeliveryStreakBadge } from "@/components/common/DeliveryStreakBadge";
+import { DeliveryStreakFilterBar } from "@/components/common/DeliveryStreakFilterBar";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { IpoTierId, DEFAULT_IPO_TIERS, matchesIpoTiers, getIpoBadgeStyle } from "@/lib/ipoTiers";
 import { IpoListingTiersPopover } from "@/components/common/IpoListingTiersPopover";
+import {
+    computeDeliveryStreakState,
+    DEFAULT_DELIVERY_STREAK_FILTER,
+    matchesDeliveryStreakFilters,
+    type DeliveryStreakFilterConfig,
+} from "@/lib/deliveryStreak";
 
-const CORE_INDICATOR_COLUMNS = [
-    { label: "RS Rating", value: "ibd_rs_rating", description: "1-99 Relative Strength Percentile" },
-    { label: "RS Lead", value: "rs_lead_breakout", description: "52W High RS Line ahead of price" },
-    { label: "Listing Age", value: "listing_days", description: "Trading days / IPO maturity stage" },
+const DEFAULT_STOCKS_MASTER_COLS = ["1D", "1W", "RS (20D)", "RS (50D)", "ibd_rs_rating", "rs_lead_breakout", "deliv_pct", "deliv_streak"];
+
+const STOCKS_MASTER_COLUMN_OPTIONS: ColumnPickerOption[] = [
+    ...METRIC_CONFIG.filter((opt) => opt.stockValue !== "ibd_rs_rating" && !opt.label.startsWith("RS")).map((opt) => ({
+        key: opt.stockValue,
+        label: opt.label,
+        group: "Returns",
+    })),
+    ...METRIC_CONFIG.filter((opt) => opt.label.startsWith("RS") && opt.stockValue !== "ibd_rs_rating").map((opt) => ({
+        key: opt.stockValue,
+        label: opt.label,
+        group: "Relative Strength",
+    })),
+    { key: "ibd_rs_rating", label: "RS Rating", group: "Relative Strength" },
+    { key: "rs_lead_breakout", label: "RS Lead", group: "Relative Strength" },
+    { key: "deliv_pct", label: "Delivery %", group: "Volume & Delivery" },
+    { key: "deliv_streak", label: "Deliv Streak", group: "Volume & Delivery" },
+    { key: "listing_days", label: "Listing Age", group: "Signals & Listing" },
 ];
+
+const ALL_STOCKS_MASTER_COL_KEYS = STOCKS_MASTER_COLUMN_OPTIONS.map((opt) => opt.key);
+
+function renderDeliveryPctCell(delivPct: number | null | undefined): React.ReactNode {
+    if (delivPct === null || delivPct === undefined || isNaN(delivPct)) {
+        return <span className="text-slate-600 text-xs">—</span>;
+    }
+    const color =
+        delivPct >= 60 ? "text-emerald-400 font-semibold" :
+        delivPct >= 45 ? "text-cyan-300 font-medium" :
+        "text-slate-300";
+    return <span className={`font-mono tabular-nums ${color}`}>{delivPct.toFixed(1)}%</span>;
+}
 
 interface StocksMasterClientProps {
     allConfigs: IndexConfig[];
@@ -57,6 +93,7 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
     const [selectedThemeIds, setSelectedThemeIds] = useLocalStorage<string[]>("sm_themes", []);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
+    const [stockSearchQuery, setStockSearchQuery] = useState("");
     const [activeCategory, setActiveCategory] = useLocalStorage<string>("sm_category", "all");
     
     const [sectorSortCol, setSectorSortCol] = useLocalStorage<keyof PerformanceRow>("sm_sectorSort", "1 Day");
@@ -105,6 +142,7 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
 
     // Funnel Presets: All / RS >= 80 (Top 20%) / RS Lead Breakout / Elite 90+ RS
     const [funnelFilter, setFunnelFilter] = useLocalStorage<"all" | "rs80" | "rs_lead" | "rs90">("sm_funnelFilter", "all");
+    const [streakFilter, setStreakFilter] = useState<DeliveryStreakFilterConfig>(DEFAULT_DELIVERY_STREAK_FILTER);
 
     // Fast Page Sizing: 50 / 100 / 250 / 0 (All)
     const [pageSize, setPageSize] = useLocalStorage<number>("sm_pageSize", 100);
@@ -113,35 +151,45 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
     const [unifiedSortCol, setUnifiedSortCol] = useLocalStorage<string>("sm_unifiedSortCol", "ibd_rs_rating");
     const [unifiedSortDesc, setUnifiedSortDesc] = useLocalStorage<boolean>("sm_unifiedSortDesc", true);
 
-    // Visible columns with automatic migration to ensure rs_lead_breakout is included for returning users
-    const [visibleColumns, setVisibleColumns] = useLocalStorage<string[]>("sm_cols_v2", () => {
+    // Visible columns with automatic migration to ensure deliv_streak, deliv_pct and rs_lead_breakout are included
+    const [visibleColumns, setVisibleColumns] = useLocalStorage<string[]>("sm_cols_v4", () => {
         if (typeof window !== "undefined") {
-            const legacy = localStorage.getItem("sm_cols");
+            const legacy =
+                localStorage.getItem("sm_cols_v3") ??
+                localStorage.getItem("sm_cols_v2") ??
+                localStorage.getItem("sm_cols");
             if (legacy) {
                 try {
                     const parsed = JSON.parse(legacy);
                     if (Array.isArray(parsed)) {
-                        if (!parsed.includes("rs_lead_breakout")) {
-                            return [...parsed, "rs_lead_breakout"];
-                        }
-                        return parsed;
+                        const next = [...parsed];
+                        if (!next.includes("rs_lead_breakout")) next.push("rs_lead_breakout");
+                        if (!next.includes("deliv_pct")) next.push("deliv_pct");
+                        if (!next.includes("deliv_streak")) next.push("deliv_streak");
+                        return next;
                     }
                 } catch (_) {}
             }
         }
-        return ["1D", "1W", "RS (20D)", "RS (50D)", "ibd_rs_rating", "rs_lead_breakout"];
+        return [...DEFAULT_STOCKS_MASTER_COLS];
     });
-    const [isColumnsDropdownOpen, setIsColumnsDropdownOpen] = useState(false);
 
     // Stock Selection per sector
     const [selectedStocksBySector, setSelectedStocksBySector] = useLocalStorage<Record<string, string[]>>("sm_stocksBySector", {});
     const [activeSectorDropdown, setActiveSectorDropdown] = useState<string | null>(null);
 
     const dropdownRef = useRef<HTMLDivElement>(null);
-    const columnsDropdownRef = useRef<HTMLDivElement>(null);
     const searchInputRef = useRef<HTMLInputElement>(null);
     const sectorStockDropdownRef = useRef<HTMLDivElement>(null);
     const captureRef = useRef<HTMLDivElement>(null);
+
+    const visibleColumnMap = useMemo(() => {
+        const map: Record<string, boolean> = {};
+        ALL_STOCKS_MASTER_COL_KEYS.forEach((k) => {
+            map[k] = visibleColumns.includes(k);
+        });
+        return map;
+    }, [visibleColumns]);
 
     // Auto-focus search input when themes dropdown opens
     useEffect(() => {
@@ -159,9 +207,6 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
             if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
                 setIsDropdownOpen(false);
             }
-            if (columnsDropdownRef.current && !columnsDropdownRef.current.contains(event.target as Node)) {
-                setIsColumnsDropdownOpen(false);
-            }
             if (sectorStockDropdownRef.current && !sectorStockDropdownRef.current.contains(event.target as Node)) {
                 setActiveSectorDropdown(null);
             }
@@ -172,15 +217,47 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
 
     const statusKeys = useMemo(() => Object.keys(marketStatus), [marketStatus]);
 
+    const themeTickerIndex = useMemo(() => {
+        const map = new Map<string, Set<string>>();
+        for (const cfg of allConfigs) {
+            const resolvedKey = resolveMarketStatusKey(cfg.title, statusKeys);
+            const entry = resolvedKey ? marketStatus[resolvedKey] : null;
+            const tickers = new Set<string>();
+            if (entry) {
+                for (const t of [...(entry.above || []), ...(entry.below || []), ...(entry.new_stock || [])]) {
+                    const clean = getTickerLabel(t).toLowerCase();
+                    if (clean) tickers.add(clean);
+                }
+            }
+            map.set(cfg.id, tickers);
+        }
+        return map;
+    }, [allConfigs, marketStatus, statusKeys]);
+
     const filteredConfigs = useMemo(() => {
         let base = allConfigs;
         if (activeCategory !== "all") {
             base = base.filter(c => c.category === activeCategory);
         }
-        if (!searchQuery) return base;
-        const lowerQ = searchQuery.toLowerCase();
-        return base.filter(c => c.title.toLowerCase().includes(lowerQ));
-    }, [allConfigs, searchQuery, activeCategory]);
+        const trimmedQ = searchQuery.trim().toLowerCase();
+        if (!trimmedQ) return base;
+        const tokens = trimmedQ.split(/\s+/).filter(Boolean);
+        return base.filter((c) => {
+            const haystack = `${c.title} ${c.description || ""} ${c.category.replace("-", " ")}`.toLowerCase();
+            const allTextTokensMatch = tokens.every((tok) => haystack.includes(tok));
+            if (allTextTokensMatch) return true;
+            // Single-token ticker lookup (e.g. searching "RELIANCE" finds matching themes)
+            if (tokens.length === 1) {
+                const tickerSet = themeTickerIndex.get(c.id);
+                if (tickerSet) {
+                    for (const tk of tickerSet) {
+                        if (tk.includes(tokens[0])) return true;
+                    }
+                }
+            }
+            return false;
+        });
+    }, [allConfigs, searchQuery, activeCategory, themeTickerIndex]);
 
     const toggleTheme = (id: string) => {
         setSelectedThemeIds(prev => 
@@ -244,14 +321,18 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
     const resetDefaults = () => {
         setSelectedThemeIds([]);
         setSelectedStocksBySector({});
+        setSearchQuery("");
+        setStockSearchQuery("");
+        setActiveCategory("all");
         setSectorSortCol("1 Day");
         setSectorSortDesc(true);
         setStockSortCol("1D");
         setStockSortDesc(true);
-        setVisibleColumns(["1D", "1W", "RS (20D)", "RS (50D)", "ibd_rs_rating", "rs_lead_breakout"]);
+        setVisibleColumns([...DEFAULT_STOCKS_MASTER_COLS]);
         setViewMode("grid");
         setIpoTiers({ ...DEFAULT_IPO_TIERS });
         setFunnelFilter("all");
+        setStreakFilter(DEFAULT_DELIVERY_STREAK_FILTER);
         setPageSize(100);
         setUnifiedSortCol("ibd_rs_rating");
         setUnifiedSortDesc(true);
@@ -280,6 +361,16 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
             // Apply IPO Listing Tiers Filter in Sector Cards
             stocks = stocks.filter(s => matchesIpoTiers(s.perf, ipoTiers));
 
+            // Apply Stock Search Filter in Sector Cards
+            const trimmedStockQ = stockSearchQuery.trim().toLowerCase();
+            if (trimmedStockQ) {
+                stocks = stocks.filter(
+                    (s) =>
+                        s.label.toLowerCase().includes(trimmedStockQ) ||
+                        s.ticker.toLowerCase().includes(trimmedStockQ)
+                );
+            }
+
             // Apply Funnel Filter in Sector Cards
             if (funnelFilter === "rs80") {
                 stocks = stocks.filter(s => (s.perf?.ibd_rs_rating ?? 0) >= 80);
@@ -289,6 +380,23 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                 stocks = stocks.filter(s => s.perf?.rs_lead_breakout === true);
             }
 
+            // Apply Delivery Streak Filter in Sector Cards
+            if (streakFilter.minStreak > 0 || streakFilter.volConfirmedOnly || streakFilter.risingOnly) {
+                stocks = stocks.filter((s) =>
+                    matchesDeliveryStreakFilters(
+                        computeDeliveryStreakState({
+                            delivHist: s.perf?.deliv_hist,
+                            delivPct: s.perf?.deliv_pct,
+                            fallbackStreak: s.perf?.deliv_streak,
+                            volSurge: s.perf?.vol_surge,
+                            delivSurge: s.perf?.deliv_surge,
+                            threshold: streakFilter.threshold,
+                        }),
+                        streakFilter
+                    )
+                );
+            }
+
             // Sort Stocks
             stocks.sort((a, b) => {
                 let valA = 0;
@@ -296,6 +404,24 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                 if (stockSortCol === "ibd_rs_rating") {
                     valA = a.perf?.ibd_rs_rating ?? -999;
                     valB = b.perf?.ibd_rs_rating ?? -999;
+                } else if (stockSortCol === "deliv_pct") {
+                    valA = a.perf?.deliv_pct ?? -999;
+                    valB = b.perf?.deliv_pct ?? -999;
+                } else if (stockSortCol === ("deliv_streak" as keyof ConstituentPerformance)) {
+                    valA = computeDeliveryStreakState({
+                        delivHist: a.perf?.deliv_hist,
+                        delivPct: a.perf?.deliv_pct,
+                        fallbackStreak: a.perf?.deliv_streak,
+                        volSurge: a.perf?.vol_surge,
+                        threshold: streakFilter.threshold,
+                    }).streak ?? -999;
+                    valB = computeDeliveryStreakState({
+                        delivHist: b.perf?.deliv_hist,
+                        delivPct: b.perf?.deliv_pct,
+                        fallbackStreak: b.perf?.deliv_streak,
+                        volSurge: b.perf?.vol_surge,
+                        threshold: streakFilter.threshold,
+                    }).streak ?? -999;
                 } else {
                     valA = a.perf ? (getMetricValue(a.perf as any, stockSortCol) || 0) : 0;
                     valB = b.perf ? (getMetricValue(b.perf as any, stockSortCol) || 0) : 0;
@@ -326,13 +452,21 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
         });
 
         return data;
-    }, [allConfigs, selectedThemeIds, performanceData, marketStatus, constituentPerformance, statusKeys, sectorSortCol, sectorSortDesc, stockSortCol, stockSortDesc, selectedStocksBySector, ipoTiers, funnelFilter]);
+    }, [allConfigs, selectedThemeIds, performanceData, marketStatus, constituentPerformance, statusKeys, sectorSortCol, sectorSortDesc, stockSortCol, stockSortDesc, selectedStocksBySector, ipoTiers, funnelFilter, streakFilter, stockSearchQuery]);
 
-    // Candidate stocks across selected themes and active search query (before IPO and Funnel filtering)
+    // Candidate stocks across selected themes (prioritizing Industries -> Sectors -> Broad Market for theme badges)
     const candidateStocks = useMemo(() => {
-        const targetConfigs = selectedThemeIds.length > 0
+        const CATEGORY_PRIORITY: Record<string, number> = {
+            industries: 0,
+            sectors: 1,
+            "broad-market": 2,
+        };
+        const rawConfigs = selectedThemeIds.length > 0
             ? allConfigs.filter(c => selectedThemeIds.includes(c.id))
             : allConfigs;
+        const targetConfigs = [...rawConfigs].sort(
+            (a, b) => (CATEGORY_PRIORITY[a.category] ?? 9) - (CATEGORY_PRIORITY[b.category] ?? 9)
+        );
 
         const seenTickers = new Map<string, {
             ticker: string;
@@ -343,10 +477,6 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
         }>();
 
         for (const config of targetConfigs) {
-            if (activeCategory !== "all" && config.category !== activeCategory) {
-                continue;
-            }
-
             const resolvedKey = resolveMarketStatusKey(config.title, statusKeys);
             const statusEntry = resolvedKey ? marketStatus[resolvedKey] : null;
             if (!statusEntry) continue;
@@ -365,19 +495,8 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
             }
         }
 
-        let list = Array.from(seenTickers.values());
-
-        if (searchQuery.trim()) {
-            const q = searchQuery.trim().toLowerCase();
-            list = list.filter(item =>
-                item.ticker.toLowerCase().includes(q) ||
-                item.label.toLowerCase().includes(q) ||
-                item.themeTitle.toLowerCase().includes(q)
-            );
-        }
-
-        return list;
-    }, [allConfigs, selectedThemeIds, activeCategory, marketStatus, constituentPerformance, statusKeys, searchQuery]);
+        return Array.from(seenTickers.values());
+    }, [allConfigs, selectedThemeIds, marketStatus, constituentPerformance, statusKeys]);
 
     // Dynamic Pre-Filter IPO Tier Counts calculated from candidate stocks
     const ipoTierCounts = useMemo(() => {
@@ -412,9 +531,19 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
         return counts;
     }, [candidateStocks]);
 
-    // Flat Unified Stocks List across candidate stocks, filtered by active IPO Tiers & Funnel
+    // Flat Unified Stocks List across candidate stocks, filtered by active Stock Search, IPO Tiers, Funnel & Delivery Streak
     const unifiedStocks = useMemo(() => {
         let list = candidateStocks.filter(item => matchesIpoTiers(item.perf, ipoTiers));
+
+        const trimmedStockQ = stockSearchQuery.trim().toLowerCase();
+        if (trimmedStockQ) {
+            list = list.filter(
+                (item) =>
+                    item.label.toLowerCase().includes(trimmedStockQ) ||
+                    item.ticker.toLowerCase().includes(trimmedStockQ) ||
+                    item.themeTitle.toLowerCase().includes(trimmedStockQ)
+            );
+        }
 
         // Quick Funnel Filter
         if (funnelFilter === "rs80") {
@@ -423,6 +552,23 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
             list = list.filter(item => (item.perf?.ibd_rs_rating ?? 0) >= 90);
         } else if (funnelFilter === "rs_lead") {
             list = list.filter(item => item.perf?.rs_lead_breakout === true);
+        }
+
+        // Delivery Streak Filter
+        if (streakFilter.minStreak > 0 || streakFilter.volConfirmedOnly || streakFilter.risingOnly) {
+            list = list.filter((item) =>
+                matchesDeliveryStreakFilters(
+                    computeDeliveryStreakState({
+                        delivHist: item.perf?.deliv_hist,
+                        delivPct: item.perf?.deliv_pct,
+                        fallbackStreak: item.perf?.deliv_streak,
+                        volSurge: item.perf?.vol_surge,
+                        delivSurge: item.perf?.deliv_surge,
+                        threshold: streakFilter.threshold,
+                    }),
+                    streakFilter
+                )
+            );
         }
 
         // Universal Column Sorting
@@ -451,6 +597,24 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
             } else if (unifiedSortCol === "rs_lead_breakout") {
                 valA = a.perf?.rs_lead_breakout ? 1 : 0;
                 valB = b.perf?.rs_lead_breakout ? 1 : 0;
+            } else if (unifiedSortCol === "deliv_pct") {
+                valA = a.perf?.deliv_pct ?? -999;
+                valB = b.perf?.deliv_pct ?? -999;
+            } else if (unifiedSortCol === "deliv_streak") {
+                valA = computeDeliveryStreakState({
+                    delivHist: a.perf?.deliv_hist,
+                    delivPct: a.perf?.deliv_pct,
+                    fallbackStreak: a.perf?.deliv_streak,
+                    volSurge: a.perf?.vol_surge,
+                    threshold: streakFilter.threshold,
+                }).streak ?? -999;
+                valB = computeDeliveryStreakState({
+                    delivHist: b.perf?.deliv_hist,
+                    delivPct: b.perf?.deliv_pct,
+                    fallbackStreak: b.perf?.deliv_streak,
+                    volSurge: b.perf?.vol_surge,
+                    threshold: streakFilter.threshold,
+                }).streak ?? -999;
             } else {
                 valA = a.perf ? (getMetricValue(a.perf as any, unifiedSortCol) ?? -9999) : -9999;
                 valB = b.perf ? (getMetricValue(b.perf as any, unifiedSortCol) ?? -9999) : -9999;
@@ -460,7 +624,7 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
         });
 
         return list;
-    }, [candidateStocks, ipoTiers, funnelFilter, unifiedSortCol, unifiedSortDesc]);
+    }, [candidateStocks, ipoTiers, funnelFilter, streakFilter, stockSearchQuery, unifiedSortCol, unifiedSortDesc]);
 
     const displayedUnifiedStocks = useMemo(() => {
         if (pageSize === 0) return unifiedStocks;
@@ -492,41 +656,75 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                 <div className="relative flex-1 min-w-[280px]" ref={dropdownRef}>
                     <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Themes / Sectors</label>
                     <div 
-                        className="bg-[#1a1a2e] border border-slate-700/60 rounded-md p-2 flex items-center justify-between cursor-pointer min-h-[42px]"
+                        className="bg-[#1a1a2e] border border-slate-700/60 rounded-md px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer min-h-[42px]"
                         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                     >
-                        <div className="flex flex-wrap gap-1.5 flex-1 max-h-[100px] overflow-y-auto">
+                        <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                             {selectedThemeIds.length === 0 ? (
-                                <span className="text-slate-500 text-sm pl-1">
+                                <span className="text-slate-500 text-sm pl-0.5 truncate">
                                     {viewMode === "unified" ? "All themes included (or click to filter)..." : "Select themes to compare..."}
                                 </span>
                             ) : (
-                                selectedThemeIds.map(id => {
-                                    const config = allConfigs.find(c => c.id === id);
-                                    return (
-                                        <span key={id} className="bg-blue-500/20 text-blue-300 text-xs px-2 py-1 rounded-md border border-blue-500/30 flex items-center gap-1">
-                                            {config?.title}
-                                            <button 
-                                                onClick={(e) => { e.stopPropagation(); toggleTheme(id); }}
-                                                className="hover:text-blue-200"
-                                            >
-                                                <X size={12} />
-                                            </button>
+                                <>
+                                    {selectedThemeIds.slice(0, 3).map((id) => {
+                                        const config = allConfigs.find((c) => c.id === id);
+                                        return (
+                                            <span key={id} className="bg-blue-500/20 text-blue-300 text-xs px-2 py-0.5 rounded-md border border-blue-500/30 inline-flex items-center gap-1 max-w-[200px]">
+                                                <span className="truncate">{config?.title}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => { e.stopPropagation(); toggleTheme(id); }}
+                                                    className="hover:text-blue-200 shrink-0"
+                                                    aria-label={`Remove ${config?.title ?? "theme"}`}
+                                                >
+                                                    <X size={12} />
+                                                </button>
+                                            </span>
+                                        );
+                                    })}
+                                    {selectedThemeIds.length > 3 && (
+                                        <span className="bg-slate-800 text-slate-300 text-xs px-2 py-0.5 rounded-md border border-slate-700 font-mono shrink-0">
+                                            +{selectedThemeIds.length - 3} more ({selectedThemeIds.length} total)
                                         </span>
-                                    );
-                                })
+                                    )}
+                                </>
                             )}
                         </div>
-                        <ChevronDown size={16} className={`text-slate-400 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                        <div className="flex items-center gap-1.5 shrink-0">
+                            {selectedThemeIds.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        clearSelection();
+                                    }}
+                                    className="text-slate-500 hover:text-red-400 p-0.5 rounded transition-colors"
+                                    title="Clear selected themes"
+                                    aria-label="Clear all selected themes"
+                                >
+                                    <X size={14} />
+                                </button>
+                            )}
+                            <ChevronDown size={16} className={`text-slate-400 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                        </div>
                     </div>
 
                     {isDropdownOpen && (
-                        <div className="absolute z-50 top-full left-0 w-full mt-2 bg-[#1a1a2e] border border-slate-700 rounded-lg shadow-2xl max-h-[450px] flex flex-col overflow-hidden">
-                            {/* Category Filters */}
+                        <div
+                            className="absolute z-50 top-full left-0 w-full mt-2 bg-[#1a1a2e] border border-slate-700 rounded-lg shadow-2xl max-h-[450px] flex flex-col overflow-hidden"
+                            onKeyDown={(e) => {
+                                if (e.key === "Escape") {
+                                    e.stopPropagation();
+                                    setIsDropdownOpen(false);
+                                }
+                            }}
+                        >
+                            {/* Category Filters (Browser Tabs inside Selector) */}
                             <div className="flex bg-[#111118] p-1 border-b border-slate-700/50 text-[11px] font-medium">
                                 {["all", ...CATEGORIES].map(cat => (
                                     <button 
-                                        key={cat} 
+                                        key={cat}
+                                        type="button"
                                         onClick={() => setActiveCategory(cat)}
                                         className={`flex-1 py-1.5 px-2 rounded capitalize transition-colors ${activeCategory === cat ? 'bg-blue-500/20 text-blue-400' : 'text-slate-400 hover:text-slate-300'}`}
                                     >
@@ -537,10 +735,12 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                             {/* Actions & Search */}
                             <div className="p-2 border-b border-slate-700/50 bg-[#1a1a2e] flex flex-col gap-2">
                                 <div className="flex justify-between items-center px-1">
-                                    <span className="text-xs text-slate-400">{filteredConfigs.length} available</span>
+                                    <span className="text-xs text-slate-400">
+                                        {filteredConfigs.length} available{selectedThemeIds.length > 0 ? ` · ${selectedThemeIds.length} selected` : ""}
+                                    </span>
                                     <div className="flex gap-2">
-                                        <button onClick={handleSelectAll} className="text-[11px] font-semibold text-blue-400 hover:text-blue-300 bg-blue-500/10 px-2 py-1 rounded transition-colors">Select All</button>
-                                        <button onClick={handleDeselectAll} className="text-[11px] font-semibold text-slate-300 hover:text-white bg-slate-700/50 px-2 py-1 rounded transition-colors">Deselect All</button>
+                                        <button type="button" onClick={handleSelectAll} className="text-[11px] font-semibold text-blue-400 hover:text-blue-300 bg-blue-500/10 px-2 py-1 rounded transition-colors">Select All</button>
+                                        <button type="button" onClick={handleDeselectAll} className="text-[11px] font-semibold text-slate-300 hover:text-white bg-slate-700/50 px-2 py-1 rounded transition-colors">Deselect All</button>
                                     </div>
                                 </div>
                                 <div className="relative">
@@ -548,25 +748,81 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                     <input 
                                         ref={searchInputRef}
                                         type="text" 
-                                        placeholder="Search..." 
+                                        placeholder="Search theme, sector, or ticker (e.g. Bank, RELIANCE)..." 
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
-                                        className="w-full bg-[#111118] border border-slate-700 rounded py-1.5 pl-8 pr-3 text-sm text-white focus:outline-none focus:border-blue-500 transition-colors"
+                                        className="w-full bg-[#111118] border border-slate-700 rounded py-1.5 pl-8 pr-8 text-sm text-white focus:outline-none focus:border-blue-500 transition-colors"
                                     />
+                                    {searchQuery && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setSearchQuery("");
+                                                searchInputRef.current?.focus();
+                                            }}
+                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 transition-colors"
+                                            aria-label="Clear theme search"
+                                        >
+                                            <X size={14} />
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                             {/* List */}
                             <div className="overflow-y-auto flex-1 p-1">
-                                {filteredConfigs.map(config => (
-                                    <button
-                                        key={config.id}
-                                        onClick={() => toggleTheme(config.id)}
-                                        className="w-full text-left px-3 py-2 text-sm text-slate-300 hover:bg-blue-500/10 hover:text-blue-400 rounded flex items-center justify-between group transition-colors"
-                                    >
-                                        <span>{config.title} <span className="text-[10px] text-slate-600 ml-2 uppercase opacity-0 group-hover:opacity-100 transition-opacity">{config.category.replace('-', ' ')}</span></span>
-                                        {selectedThemeIds.includes(config.id) && <Check size={14} className="text-blue-500" />}
-                                    </button>
-                                ))}
+                                {filteredConfigs.length === 0 ? (
+                                    <div className="py-8 px-4 text-center text-xs text-slate-400">
+                                        <p>No themes match &ldquo;{searchQuery.trim()}&rdquo;.</p>
+                                        {searchQuery && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setSearchQuery("")}
+                                                className="mt-2 text-blue-400 hover:text-blue-300 underline font-medium"
+                                            >
+                                                Clear search
+                                            </button>
+                                        )}
+                                    </div>
+                                ) : (
+                                    filteredConfigs.map((config) => {
+                                        const isChecked = selectedThemeIds.includes(config.id);
+                                        const count = themeTickerIndex.get(config.id)?.size ?? 0;
+                                        return (
+                                            <button
+                                                key={config.id}
+                                                type="button"
+                                                onClick={() => toggleTheme(config.id)}
+                                                className={`w-full text-left px-2.5 py-2 text-sm rounded flex items-center justify-between gap-3 group transition-colors ${
+                                                    isChecked
+                                                        ? "bg-blue-500/15 text-blue-300"
+                                                        : "text-slate-300 hover:bg-blue-500/10 hover:text-blue-300"
+                                                }`}
+                                            >
+                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                    <span
+                                                        className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                                                            isChecked
+                                                                ? "bg-blue-500 border-blue-400 text-white"
+                                                                : "border-slate-600 bg-slate-900/80 group-hover:border-blue-400/60"
+                                                        }`}
+                                                        aria-hidden="true"
+                                                    >
+                                                        {isChecked && <Check size={11} strokeWidth={3} />}
+                                                    </span>
+                                                    <span className="truncate font-medium">{config.title}</span>
+                                                </div>
+                                                <div className="flex items-center gap-2 shrink-0">
+                                                    <span className="text-[10px] font-mono text-slate-500">
+                                                        {count} stocks
+                                                    </span>
+                                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 uppercase tracking-wide">
+                                                        {config.category === "broad-market" ? "Broad" : config.category === "sectors" ? "Sector" : "Industry"}
+                                                    </span>
+                                                </div>
+                                            </button>
+                                        );
+                                    })
+                                )}
                             </div>
                         </div>
                     )}
@@ -609,6 +865,8 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                     {METRIC_CONFIG.map(opt => (
                                         <option key={opt.stockValue} value={opt.stockValue} className="bg-[#111118]">{opt.label}</option>
                                     ))}
+                                    <option value="deliv_pct" className="bg-[#111118]">Delivery %</option>
+                                    <option value="deliv_streak" className="bg-[#111118]">Deliv Streak</option>
                                 </select>
                                 <button 
                                     onClick={() => setStockSortDesc(!stockSortDesc)}
@@ -623,68 +881,19 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                 )}
 
                 {/* Column Selector */}
-                <div className="relative" ref={columnsDropdownRef}>
-                    <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Columns</label>
-                        <button
-                            onClick={() => setIsColumnsDropdownOpen(!isColumnsDropdownOpen)}
-                            className="bg-[#1a1a2e] border border-slate-700/60 rounded-md px-3 py-2 text-sm text-slate-300 flex items-center gap-2 hover:bg-slate-800 transition-colors"
-                        >
-                            <Settings2 size={16} className="text-slate-400" />
-                            <span>{visibleColumns.length} Selected</span>
-                            <ChevronDown size={14} className="text-slate-500" />
-                        </button>
-                    </div>
-                    {isColumnsDropdownOpen && (
-                        <div className="absolute z-50 top-full right-0 mt-2 w-64 bg-[#16162a] border border-slate-700 rounded-xl shadow-2xl p-2.5 flex flex-col gap-2 max-h-[460px] overflow-y-auto">
-                            {/* Section 1: Core Signals & Indicators */}
-                            <div>
-                                <div className="text-[11px] font-bold text-cyan-400 uppercase tracking-wider px-2 py-1 mb-1 border-b border-slate-800/80">
-                                    Core Signals & Indicators
-                                </div>
-                                <div className="flex flex-col gap-0.5">
-                                    {CORE_INDICATOR_COLUMNS.map(col => (
-                                        <label key={col.value} className="flex items-center justify-between gap-2 px-2 py-1.5 hover:bg-white/5 rounded-lg cursor-pointer group select-none">
-                                            <div className="flex items-center gap-2">
-                                                <input 
-                                                    type="checkbox" 
-                                                    checked={visibleColumns.includes(col.value)}
-                                                    onChange={() => toggleColumn(col.value)}
-                                                    className="rounded border-slate-600 bg-slate-800 text-blue-500 focus:ring-blue-500/30"
-                                                />
-                                                <span className="text-xs font-semibold text-slate-200 group-hover:text-white transition-colors">
-                                                    {col.label}
-                                                </span>
-                                            </div>
-                                            <span className="text-[10px] text-slate-500 truncate max-w-[90px]" title={col.description}>
-                                                {col.value === "ibd_rs_rating" ? "Rating" : col.value === "rs_lead_breakout" ? "Lead" : "Age"}
-                                            </span>
-                                        </label>
-                                    ))}
-                                </div>
-                            </div>
-
-                            {/* Section 2: Returns & Relative Strength */}
-                            <div>
-                                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1 mb-1 border-b border-slate-800/80">
-                                    Returns & Relative Strength
-                                </div>
-                                <div className="flex flex-col gap-0.5">
-                                    {METRIC_CONFIG.filter(opt => opt.stockValue !== "ibd_rs_rating").map(opt => (
-                                        <label key={opt.stockValue} className="flex items-center gap-2 px-2 py-1.5 hover:bg-white/5 rounded-lg cursor-pointer group select-none">
-                                            <input 
-                                                type="checkbox" 
-                                                checked={visibleColumns.includes(opt.stockValue)}
-                                                onChange={() => toggleColumn(opt.stockValue)}
-                                                className="rounded border-slate-600 bg-slate-800 text-blue-500 focus:ring-blue-500/30"
-                                            />
-                                            <span className="text-xs text-slate-300 group-hover:text-white transition-colors">{opt.label}</span>
-                                        </label>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    )}
+                <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Columns</label>
+                    <ColumnPickerDropdown
+                        buttonLabel="Columns"
+                        ariaLabel="Customize Stocks Master columns"
+                        accentColor="blue"
+                        options={STOCKS_MASTER_COLUMN_OPTIONS}
+                        visibility={visibleColumnMap}
+                        onToggle={toggleColumn}
+                        onSelectAll={() => setVisibleColumns([...ALL_STOCKS_MASTER_COL_KEYS])}
+                        onSelectNone={() => setVisibleColumns([])}
+                        onResetDefaults={() => setVisibleColumns([...DEFAULT_STOCKS_MASTER_COLS])}
+                    />
                 </div>
 
                 {/* Actions & 3-Way Mode Switcher */}
@@ -798,8 +1007,30 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                     </button>
                 </div>
 
-                {/* IPO Listing Tiers Popover & Page Size Selector */}
-                <div className="flex items-center gap-4 flex-wrap">
+                {/* Stock Search & IPO / Page Size Controls */}
+                <div className="flex items-center gap-3 flex-wrap">
+                    <div className="relative min-w-[210px]">
+                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" size={13} />
+                        <input
+                            type="text"
+                            placeholder="Search stocks or themes..."
+                            value={stockSearchQuery}
+                            onChange={(e) => setStockSearchQuery(e.target.value)}
+                            aria-label="Search stocks or themes"
+                            className="w-full bg-slate-900/70 border border-slate-700/60 rounded-lg py-1 pl-8 pr-7 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                        />
+                        {stockSearchQuery && (
+                            <button
+                                type="button"
+                                onClick={() => setStockSearchQuery("")}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200"
+                                aria-label="Clear stock search"
+                            >
+                                <X size={12} />
+                            </button>
+                        )}
+                    </div>
+
                     {/* Granular IPO Listing Tiers Multi-Select Popover */}
                     <IpoListingTiersPopover
                         activeTiers={ipoTiers}
@@ -824,6 +1055,15 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                             ))}
                         </div>
                     )}
+                </div>
+
+                {/* Delivery Streak Threshold, Run Length & Quality Filters */}
+                <div className="w-full pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2">
+                    <DeliveryStreakFilterBar
+                        value={streakFilter}
+                        onChange={setStreakFilter}
+                        compact
+                    />
                 </div>
             </div>
 
@@ -867,12 +1107,12 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                             className="px-4 py-3 cursor-pointer hover:text-white transition-colors"
                                             onClick={() => handleUnifiedSort("ticker")}
                                         >
-                                            <div className="flex items-center gap-1">
+                                            <div className="inline-flex items-center gap-1.5">
                                                 <span>Stock</span>
                                                 {unifiedSortCol === "ticker" ? (
-                                                    <span className="text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
+                                                    <span className="shrink-0 leading-none text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
                                                 ) : (
-                                                    <ArrowUpDown size={12} className="text-slate-600" />
+                                                    <ArrowUpDown size={12} className="shrink-0 text-slate-600" />
                                                 )}
                                             </div>
                                         </th>
@@ -880,12 +1120,12 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                             className="px-4 py-3 cursor-pointer hover:text-white transition-colors"
                                             onClick={() => handleUnifiedSort("theme")}
                                         >
-                                            <div className="flex items-center gap-1">
+                                            <div className="inline-flex items-center gap-1.5">
                                                 <span>Sector / Theme</span>
                                                 {unifiedSortCol === "theme" ? (
-                                                    <span className="text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
+                                                    <span className="shrink-0 leading-none text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
                                                 ) : (
-                                                    <ArrowUpDown size={12} className="text-slate-600" />
+                                                    <ArrowUpDown size={12} className="shrink-0 text-slate-600" />
                                                 )}
                                             </div>
                                         </th>
@@ -895,12 +1135,12 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                                 onClick={() => handleUnifiedSort("ibd_rs_rating")}
                                                 title="Click to sort by 1-99 Relative Strength Percentile Rating"
                                             >
-                                                <div className="flex items-center justify-center gap-1">
+                                                <div className="inline-flex items-center justify-center gap-1.5">
                                                     <span>RS Rating</span>
                                                     {unifiedSortCol === "ibd_rs_rating" ? (
-                                                        <span className="text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
+                                                        <span className="shrink-0 leading-none text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
                                                     ) : (
-                                                        <ArrowUpDown size={12} className="text-slate-600" />
+                                                        <ArrowUpDown size={12} className="shrink-0 text-slate-600" />
                                                     )}
                                                 </div>
                                             </th>
@@ -911,12 +1151,12 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                                 onClick={() => handleUnifiedSort("rs_lead_breakout")}
                                                 title="Click to sort by RS Line 52-Week Lead Breakout Status"
                                             >
-                                                <div className="flex items-center justify-center gap-1">
+                                                <div className="inline-flex items-center justify-center gap-1.5">
                                                     <span>RS Lead</span>
                                                     {unifiedSortCol === "rs_lead_breakout" ? (
-                                                        <span className="text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
+                                                        <span className="shrink-0 leading-none text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
                                                     ) : (
-                                                        <ArrowUpDown size={12} className="text-slate-600" />
+                                                        <ArrowUpDown size={12} className="shrink-0 text-slate-600" />
                                                     )}
                                                 </div>
                                             </th>
@@ -927,12 +1167,12 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                                 onClick={() => handleUnifiedSort("listing_days")}
                                                 title="Click to sort by Listing Age (Trading Days)"
                                             >
-                                                <div className="flex items-center justify-center gap-1">
+                                                <div className="inline-flex items-center justify-center gap-1.5">
                                                     <span>Listing Age</span>
                                                     {unifiedSortCol === "listing_days" ? (
-                                                        <span className="text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
+                                                        <span className="shrink-0 leading-none text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
                                                     ) : (
-                                                        <ArrowUpDown size={12} className="text-slate-600" />
+                                                        <ArrowUpDown size={12} className="shrink-0 text-slate-600" />
                                                     )}
                                                 </div>
                                             </th>
@@ -945,16 +1185,48 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                                 className="px-3 py-3 text-right cursor-pointer hover:text-white transition-colors"
                                                 onClick={() => handleUnifiedSort(opt.stockValue)}
                                             >
-                                                <div className="flex items-center justify-end gap-1">
+                                                <div className="inline-flex items-center justify-end gap-1.5">
                                                     <span>{opt.label}</span>
                                                     {unifiedSortCol === opt.stockValue ? (
-                                                        <span className="text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
+                                                        <span className="shrink-0 leading-none text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
                                                     ) : (
-                                                        <ArrowUpDown size={12} className="text-slate-600" />
+                                                        <ArrowUpDown size={12} className="shrink-0 text-slate-600" />
                                                     )}
                                                 </div>
                                             </th>
                                         ))}
+                                        {visibleColumns.includes("deliv_pct") && (
+                                            <th 
+                                                className="px-3 py-3 text-right cursor-pointer hover:text-white transition-colors"
+                                                onClick={() => handleUnifiedSort("deliv_pct")}
+                                                title="Click to sort by Daily Delivery Volume Percentage"
+                                            >
+                                                <div className="inline-flex items-center justify-end gap-1.5">
+                                                    <span>Delivery %</span>
+                                                    {unifiedSortCol === "deliv_pct" ? (
+                                                        <span className="shrink-0 leading-none text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
+                                                    ) : (
+                                                        <ArrowUpDown size={12} className="shrink-0 text-slate-600" />
+                                                    )}
+                                                </div>
+                                            </th>
+                                        )}
+                                        {visibleColumns.includes("deliv_streak") && (
+                                            <th
+                                                className="px-3 py-3 text-right cursor-pointer hover:text-white transition-colors"
+                                                onClick={() => handleUnifiedSort("deliv_streak")}
+                                                title={`Click to sort by consecutive Delivery % ≥ ${streakFilter.threshold}% streak`}
+                                            >
+                                                <div className="inline-flex items-center justify-end gap-1.5">
+                                                    <span>Deliv Streak (≥{streakFilter.threshold}%)</span>
+                                                    {unifiedSortCol === "deliv_streak" ? (
+                                                        <span className="shrink-0 leading-none text-cyan-400 font-bold">{unifiedSortDesc ? "▼" : "▲"}</span>
+                                                    ) : (
+                                                        <ArrowUpDown size={12} className="shrink-0 text-slate-600" />
+                                                    )}
+                                                </div>
+                                            </th>
+                                        )}
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-800/60 font-mono">
@@ -1036,6 +1308,27 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                                         </td>
                                                     );
                                                 })}
+                                                {visibleColumns.includes("deliv_pct") && (
+                                                    <td className="px-3 py-2.5 text-right text-xs">
+                                                        {renderDeliveryPctCell(stock.perf?.deliv_pct)}
+                                                    </td>
+                                                )}
+                                                {visibleColumns.includes("deliv_streak") && (
+                                                    <td className="px-3 py-2 text-right text-xs">
+                                                        <DeliveryStreakBadge
+                                                            state={computeDeliveryStreakState({
+                                                                delivHist: stock.perf?.deliv_hist,
+                                                                delivPct: stock.perf?.deliv_pct,
+                                                                fallbackStreak: stock.perf?.deliv_streak,
+                                                                volSurge: stock.perf?.vol_surge,
+                                                                delivSurge: stock.perf?.deliv_surge,
+                                                                threshold: streakFilter.threshold,
+                                                            })}
+                                                            threshold={streakFilter.threshold}
+                                                            ticker={stock.ticker}
+                                                        />
+                                                    </td>
+                                                )}
                                             </tr>
                                         );
                                     })}
@@ -1063,7 +1356,11 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                         ref={captureRef} 
                         className={`bg-[#0a0a0f] p-2 rounded-xl transition-all ${
                             viewMode === "grid" 
-                                ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" 
+                                ? sectorData.length === 1
+                                    ? "grid grid-cols-1 gap-6"
+                                    : sectorData.length === 2
+                                    ? "grid grid-cols-1 xl:grid-cols-2 gap-6"
+                                    : "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
                                 : "flex flex-col gap-6"
                         }`}
                     >
@@ -1195,6 +1492,12 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                                     {METRIC_CONFIG.filter(opt => visibleColumns.includes(opt.stockValue) && opt.stockValue !== "ibd_rs_rating").map(opt => (
                                                         <th key={opt.stockValue} className="px-3 py-2 text-right">{opt.label}</th>
                                                     ))}
+                                                    {visibleColumns.includes("deliv_pct") && (
+                                                        <th className="px-3 py-2 text-right">Delivery %</th>
+                                                    )}
+                                                    {visibleColumns.includes("deliv_streak") && (
+                                                        <th className="px-3 py-2 text-right">Deliv Streak (≥{streakFilter.threshold}%)</th>
+                                                    )}
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-slate-800/60 font-mono">
@@ -1260,6 +1563,27 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                                                     </td>
                                                                 );
                                                             })}
+                                                            {visibleColumns.includes("deliv_pct") && (
+                                                                <td className="px-3 py-2 text-right">
+                                                                    {renderDeliveryPctCell(stock.perf?.deliv_pct)}
+                                                                </td>
+                                                            )}
+                                                            {visibleColumns.includes("deliv_streak") && (
+                                                                <td className="px-3 py-1.5 text-right">
+                                                                    <DeliveryStreakBadge
+                                                                        state={computeDeliveryStreakState({
+                                                                            delivHist: stock.perf?.deliv_hist,
+                                                                            delivPct: stock.perf?.deliv_pct,
+                                                                            fallbackStreak: stock.perf?.deliv_streak,
+                                                                            volSurge: stock.perf?.vol_surge,
+                                                                            delivSurge: stock.perf?.deliv_surge,
+                                                                            threshold: streakFilter.threshold,
+                                                                        })}
+                                                                        threshold={streakFilter.threshold}
+                                                                        ticker={stock.ticker}
+                                                                    />
+                                                                </td>
+                                                            )}
                                                         </tr>
                                                     );
                                                 })}
@@ -1268,7 +1592,17 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                                         + (visibleColumns.includes("ibd_rs_rating") ? 1 : 0)
                                                         + (visibleColumns.includes("rs_lead_breakout") ? 1 : 0)
                                                         + (visibleColumns.includes("listing_days") ? 1 : 0)
+                                                        + (visibleColumns.includes("deliv_pct") ? 1 : 0)
+                                                        + (visibleColumns.includes("deliv_streak") ? 1 : 0)
                                                         + METRIC_CONFIG.filter(opt => visibleColumns.includes(opt.stockValue) && opt.stockValue !== "ibd_rs_rating").length;
+
+                                                    const hasActiveCardFilters =
+                                                        stockSearchQuery.trim().length > 0 ||
+                                                        funnelFilter !== "all" ||
+                                                        streakFilter.minStreak > 0 ||
+                                                        streakFilter.volConfirmedOnly ||
+                                                        streakFilter.risingOnly ||
+                                                        Object.values(ipoTiers).some((v) => !v);
 
                                                     return (
                                                         <tr>
@@ -1282,6 +1616,22 @@ export function StocksMasterClient({ allConfigs, performanceData, marketStatus, 
                                                                             className="text-blue-400 hover:text-blue-300 underline font-medium"
                                                                         >
                                                                             Show all {group.allStocks.length} stocks
+                                                                        </button>
+                                                                    </div>
+                                                                ) : hasActiveCardFilters ? (
+                                                                    <div className="flex flex-col items-center gap-1.5">
+                                                                        <span className="text-slate-400">No stocks match current filters.</span>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => {
+                                                                                setStockSearchQuery("");
+                                                                                setFunnelFilter("all");
+                                                                                setStreakFilter(DEFAULT_DELIVERY_STREAK_FILTER);
+                                                                                setIpoTiers({ ...DEFAULT_IPO_TIERS });
+                                                                            }}
+                                                                            className="text-blue-400 hover:text-blue-300 underline font-medium"
+                                                                        >
+                                                                            Clear stock filters
                                                                         </button>
                                                                     </div>
                                                                 ) : (

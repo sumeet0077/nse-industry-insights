@@ -306,6 +306,9 @@ export function ThemePriceChart({ primaryData, title, themeId }: ThemePriceChart
         return () => {
             chart.remove();
             chartRef.current = null;
+            primarySeriesRef.current = null;
+            indicatorSeriesRefs.current = {};
+            comparisonSeriesRefs.current = {};
         };
     }, []); // Empty dep array for initialization only
 
@@ -324,11 +327,17 @@ export function ThemePriceChart({ primaryData, title, themeId }: ThemePriceChart
         // 2. Set primary data
         primarySeriesRef.current.setData(lwData);
 
-        // 3. Clear existing custom series
-        Object.values(indicatorSeriesRefs.current).forEach(series => chart.removeSeries(series));
+        // 3. Clear existing custom series (guard against stale series across StrictMode remounts)
+        Object.values(indicatorSeriesRefs.current).forEach(series => {
+            if (!series) return;
+            try { chart.removeSeries(series); } catch { /* noop */ }
+        });
         indicatorSeriesRefs.current = {};
         
-        Object.values(comparisonSeriesRefs.current).forEach(series => chart.removeSeries(series));
+        Object.values(comparisonSeriesRefs.current).forEach(series => {
+            if (!series) return;
+            try { chart.removeSeries(series); } catch { /* noop */ }
+        });
         comparisonSeriesRefs.current = {};
 
         // 4. Add Indicators (only if not comparing)

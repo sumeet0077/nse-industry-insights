@@ -14,6 +14,7 @@ interface IpoListingTiersPopoverProps {
     activeTiers: Record<IpoTierId, boolean>;
     onChange: (newTiers: Record<IpoTierId, boolean>) => void;
     tierCounts: Record<IpoTierId, number>;
+    ipoOnly?: boolean;
     className?: string;
 }
 
@@ -21,6 +22,7 @@ export function IpoListingTiersPopover({
     activeTiers,
     onChange,
     tierCounts,
+    ipoOnly = false,
     className = "",
 }: IpoListingTiersPopoverProps) {
     const [isOpen, setIsOpen] = useState(false);
@@ -61,7 +63,7 @@ export function IpoListingTiersPopover({
     const activeIpoKeys = useMemo(() => ipoKeys.filter((k) => activeTiers[k]), [ipoKeys, activeTiers]);
     const allIpoActive = activeIpoKeys.length === ipoKeys.length;
     const allIpoInactive = activeIpoKeys.length === 0;
-    const isSeasonedActive = Boolean(activeTiers.seasoned);
+    const isSeasonedActive = ipoOnly ? false : Boolean(activeTiers.seasoned);
 
     const totalIpoCount = useMemo(
         () => ipoKeys.reduce((acc, k) => acc + (tierCounts[k] || 0), 0),
@@ -70,18 +72,23 @@ export function IpoListingTiersPopover({
 
     // Header state label
     const headerStatus = useMemo(() => {
+        if (ipoOnly) {
+            if (allIpoActive) return "All IPOs Active";
+            if (allIpoInactive) return "None Selected";
+            return `${activeIpoKeys.length} Tiers Active`;
+        }
         if (allIpoActive && isSeasonedActive) return "All Stages Active";
         if (allIpoActive && !isSeasonedActive) return "Only IPOs Active";
         if (allIpoInactive && !isSeasonedActive) return "None Selected";
         if (allIpoInactive && isSeasonedActive) return "Seasoned Only";
         if (!isSeasonedActive) return `${activeIpoKeys.length} IPO Stages Active`;
         return `${activeIpoKeys.length + 1} Stages Active`;
-    }, [allIpoActive, allIpoInactive, isSeasonedActive, activeIpoKeys.length]);
+    }, [ipoOnly, allIpoActive, allIpoInactive, isSeasonedActive, activeIpoKeys.length]);
 
     // Trigger button summary badge
     const buttonSummary = useMemo(() => {
         if (allIpoActive && isSeasonedActive) return "All Stages";
-        if (allIpoActive && !isSeasonedActive) return `Only IPOs (${totalIpoCount})`;
+        if (allIpoActive && !isSeasonedActive) return ipoOnly ? `All IPOs (${totalIpoCount})` : `Only IPOs (${totalIpoCount})`;
         if (allIpoInactive && isSeasonedActive) return "Seasoned Only";
         if (allIpoInactive && !isSeasonedActive) return "0 Selected";
         if (activeIpoKeys.length === 1 && !isSeasonedActive) {
@@ -94,7 +101,7 @@ export function IpoListingTiersPopover({
             return `${activeIpoKeys.length} Tiers (${countSum})`;
         }
         return `${activeIpoKeys.length} IPOs + Seasoned`;
-    }, [allIpoActive, allIpoInactive, isSeasonedActive, totalIpoCount, activeIpoKeys, tierCounts]);
+    }, [ipoOnly, allIpoActive, allIpoInactive, isSeasonedActive, totalIpoCount, activeIpoKeys, tierCounts]);
 
     // Quick action handlers
     const handleOnlyIpos = () => {
@@ -185,35 +192,37 @@ export function IpoListingTiersPopover({
                             </span>
                         </div>
 
-                        {/* Quick Presets (3 Action Buttons) */}
-                        <div className="grid grid-cols-3 gap-1.5 pt-0.5">
+                        {/* Quick Presets */}
+                        <div className={`grid ${ipoOnly ? "grid-cols-2" : "grid-cols-3"} gap-1.5 pt-0.5`}>
                             <button
                                 type="button"
                                 onClick={handleOnlyIpos}
-                                className={`py-1 px-2 rounded-md text-[11px] font-semibold flex items-center justify-center gap-1 transition-all border ${
+                                className={`py-1 px-2 rounded-md text-[11px] font-semibold flex items-center justify-center gap-1 transition-all border cursor-pointer ${
                                     !isSeasonedActive && allIpoActive
                                         ? "bg-purple-600 text-white border-purple-500 shadow-sm shadow-purple-900"
                                         : "bg-purple-500/10 text-purple-300 border-purple-500/30 hover:bg-purple-500/20"
                                 }`}
                             >
                                 <Sparkles size={11} />
-                                <span>Only IPOs</span>
+                                <span>{ipoOnly ? "All IPOs" : "Only IPOs"}</span>
                             </button>
-                            <button
-                                type="button"
-                                onClick={handleAllStocks}
-                                className={`py-1 px-2 rounded-md text-[11px] font-semibold transition-all border ${
-                                    allIpoActive && isSeasonedActive
-                                        ? "bg-slate-700 text-white border-slate-600 shadow-sm"
-                                        : "bg-slate-800/70 text-slate-300 border-slate-700/60 hover:bg-slate-700/80 hover:text-white"
-                                }`}
-                            >
-                                All Stocks
-                            </button>
+                            {!ipoOnly && (
+                                <button
+                                    type="button"
+                                    onClick={handleAllStocks}
+                                    className={`py-1 px-2 rounded-md text-[11px] font-semibold transition-all border cursor-pointer ${
+                                        allIpoActive && isSeasonedActive
+                                            ? "bg-slate-700 text-white border-slate-600 shadow-sm"
+                                            : "bg-slate-800/70 text-slate-300 border-slate-700/60 hover:bg-slate-700/80 hover:text-white"
+                                    }`}
+                                >
+                                    All Stocks
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={handleClearAll}
-                                className="py-1 px-2 rounded-md text-[11px] font-semibold text-slate-400 hover:text-red-400 bg-slate-800/40 hover:bg-red-500/10 border border-slate-700/50 hover:border-red-500/30 transition-all"
+                                className="py-1 px-2 rounded-md text-[11px] font-semibold text-slate-400 hover:text-red-400 bg-slate-800/40 hover:bg-red-500/10 border border-slate-700/50 hover:border-red-500/30 transition-all cursor-pointer"
                             >
                                 Clear All
                             </button>
@@ -289,7 +298,8 @@ export function IpoListingTiersPopover({
                         })}
                     </div>
 
-                    {/* Popover Footer: Seasoned Stocks Toggle */}
+                    {/* Popover Footer: Seasoned Stocks Toggle (hidden on IPO-only page) */}
+                    {!ipoOnly && (
                     <div className="p-2.5 bg-[#141424] border-t border-slate-800/80 shrink-0">
                         <label
                             className={`flex items-center justify-between gap-3 p-2 rounded-xl cursor-pointer transition-all select-none group border ${
@@ -330,6 +340,7 @@ export function IpoListingTiersPopover({
                             </span>
                         </label>
                     </div>
+                    )}
                 </div>
             )}
         </div>

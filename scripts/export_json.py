@@ -680,7 +680,7 @@ def _export_ipo_cohort_outputs(
 
         # On each session t, IPO cohort = traded on day t AND cumulative NSE sessions < 252
         ipo_mask = has_px & (cum_bars >= 1) & (cum_bars < 252)
-        daily_ret = mat.pct_change()
+        daily_ret = mat.pct_change(fill_method=None)
 
         # Skip dates before pre-window correction or before meaningful IPO cohort exists
         valid_sma = sma_200.notna() & ipo_mask
@@ -2238,8 +2238,12 @@ def export_52w_high_low_history(output_dir: Path, source_dir: Path):
             series = band_info.get("series", "EQ") or "EQ"
             circuit_band = band_info.get("band", "20") or "20"
 
-            # Check circuit lock
+            # Check circuit lock & prefer live parquet series over cached sec_bands.json
             hl_info = hl_lookup.get((clean, last_hit))
+            if hl_info and len(hl_info) > 2 and hl_info[2]:
+                live_ser = str(hl_info[2]).strip().upper()
+                if live_ser:
+                    series = live_ser
             if hl_info and hl_info[0] is not None and hl_info[1] is not None:
                 raw_high, raw_low = hl_info[0], hl_info[1]
                 is_circuit_locked = bool(raw_high == raw_low and abs(pct_1d) >= 1.9)
@@ -2467,7 +2471,19 @@ def export_52w_high_low_history(output_dir: Path, source_dir: Path):
             con.close()
 
             if len(daily_df) > 0:
-                daily_df = daily_df.unique(subset=["symbol", "trade_date"], keep="last")
+                daily_df = (
+                    daily_df.with_columns(
+                        pl.col("series")
+                        .cast(pl.String)
+                        .str.strip_chars()
+                        .str.to_uppercase()
+                        .replace_strict(_SERIES_PRIORITY_MAP, default=99)
+                        .alias("_sprio")
+                    )
+                    .sort(["symbol", "trade_date", "_sprio"])
+                    .unique(subset=["symbol", "trade_date"], keep="first", maintain_order=True)
+                    .drop("_sprio")
+                )
                 daily_df = daily_df.sort(["symbol", "trade_date"])
                 daily_df = daily_df.with_columns(
                     pl.col("close").ewm_mean(span=8, adjust=False).over("symbol").alias("ema_8"),
@@ -2854,16 +2870,21 @@ def export_52w_high_low_history(output_dir: Path, source_dir: Path):
                     item["vol_surge"] = None
 
                 # Delivery %, Delivery Surge, and Delivery Streak / 10D History (EQ non-T2T only)
+                # Always promote live parquet series onto item['series'] so stale sec_bands.json cannot contradict live T2T state
                 _item_series = str(m_data.get("series") or item.get("series") or "").strip().upper()
-                item["deliv_pct"] = round(float(dp), 2) if dp is not None else None
-                if dq is not None and dq_sma20 is not None and dq_sma20 > 0:
-                    item["deliv_surge"] = round(float(dq) / float(dq_sma20), 2)
-                else:
-                    item["deliv_surge"] = None
+                if _item_series:
+                    item["series"] = _item_series
                 if _item_series in _NON_DELIV_SERIES:
+                    item["deliv_pct"] = None
+                    item["deliv_surge"] = None
                     item["deliv_streak"] = None
                     item["deliv_hist"] = None
                 else:
+                    item["deliv_pct"] = round(float(dp), 2) if dp is not None else None
+                    if dq is not None and dq_sma20 is not None and dq_sma20 > 0:
+                        item["deliv_surge"] = round(float(dq) / float(dq_sma20), 2)
+                    else:
+                        item["deliv_surge"] = None
                     _ds_52w, _dh_52w = _build_deliv_streak_and_hist(
                         symbol_bars_map.get(clean, []), m_date, threshold=60.0, hist_limit=10
                     )
@@ -3390,6 +3411,13 @@ def main():
         sync_etfs_from_nse()
     except Exception as e:
         print(f"  (Notice: online ETF sync skipped: {e})\n")
+
+    # 0c. Sync latest NSE security master price bands/series so sec_bands.json stays fresh
+    try:
+        from price_bands_util import sync_sec_bands_from_nse
+        sync_sec_bands_from_nse()
+    except Exception as e:
+        print(f"  (Notice: online sec_bands sync skipped: {e})\n")
 
     print("Exporting breadth CSV files...")
     export_all_breadth_files(output_dir, source_dir)

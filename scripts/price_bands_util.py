@@ -83,13 +83,14 @@ def sync_sec_bands_from_nse(file_path=None, timeout=3.0) -> dict:
                         "band": r.get("Band", "").strip(),
                         "remarks": r.get("Remarks", "").strip()
                     }
-            if bands_map:
+            if len(bands_map) >= 3000:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 with open(path, "w", encoding="utf-8") as f:
                     json.dump(bands_map, f, indent=2)
                 _cached_sec_bands = bands_map
                 print(f"  ✅ Synced {len(bands_map)} price bands from official NSE security master")
                 return bands_map
+            print(f"  ⚠️ Warning: NSE sec_list.csv returned only {len(bands_map)} entries (< 3000). Keeping local cache.")
         except Exception as e:
             print(f"  ⚠️ Warning: Failed to parse NSE sec_list.csv ({e}). Falling back to local cache.")
 

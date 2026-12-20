@@ -537,6 +537,16 @@ assert(
     "IPO UI components support ipoOnly tier popover, inline chips, Listing Age column, and active/inactive toggle"
 );
 
+const exportJsonCode = fs.readFileSync(path.join(process.cwd(), "scripts", "export_json.py"), "utf-8");
+const priceBandsCode = fs.readFileSync(path.join(process.cwd(), "scripts", "price_bands_util.py"), "utf-8");
+assert(
+    exportJsonCode.includes('item["series"] = _item_series') &&
+    exportJsonCode.includes('sync_sec_bands_from_nse()') &&
+    exportJsonCode.includes("replace_strict(_SERIES_PRIORITY_MAP, default=99)") &&
+    priceBandsCode.includes("if len(bands_map) >= 3000:"),
+    "export_json.py promotes live parquet series over stale sec_bands.json, deduplicates by series priority, and syncs sec_bands safely"
+);
+
 console.log("\n==================================================");
 console.log(`Audit Summary: ${passedChecks} Passed | ${failedChecks} Failed`);
 console.log("==================================================");

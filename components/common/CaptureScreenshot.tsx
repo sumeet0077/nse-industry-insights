@@ -17,13 +17,15 @@ interface CaptureScreenshotProps {
 
 /**
  * Automatically expands AG Grid containers within the target element
- * so that ALL rows render (not just the virtualized visible ones) and
- * collapses unused horizontal blank space when columns do not fill the width.
+ * horizontally and vertically so ALL rows and ALL columns render
+ * (not just the virtualized/clipped viewport slice).
  * Returns a cleanup function that restores the original state.
  */
 function expandAgGrid(element: HTMLElement): () => void {
     const gridWrapper = element.querySelector('.ag-root-wrapper') as HTMLElement | null;
     const gridBody = element.querySelector('.ag-body-viewport') as HTMLElement | null;
+    const gridHeader = element.querySelector('.ag-header') as HTMLElement | null;
+    const gridHeaderViewport = element.querySelector('.ag-header-viewport') as HTMLElement | null;
     const gridCenter = element.querySelector('.ag-center-cols-viewport') as HTMLElement | null;
     const gridContainer = element.querySelector('.ag-center-cols-container') as HTMLElement | null;
 
@@ -31,47 +33,107 @@ function expandAgGrid(element: HTMLElement): () => void {
         return () => {}; // No AG Grid found, nothing to do
     }
 
-    // Save original styles
-    const origElementStyle = element.style.cssText;
-    const origWrapperStyle = gridWrapper.style.cssText;
-    const origBodyStyle = gridBody.style.cssText;
-    const origCenterStyle = gridCenter?.style.cssText || '';
-    const origContainerStyle = gridContainer?.style.cssText || '';
+    // Save original inline styles and scroll offsets
+    const savedStyles: Array<{ el: HTMLElement; cssText: string }> = [];
+    const saveStyle = (el: HTMLElement | null) => {
+        if (el) savedStyles.push({ el, cssText: el.style.cssText });
+    };
 
-    // Calculate the full content height: header + all rows
-    const headerHeight = element.querySelector('.ag-header')?.getBoundingClientRect().height || 48;
-    
-    // Virtual scrollHeight gives us the virtual total height
-    const virtualTotalHeight = gridBody.scrollHeight;
-    const fullHeight = Math.max(virtualTotalHeight + headerHeight + 20, 400);
+    const savedScrolls: Array<{ el: HTMLElement; left: number; top: number }> = [];
+    const resetScroll = (el: HTMLElement | null) => {
+        if (el) {
+            savedScrolls.push({ el, left: el.scrollLeft, top: el.scrollTop });
+            el.scrollLeft = 0;
+            el.scrollTop = 0;
+        }
+    };
 
-    // Measure actual rendered column widths in AG Grid to collapse blank space
-    const headerContainer = element.querySelector('.ag-header-container') as HTMLElement | null;
+    saveStyle(element);
+    saveStyle(gridWrapper);
+    saveStyle(gridBody);
+    saveStyle(gridHeaderViewport);
+    saveStyle(gridCenter);
+    saveStyle(gridContainer);
+
+    // Disable CSS transitions (e.g. Tailwind transition-all duration-300) so expansion snaps immediately
+    element.style.setProperty('transition', 'none', 'important');
+    element.style.setProperty('flex-shrink', '0', 'important');
+
+    // Temporarily hide AG Grid scrollbar tracks so they don't appear or add dead space at the bottom/right
+    const scrollTracks = element.querySelectorAll<HTMLElement>(
+        '.ag-body-horizontal-scroll, .ag-body-vertical-scroll'
+    );
+    scrollTracks.forEach((track) => {
+        saveStyle(track);
+        track.style.setProperty('display', 'none', 'important');
+    });
+
+    // Reset any horizontal or vertical scroll offset before measuring and capturing
+    resetScroll(gridBody);
+    resetScroll(gridCenter);
+    resetScroll(gridHeaderViewport);
+    resetScroll(element.querySelector('.ag-body-horizontal-scroll-viewport') as HTMLElement | null);
+
+    const computedEl = window.getComputedStyle(element);
+    const borderX = (parseFloat(computedEl.borderLeftWidth) || 0) + (parseFloat(computedEl.borderRightWidth) || 0);
+    const borderY = (parseFloat(computedEl.borderTopWidth) || 0) + (parseFloat(computedEl.borderBottomWidth) || 0);
+
+    // Measure full horizontal width across pinned-left, center, and pinned-right sections
+    // (AG Grid keeps total logical width on .ag-header-container / .ag-center-cols-container even when virtualized)
     const pinnedLeftHeader = element.querySelector('.ag-pinned-left-header') as HTMLElement | null;
+    const pinnedLeftCols = element.querySelector('.ag-pinned-left-cols-viewport') as HTMLElement | null;
+    const headerContainer = element.querySelector('.ag-header-container') as HTMLElement | null;
     const pinnedRightHeader = element.querySelector('.ag-pinned-right-header') as HTMLElement | null;
+    const pinnedRightCols = element.querySelector('.ag-pinned-right-cols-viewport') as HTMLElement | null;
 
-    const leftW = pinnedLeftHeader?.offsetWidth || 0;
-    const centerW = headerContainer?.offsetWidth || 0;
-    const rightW = pinnedRightHeader?.offsetWidth || 0;
-    const totalColsWidth = leftW + centerW + rightW;
+    const leftW = Math.max(pinnedLeftHeader?.offsetWidth || 0, pinnedLeftCols?.scrollWidth || 0);
+    const centerW = Math.max(
+        headerContainer?.offsetWidth || 0,
+        headerContainer?.scrollWidth || 0,
+        gridContainer?.offsetWidth || 0,
+        gridContainer?.scrollWidth || 0
+    );
+    const rightW = Math.max(pinnedRightHeader?.offsetWidth || 0, pinnedRightCols?.scrollWidth || 0);
+    const totalColsWidth = Math.ceil(leftW + centerW + rightW);
 
-    // Expand the container to full height
+    // Only expand horizontally if columns exceed current viewport width
+    // (trailing blank space on narrow tables is cropped cleanly by trimCanvasBlankSpace)
+    if (totalColsWidth > element.clientWidth) {
+        const fullWidth = Math.ceil(totalColsWidth + borderX);
+        element.style.width = `${fullWidth}px`;
+        element.style.minWidth = `${fullWidth}px`;
+        element.style.maxWidth = 'none';
+
+        gridWrapper.style.width = `${totalColsWidth}px`;
+        gridWrapper.style.minWidth = `${totalColsWidth}px`;
+        gridWrapper.style.maxWidth = 'none';
+    }
+
+    // Calculate exact full content height: header + all rendered rows + element borders
+    const headerHeight = gridHeader?.getBoundingClientRect().height || 48;
+    const virtualTotalHeight = gridBody.scrollHeight;
+    const fullHeight = Math.ceil(
+        virtualTotalHeight > 0 ? virtualTotalHeight + headerHeight + borderY : Math.max(headerHeight + 60, 120)
+    );
+
+    // Expand container and viewports so nothing is clipped vertically or horizontally
     element.style.height = `${fullHeight}px`;
+    element.style.minHeight = `${fullHeight}px`;
     element.style.maxHeight = 'none';
     element.style.overflow = 'visible';
-    element.style.minHeight = `${fullHeight}px`;
 
-    gridWrapper.style.height = `${fullHeight}px`;
+    gridWrapper.style.height = `${Math.ceil(fullHeight - borderY)}px`;
+    gridWrapper.style.minHeight = `${Math.ceil(fullHeight - borderY)}px`;
     gridWrapper.style.maxHeight = 'none';
     gridWrapper.style.overflow = 'visible';
-
-    // Note: Trailing horizontal blank space is cropped cleanly at the canvas pixel level by trimCanvasBlankSpace,
-    // avoiding artificial DOM width clamping that could cause AG Grid to compress header columns.
 
     gridBody.style.height = `${virtualTotalHeight}px`;
     gridBody.style.maxHeight = 'none';
     gridBody.style.overflow = 'visible';
 
+    if (gridHeaderViewport) {
+        gridHeaderViewport.style.overflow = 'visible';
+    }
     if (gridCenter) {
         gridCenter.style.height = `${virtualTotalHeight}px`;
         gridCenter.style.maxHeight = 'none';
@@ -81,16 +143,77 @@ function expandAgGrid(element: HTMLElement): () => void {
         gridContainer.style.overflow = 'visible';
     }
 
-    // Force re-render by triggering a resize event
+    // Trigger AG Grid to re-evaluate viewport bounds and mount all off-screen columns
     window.dispatchEvent(new Event('resize'));
 
     return () => {
-        element.style.cssText = origElementStyle;
-        gridWrapper.style.cssText = origWrapperStyle;
-        gridBody.style.cssText = origBodyStyle;
-        if (gridCenter) gridCenter.style.cssText = origCenterStyle;
-        if (gridContainer) gridContainer.style.cssText = origContainerStyle;
+        for (let i = savedStyles.length - 1; i >= 0; i--) {
+            savedStyles[i].el.style.cssText = savedStyles[i].cssText;
+        }
+        savedScrolls.forEach(({ el, left, top }) => {
+            el.scrollLeft = left;
+            el.scrollTop = top;
+        });
         window.dispatchEvent(new Event('resize'));
+    };
+}
+
+/**
+ * Re-syncs AG Grid height and disables CSS ellipsis clipping on header labels/text
+ * right before html-to-image clones computed styles into an SVG <foreignObject>.
+ * Prevents subpixel/font-metric differences inside <foreignObject> from turning
+ * intact headers into "Tic...", "Stock Metri...", "1 Mo...", "Y...", etc.
+ */
+function prepareAgGridForSnapshot(element: HTMLElement): () => void {
+    const savedStyles: Array<{ el: HTMLElement; cssText: string }> = [];
+    const saveStyle = (el: HTMLElement) => {
+        savedStyles.push({ el, cssText: el.style.cssText });
+    };
+
+    // Re-sync container height after AG Grid has finished mounting all rows/columns
+    const gridWrapper = element.querySelector('.ag-root-wrapper') as HTMLElement | null;
+    const gridBody = element.querySelector('.ag-body-viewport') as HTMLElement | null;
+    const gridHeader = element.querySelector('.ag-header') as HTMLElement | null;
+    const gridCenter = element.querySelector('.ag-center-cols-viewport') as HTMLElement | null;
+
+    if (gridWrapper && gridBody) {
+        const computedEl = window.getComputedStyle(element);
+        const borderY = (parseFloat(computedEl.borderTopWidth) || 0) + (parseFloat(computedEl.borderBottomWidth) || 0);
+        const headerHeight = gridHeader?.getBoundingClientRect().height || 48;
+        const virtualTotalHeight = gridBody.scrollHeight;
+        const fullHeight = Math.ceil(
+            virtualTotalHeight > 0 ? virtualTotalHeight + headerHeight + borderY : Math.max(headerHeight + 60, 120)
+        );
+
+        saveStyle(element);
+        saveStyle(gridWrapper);
+        saveStyle(gridBody);
+        element.style.height = `${fullHeight}px`;
+        element.style.minHeight = `${fullHeight}px`;
+        gridWrapper.style.height = `${Math.ceil(fullHeight - borderY)}px`;
+        gridWrapper.style.minHeight = `${Math.ceil(fullHeight - borderY)}px`;
+        gridBody.style.height = `${virtualTotalHeight}px`;
+        if (gridCenter) {
+            saveStyle(gridCenter);
+            gridCenter.style.height = `${virtualTotalHeight}px`;
+        }
+    }
+
+    // Disable ellipsis clipping on all header and header-group text (including newly mounted columns)
+    const headerEls = element.querySelectorAll<HTMLElement>(
+        '.ag-header-cell-label, .ag-header-cell-text, .ag-header-group-cell-label, .ag-header-group-text'
+    );
+    headerEls.forEach((el) => {
+        saveStyle(el);
+        el.style.setProperty('overflow', 'visible', 'important');
+        el.style.setProperty('text-overflow', 'clip', 'important');
+        el.style.setProperty('max-width', 'none', 'important');
+    });
+
+    return () => {
+        for (let i = savedStyles.length - 1; i >= 0; i--) {
+            savedStyles[i].el.style.cssText = savedStyles[i].cssText;
+        }
     };
 }
 
@@ -207,24 +330,39 @@ export function CaptureScreenshot({
 
         let cleanupCustom: (() => void) | null = null;
         let cleanupGrid: (() => void) | null = null;
+        let cleanupSnapshot: (() => void) | null = null;
 
         try {
             setIsCapturing(true);
+
+            // Ensure webfonts (e.g., Inter) are loaded before measuring/cloning DOM styles
+            if (typeof document !== 'undefined' && document.fonts?.ready) {
+                await document.fonts.ready;
+            }
 
             // Run custom pre-capture hook if provided
             if (onBeforeCapture) {
                 cleanupCustom = await onBeforeCapture();
             }
             
-            // Auto-expand any AG Grid within the target
+            // Auto-expand any AG Grid within the target (vertically and horizontally)
             cleanupGrid = expandAgGrid(element as HTMLElement);
             
-            // Wait for AG Grid to re-render after expansion
-            await new Promise(resolve => setTimeout(resolve, 300));
+            // Wait for AG Grid to mount all rows and newly exposed columns after expansion
+            await new Promise(resolve => setTimeout(resolve, 350));
 
-            // Filter out internal toggle buttons and other UI noise from the screenshot
+            // Re-sync height and remove header ellipsis clipping across all mounted columns
+            cleanupSnapshot = prepareAgGridForSnapshot(element as HTMLElement);
+            await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+            // Filter out internal toggle buttons, scrollbar tracks, and other UI noise from the screenshot
             const filter = (node: HTMLElement) => {
-                const exclusionClasses = ['capture-exclude', 'ag-header-cell-menu-button'];
+                const exclusionClasses = [
+                    'capture-exclude',
+                    'ag-header-cell-menu-button',
+                    'ag-body-horizontal-scroll',
+                    'ag-body-vertical-scroll',
+                ];
                 return !exclusionClasses.some(cls => node.classList?.contains(cls));
             };
 
@@ -248,7 +386,8 @@ export function CaptureScreenshot({
         } catch (err) {
             console.error('Failed to capture screenshot:', err);
         } finally {
-            // Restore AG Grid layout
+            // Restore AG Grid layout in reverse order
+            if (cleanupSnapshot) cleanupSnapshot();
             if (cleanupGrid) cleanupGrid();
             if (cleanupCustom) cleanupCustom();
             setIsCapturing(false);

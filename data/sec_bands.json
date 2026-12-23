@@ -114,6 +114,11 @@
     "band": "2",
     "remarks": "-"
   },
+  "RETAIL": {
+    "series": "BE",
+    "band": "2",
+    "remarks": "-"
+  },
   "SANWARIA": {
     "series": "BZ",
     "band": "2",
@@ -146,6 +151,11 @@
   },
   "UHTL": {
     "series": "ST",
+    "band": "2",
+    "remarks": "-"
+  },
+  "UNIVPHOTO": {
+    "series": "BE",
     "band": "2",
     "remarks": "-"
   },
@@ -385,7 +395,7 @@
     "remarks": "-"
   },
   "ARCOTECH": {
-    "series": "BE",
+    "series": "EQ",
     "band": "5",
     "remarks": "-"
   },
@@ -785,9 +795,9 @@
     "remarks": "-"
   },
   "DIGJAMLMTD": {
-    "series": "EQ",
+    "series": "BE",
     "band": "5",
-    "remarks": "GSM STAGE - I"
+    "remarks": "GSM STAGE - II"
   },
   "DIRL": {
     "series": "SM",
@@ -1010,6 +1020,11 @@
     "remarks": "-"
   },
   "GRADIENTE": {
+    "series": "EQ",
+    "band": "5",
+    "remarks": "-"
+  },
+  "GRANDOAK": {
     "series": "EQ",
     "band": "5",
     "remarks": "-"
@@ -1479,6 +1494,11 @@
     "band": "5",
     "remarks": "-"
   },
+  "MANAKSIA": {
+    "series": "BE",
+    "band": "5",
+    "remarks": "-"
+  },
   "MANAKSTEEL": {
     "series": "EQ",
     "band": "5",
@@ -1611,11 +1631,6 @@
   },
   "MODISONLTD": {
     "series": "EQ",
-    "band": "5",
-    "remarks": "-"
-  },
-  "MONOMARK": {
-    "series": "BE",
     "band": "5",
     "remarks": "-"
   },
@@ -2034,11 +2049,6 @@
     "band": "5",
     "remarks": "-"
   },
-  "RETAIL": {
-    "series": "BE",
-    "band": "5",
-    "remarks": "-"
-  },
   "REXPIPES": {
     "series": "SM",
     "band": "5",
@@ -2115,6 +2125,11 @@
     "remarks": "-"
   },
   "SADBHIN": {
+    "series": "EQ",
+    "band": "5",
+    "remarks": "-"
+  },
+  "SADHNANIQ": {
     "series": "EQ",
     "band": "5",
     "remarks": "-"
@@ -2305,6 +2320,11 @@
     "remarks": "-"
   },
   "SKYTECH": {
+    "series": "SM",
+    "band": "5",
+    "remarks": "-"
+  },
+  "SLONE": {
     "series": "SM",
     "band": "5",
     "remarks": "-"
@@ -2650,11 +2670,6 @@
     "remarks": "-"
   },
   "UGARSUGAR": {
-    "series": "BE",
-    "band": "5",
-    "remarks": "-"
-  },
-  "UNIVPHOTO": {
     "series": "BE",
     "band": "5",
     "remarks": "-"
@@ -3204,11 +3219,6 @@
     "band": "10",
     "remarks": "-"
   },
-  "GRANDOAK": {
-    "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
   "GRAVISSHO": {
     "series": "EQ",
     "band": "10",
@@ -3459,11 +3469,6 @@
     "band": "10",
     "remarks": "-"
   },
-  "MANAKSIA": {
-    "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
   "MANGALAM": {
     "series": "EQ",
     "band": "10",
@@ -3614,11 +3619,6 @@
     "band": "10",
     "remarks": "-"
   },
-  "SADHNANIQ": {
-    "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
   "SAKSOFT": {
     "series": "EQ",
     "band": "10",
@@ -3694,8 +3694,8 @@
     "band": "10",
     "remarks": "-"
   },
-  "SLONE": {
-    "series": "SM",
+  "SILLVERTON": {
+    "series": "EQ",
     "band": "10",
     "remarks": "-"
   },
@@ -10504,6 +10504,11 @@
     "band": "20",
     "remarks": "-"
   },
+  "MONOMARK": {
+    "series": "EQ",
+    "band": "20",
+    "remarks": "-"
+  },
   "MONTECARLO": {
     "series": "EQ",
     "band": "20",
@@ -13920,6 +13925,11 @@
     "remarks": "-"
   },
   "SUYOG": {
+    "series": "EQ",
+    "band": "20",
+    "remarks": "-"
+  },
+  "SVATANTRA": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"

@@ -1373,6 +1373,13 @@
       "category": "broad-market"
     }
   ],
+  "ANZEN": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "AONESTEELS": [
     {
       "id": "market_breadth_ipo",
@@ -1662,6 +1669,13 @@
       "category": "broad-market"
     }
   ],
+  "ARMOUR": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "ARYAMAN": [
     {
       "id": "market_breadth_ipo",
@@ -1740,6 +1754,13 @@
     }
   ],
   "ASHUTOSH": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "ASHWINI": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -4454,13 +4475,6 @@
       "category": "broad-market"
     }
   ],
-  "COREIN": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "COROMANDEL": [
     {
       "id": "market_breadth_nifty500",
@@ -5112,13 +5126,6 @@
       "id": "breadth_theme_agrochemicals_and_fertilisers",
       "title": "Agrochemicals & Fertilisers",
       "category": "industries"
-    }
-  ],
-  "DHARARAIL": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
     }
   ],
   "DHATRE": [
@@ -6577,13 +6584,6 @@
       "category": "industries"
     }
   ],
-  "GJL": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "GKB": [
     {
       "id": "market_breadth_ipo",
@@ -7080,13 +7080,6 @@
     {
       "id": "market_breadth_smallcap",
       "title": "Nifty Smallcap 250",
-      "category": "broad-market"
-    }
-  ],
-  "GREENASIA": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
       "category": "broad-market"
     }
   ],
@@ -7710,13 +7703,6 @@
     }
   ],
   "HGSINDIALT": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
-  "HIGHWAYS": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -8823,13 +8809,6 @@
       "category": "industries"
     }
   ],
-  "INDINFR": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "INDOKEM": [
     {
       "id": "market_breadth_ipo",
@@ -8838,6 +8817,13 @@
     }
   ],
   "INDOMIM": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "INDPRUD": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -9097,13 +9083,6 @@
     {
       "id": "market_breadth_smallcap",
       "title": "Nifty Smallcap 250",
-      "category": "broad-market"
-    }
-  ],
-  "INTERISE": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
       "category": "broad-market"
     }
   ],
@@ -12275,13 +12254,6 @@
       "category": "broad-market"
     }
   ],
-  "MODINATUR": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "MODIRUBBER": [
     {
       "id": "breadth_theme_tyres_and_rubber_products",
@@ -13821,13 +13793,6 @@
     }
   ],
   "PANORAMA": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
-  "PAPADMALJI": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -16264,7 +16229,7 @@
       "category": "broad-market"
     }
   ],
-  "SIMCA": [
+  "SILLVERTON": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -16508,6 +16473,13 @@
       "id": "breadth_theme_ev_ecosystem",
       "title": "EV Ecosystem",
       "category": "industries"
+    }
+  ],
+  "SONAL": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
     }
   ],
   "SPCON": [
@@ -17030,6 +17002,13 @@
       "id": "breadth_theme_renewable_energy_generation",
       "title": "Renewable Energy Generation",
       "category": "industries"
+    }
+  ],
+  "SVATANTRA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
     }
   ],
   "SVGLOBAL": [
@@ -17875,20 +17854,6 @@
     }
   ],
   "TGVSL": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
-  "THACKER": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
-  "THAKDEV": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -18793,13 +18758,6 @@
       "category": "industries"
     }
   ],
-  "UPHOT": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "UPL": [
     {
       "id": "market_breadth_nifty500",
@@ -18927,13 +18885,6 @@
       "category": "industries"
     }
   ],
-  "UTKAL": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "UTLSOLAR": [
     {
       "id": "breadth_theme_solar_manufacturing",
@@ -18946,13 +18897,6 @@
       "id": "breadth_theme_sugar",
       "title": "Sugar",
       "category": "industries"
-    }
-  ],
-  "VADILENT": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
     }
   ],
   "VALUE360": [
@@ -18997,6 +18941,13 @@
     }
   ],
   "VARMORA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "VASUPRADA": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -19133,13 +19084,6 @@
       "category": "broad-market"
     }
   ],
-  "VERTIS": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "VGCL": [
     {
       "id": "market_breadth_ipo",
@@ -19156,6 +19100,13 @@
     {
       "id": "breadth_theme_wires_and_cables",
       "title": "Wires and Cables",
+      "category": "industries"
+    }
+  ],
+  "VIAZ": [
+    {
+      "id": "breadth_theme_tyres_and_rubber_products",
+      "title": "Tyres & Rubber Products",
       "category": "industries"
     }
   ],

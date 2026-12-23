@@ -1,6 +1,6 @@
 {
   "description": "NSE Active and Historical Exchange Traded Funds (ETFs) and Exclusion Registry",
-  "count": 545,
+  "count": 546,
   "re_pattern": "-RE.*",
   "etf_symbols": [
     "ABGSEC",
@@ -68,6 +68,7 @@
     "CONSUMIETF",
     "CPSEETF",
     "CRMFGETF",
+    "DEFENCBEES",
     "DEFENCE",
     "DIVIDEND",
     "DIVOPPBEES",

@@ -6,6 +6,18 @@
     "effective_date": "2026-12-17"
   },
   {
+    "company": "Motilal Oswal Mutual Fund Motilal Oswal Nifty 50 ETF",
+    "old_symbol": "MOM50",
+    "new_symbol": "MONIFTY",
+    "effective_date": "2026-12-16"
+  },
+  {
+    "company": "Motilal Oswal Mutual Fund Motilal Oswal Nifty Midcap 100 ETF",
+    "old_symbol": "MOM100",
+    "new_symbol": "MOMID100",
+    "effective_date": "2026-12-16"
+  },
+  {
     "company": "Veritas Finance Limited",
     "old_symbol": "VERITASFI",
     "new_symbol": "VERITASFIN",

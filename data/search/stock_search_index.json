@@ -974,13 +974,6 @@
       "category": "broad-market"
     }
   ],
-  "ALFREDHE": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "ALGOQUANT": [
     {
       "id": "breadth_theme_fintech",
@@ -1516,6 +1509,13 @@
       "category": "industries"
     }
   ],
+  "APPLCONTNR": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "APSISAERO": [
     {
       "id": "market_breadth_ipo",
@@ -1669,13 +1669,6 @@
       "category": "broad-market"
     }
   ],
-  "ARMOUR": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "ARYAMAN": [
     {
       "id": "market_breadth_ipo",
@@ -1754,13 +1747,6 @@
     }
   ],
   "ASHUTOSH": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
-  "ASHWINI": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -3119,13 +3105,6 @@
       "category": "broad-market"
     }
   ],
-  "BNALTD": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "BOC": [
     {
       "id": "market_breadth_nifty500",
@@ -3585,6 +3564,13 @@
       "id": "breadth_theme_capital_goods",
       "title": "Capital Goods",
       "category": "industries"
+    }
+  ],
+  "CARLINDIA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
     }
   ],
   "CARTRADE": [
@@ -4475,6 +4461,13 @@
       "category": "broad-market"
     }
   ],
+  "COREIN": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "COROMANDEL": [
     {
       "id": "market_breadth_nifty500",
@@ -5128,6 +5121,13 @@
       "category": "industries"
     }
   ],
+  "DHARARAIL": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "DHATRE": [
     {
       "id": "market_breadth_ipo",
@@ -5759,13 +5759,6 @@
       "id": "breadth_theme_packaging_solutions",
       "title": "Packaging Solutions",
       "category": "industries"
-    }
-  ],
-  "EPWINDIA": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
     }
   ],
   "ERIS": [
@@ -7083,6 +7076,13 @@
       "category": "broad-market"
     }
   ],
+  "GREENASIA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "GREENPANEL": [
     {
       "id": "breadth_theme_building_materials",
@@ -7271,6 +7271,13 @@
     }
   ],
   "HAPPY": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "HARITIND": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -8051,6 +8058,13 @@
       "category": "industries"
     }
   ],
+  "HOTELPOLO": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "HRYNSHP": [
     {
       "id": "market_breadth_ipo",
@@ -8809,6 +8823,13 @@
       "category": "industries"
     }
   ],
+  "INDINFR": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "INDOKEM": [
     {
       "id": "market_breadth_ipo",
@@ -9069,6 +9090,13 @@
       "category": "broad-market"
     }
   ],
+  "INTEGRITY": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "INTELLECT": [
     {
       "id": "market_breadth_nifty500",
@@ -9083,6 +9111,13 @@
     {
       "id": "market_breadth_smallcap",
       "title": "Nifty Smallcap 250",
+      "category": "broad-market"
+    }
+  ],
+  "INTERISE": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
       "category": "broad-market"
     }
   ],
@@ -9493,13 +9528,6 @@
     {
       "id": "market_breadth_smallcap",
       "title": "Nifty Smallcap 250",
-      "category": "broad-market"
-    }
-  ],
-  "JAYESH": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
       "category": "broad-market"
     }
   ],
@@ -11646,6 +11674,13 @@
       "category": "industries"
     }
   ],
+  "MARC": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "MARICO": [
     {
       "id": "market_breadth_nifty500",
@@ -11701,13 +11736,6 @@
     }
   ],
   "MARSONS": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
-  "MARUSHIKA": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -11912,6 +11940,13 @@
     }
   ],
   "MEDICAPQ": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "MEDISTEP": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -13399,13 +13434,6 @@
       "category": "broad-market"
     }
   ],
-  "NXT-INFRA": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "NYKAA": [
     {
       "id": "market_breadth_nifty500",
@@ -13793,6 +13821,13 @@
     }
   ],
   "PANORAMA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "PAPADMALJI": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -15586,13 +15621,6 @@
       "category": "broad-market"
     }
   ],
-  "SAYAJIHOTL": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "SAYAJIIND": [
     {
       "id": "market_breadth_ipo",
@@ -15976,13 +16004,6 @@
       "category": "industries"
     }
   ],
-  "SHERVANI": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "SHILGRAVQ": [
     {
       "id": "market_breadth_ipo",
@@ -16142,13 +16163,6 @@
       "category": "broad-market"
     }
   ],
-  "SHYAMDHANI": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "SHYAMMETL": [
     {
       "id": "market_breadth_nifty500",
@@ -16163,13 +16177,6 @@
     {
       "id": "market_breadth_smallcap",
       "title": "Nifty Smallcap 250",
-      "category": "broad-market"
-    }
-  ],
-  "SIEL": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
       "category": "broad-market"
     }
   ],
@@ -16473,13 +16480,6 @@
       "id": "breadth_theme_ev_ecosystem",
       "title": "EV Ecosystem",
       "category": "industries"
-    }
-  ],
-  "SONAL": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
     }
   ],
   "SPCON": [
@@ -17860,6 +17860,13 @@
       "category": "broad-market"
     }
   ],
+  "THAKDEV": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "THANGAMAYL": [
     {
       "id": "market_breadth_nifty500",
@@ -18619,6 +18626,13 @@
       "category": "industries"
     }
   ],
+  "UJINPHARMA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "ULTRACEMCO": [
     {
       "id": "market_breadth_nifty50",
@@ -18758,6 +18772,13 @@
       "category": "industries"
     }
   ],
+  "UPHOT": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "UPL": [
     {
       "id": "market_breadth_nifty500",
@@ -18883,6 +18904,13 @@
       "id": "breadth_theme_private_banking",
       "title": "Private Banking",
       "category": "industries"
+    }
+  ],
+  "UTKAL": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
     }
   ],
   "UTLSOLAR": [

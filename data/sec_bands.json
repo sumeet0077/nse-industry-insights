@@ -1,9 +1,4 @@
 {
-  "AKANKSHA": {
-    "series": "ST",
-    "band": "2",
-    "remarks": "-"
-  },
   "ANSALAPI": {
     "series": "BZ",
     "band": "2",
@@ -15,11 +10,6 @@
     "remarks": "-"
   },
   "BAFNAPH": {
-    "series": "BE",
-    "band": "2",
-    "remarks": "-"
-  },
-  "BHAGYANGR": {
     "series": "BE",
     "band": "2",
     "remarks": "-"
@@ -134,11 +124,6 @@
     "band": "2",
     "remarks": "GSM STAGE - 0"
   },
-  "SUPREMEENG": {
-    "series": "BZ",
-    "band": "2",
-    "remarks": "GSM STAGE - 0"
-  },
   "TGL": {
     "series": "ST",
     "band": "2",
@@ -146,11 +131,6 @@
   },
   "TIKONA": {
     "series": "BE",
-    "band": "2",
-    "remarks": "-"
-  },
-  "UHTL": {
-    "series": "ST",
     "band": "2",
     "remarks": "-"
   },
@@ -250,7 +230,7 @@
     "remarks": "-"
   },
   "ADDICTIVE": {
-    "series": "ST",
+    "series": "SM",
     "band": "5",
     "remarks": "-"
   },
@@ -329,22 +309,17 @@
     "band": "5",
     "remarks": "-"
   },
+  "AKANKSHA": {
+    "series": "ST",
+    "band": "5",
+    "remarks": "-"
+  },
   "AKI": {
     "series": "EQ",
     "band": "5",
     "remarks": "-"
   },
   "AKSHOPTFBR": {
-    "series": "BE",
-    "band": "5",
-    "remarks": "-"
-  },
-  "ALKALI": {
-    "series": "BE",
-    "band": "5",
-    "remarks": "-"
-  },
-  "ALMONDZ": {
     "series": "BE",
     "band": "5",
     "remarks": "-"
@@ -450,7 +425,7 @@
     "remarks": "-"
   },
   "ATALREAL": {
-    "series": "EQ",
+    "series": "BE",
     "band": "5",
     "remarks": "-"
   },
@@ -471,6 +446,11 @@
   },
   "AVATAR": {
     "series": "SM",
+    "band": "5",
+    "remarks": "-"
+  },
+  "AVROIND": {
+    "series": "EQ",
     "band": "5",
     "remarks": "-"
   },
@@ -514,7 +494,17 @@
     "band": "5",
     "remarks": "-"
   },
+  "BGLOBAL": {
+    "series": "BZ",
+    "band": "5",
+    "remarks": "-"
+  },
   "BGRENERGY": {
+    "series": "BE",
+    "band": "5",
+    "remarks": "-"
+  },
+  "BHAGYANGR": {
     "series": "BE",
     "band": "5",
     "remarks": "-"
@@ -585,7 +575,7 @@
     "remarks": "-"
   },
   "BODALCHEM": {
-    "series": "BE",
+    "series": "EQ",
     "band": "5",
     "remarks": "-"
   },
@@ -644,6 +634,11 @@
     "band": "5",
     "remarks": "-"
   },
+  "CEREBRAINT": {
+    "series": "BZ",
+    "band": "5",
+    "remarks": "-"
+  },
   "CHAVDA": {
     "series": "ST",
     "band": "5",
@@ -669,6 +664,11 @@
     "band": "5",
     "remarks": "-"
   },
+  "CMICABLES": {
+    "series": "BZ",
+    "band": "5",
+    "remarks": "GSM STAGE - 0"
+  },
   "CMRSL": {
     "series": "SM",
     "band": "5",
@@ -681,11 +681,6 @@
   },
   "CONTI": {
     "series": "SM",
-    "band": "5",
-    "remarks": "-"
-  },
-  "CORDSCABLE": {
-    "series": "BE",
     "band": "5",
     "remarks": "-"
   },
@@ -779,6 +774,11 @@
     "band": "5",
     "remarks": "-"
   },
+  "DHRUV": {
+    "series": "EQ",
+    "band": "5",
+    "remarks": "-"
+  },
   "DHTL": {
     "series": "SM",
     "band": "5",
@@ -853,6 +853,11 @@
     "series": "BE",
     "band": "5",
     "remarks": "-"
+  },
+  "EDUCOMP": {
+    "series": "BZ",
+    "band": "5",
+    "remarks": "GSM STAGE - 0"
   },
   "ELCIDIN": {
     "series": "BE",
@@ -1209,11 +1214,6 @@
     "band": "5",
     "remarks": "-"
   },
-  "ISFT": {
-    "series": "BE",
-    "band": "5",
-    "remarks": "-"
-  },
   "ISHAN": {
     "series": "SM",
     "band": "5",
@@ -1334,11 +1334,6 @@
     "band": "5",
     "remarks": "-"
   },
-  "KLL": {
-    "series": "ST",
-    "band": "5",
-    "remarks": "-"
-  },
   "KMSUGAR": {
     "series": "BE",
     "band": "5",
@@ -1375,6 +1370,11 @@
     "remarks": "GSM STAGE - 0"
   },
   "LANDSMILL": {
+    "series": "BE",
+    "band": "5",
+    "remarks": "-"
+  },
+  "LASA": {
     "series": "BE",
     "band": "5",
     "remarks": "-"
@@ -1521,16 +1521,6 @@
   },
   "MANILAM": {
     "series": "SM",
-    "band": "5",
-    "remarks": "-"
-  },
-  "MANUGRAPH": {
-    "series": "BE",
-    "band": "5",
-    "remarks": "-"
-  },
-  "MARC": {
-    "series": "ST",
     "band": "5",
     "remarks": "-"
   },
@@ -1854,11 +1844,6 @@
     "band": "5",
     "remarks": "-"
   },
-  "PATILAUTOM": {
-    "series": "ST",
-    "band": "5",
-    "remarks": "-"
-  },
   "PATTECH": {
     "series": "SM",
     "band": "5",
@@ -1990,7 +1975,7 @@
     "remarks": "-"
   },
   "QUADPRO": {
-    "series": "ST",
+    "series": "SM",
     "band": "5",
     "remarks": "-"
   },
@@ -2028,6 +2013,11 @@
     "series": "BE",
     "band": "5",
     "remarks": "-"
+  },
+  "RAJVIR": {
+    "series": "BZ",
+    "band": "5",
+    "remarks": "GSM STAGE - 0"
   },
   "RAMBHAJO": {
     "series": "BE",
@@ -2184,8 +2174,8 @@
     "band": "5",
     "remarks": "-"
   },
-  "SBTAPES": {
-    "series": "ST",
+  "SECL": {
+    "series": "SZ",
     "band": "5",
     "remarks": "-"
   },
@@ -2196,6 +2186,11 @@
   },
   "SEL": {
     "series": "SM",
+    "band": "5",
+    "remarks": "-"
+  },
+  "SELMC": {
+    "series": "BZ",
     "band": "5",
     "remarks": "-"
   },
@@ -2334,6 +2329,11 @@
     "band": "5",
     "remarks": "-"
   },
+  "SKIL": {
+    "series": "BZ",
+    "band": "5",
+    "remarks": "-"
+  },
   "SKYTECH": {
     "series": "SM",
     "band": "5",
@@ -2458,6 +2458,11 @@
     "series": "SM",
     "band": "5",
     "remarks": "-"
+  },
+  "SUPREMEENG": {
+    "series": "BZ",
+    "band": "5",
+    "remarks": "GSM STAGE - 0"
   },
   "SUPREMEINF": {
     "series": "EQ",
@@ -2594,16 +2599,6 @@
     "band": "5",
     "remarks": "-"
   },
-  "TIERAMET": {
-    "series": "BE",
-    "band": "5",
-    "remarks": "-"
-  },
-  "TIJARIA": {
-    "series": "BE",
-    "band": "5",
-    "remarks": "GSM STAGE - 0"
-  },
   "TIL": {
     "series": "EQ",
     "band": "5",
@@ -2669,16 +2664,6 @@
     "band": "5",
     "remarks": "GSM STAGE - 0"
   },
-  "UCAL": {
-    "series": "BE",
-    "band": "5",
-    "remarks": "-"
-  },
-  "UCL": {
-    "series": "ST",
-    "band": "5",
-    "remarks": "-"
-  },
   "UDAYJEW": {
     "series": "BE",
     "band": "5",
@@ -2693,6 +2678,16 @@
     "series": "BE",
     "band": "5",
     "remarks": "-"
+  },
+  "UHTL": {
+    "series": "ST",
+    "band": "5",
+    "remarks": "-"
+  },
+  "UNIVAFOODS": {
+    "series": "BE",
+    "band": "5",
+    "remarks": "GSM STAGE - IV"
   },
   "UPHOT": {
     "series": "EQ",
@@ -2824,11 +2819,6 @@
     "band": "5",
     "remarks": "-"
   },
-  "VISAKAIND": {
-    "series": "BE",
-    "band": "5",
-    "remarks": "-"
-  },
   "VISAMAN": {
     "series": "SM",
     "band": "5",
@@ -2881,6 +2871,11 @@
   },
   "WALPAR": {
     "series": "SM",
+    "band": "5",
+    "remarks": "-"
+  },
+  "WARDINMOBI": {
+    "series": "BZ",
     "band": "5",
     "remarks": "-"
   },
@@ -2944,6 +2939,11 @@
     "band": "10",
     "remarks": "-"
   },
+  "ABINFRA": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
   "ABMINTLLTD": {
     "series": "EQ",
     "band": "10",
@@ -2964,12 +2964,22 @@
     "band": "10",
     "remarks": "-"
   },
+  "AIRPRO": {
+    "series": "SM",
+    "band": "10",
+    "remarks": "-"
+  },
   "AJAXENGG": {
     "series": "EQ",
     "band": "10",
     "remarks": "-"
   },
   "AKUMS": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
+  "ALKALI": {
     "series": "EQ",
     "band": "10",
     "remarks": "-"
@@ -2986,6 +2996,11 @@
   },
   "AMBAAUTO": {
     "series": "SM",
+    "band": "10",
+    "remarks": "-"
+  },
+  "ANJALILAB": {
+    "series": "EQ",
     "band": "10",
     "remarks": "-"
   },
@@ -3036,11 +3051,6 @@
   },
   "AVIENCE": {
     "series": "SM",
-    "band": "10",
-    "remarks": "-"
-  },
-  "AVROIND": {
-    "series": "EQ",
     "band": "10",
     "remarks": "-"
   },
@@ -3165,11 +3175,6 @@
     "remarks": "-"
   },
   "DHOOTTRANS": {
-    "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
-  "DHRUV": {
     "series": "EQ",
     "band": "10",
     "remarks": "-"
@@ -3379,6 +3384,11 @@
     "band": "10",
     "remarks": "-"
   },
+  "ISFT": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
   "JINDWORLD": {
     "series": "EQ",
     "band": "10",
@@ -3426,6 +3436,11 @@
   },
   "KJMCFIN": {
     "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
+  "KLL": {
+    "series": "SM",
     "band": "10",
     "remarks": "-"
   },
@@ -3525,6 +3540,11 @@
     "remarks": "-"
   },
   "MANGALAM": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
+  "MANUGRAPH": {
     "series": "EQ",
     "band": "10",
     "remarks": "-"
@@ -3745,6 +3765,11 @@
     "remarks": "-"
   },
   "SHAHALLOYS": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
+  "SHALPAINTS": {
     "series": "EQ",
     "band": "10",
     "remarks": "-"
@@ -4109,11 +4134,6 @@
     "band": "20",
     "remarks": "-"
   },
-  "ABINFRA": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
   "ABLBL": {
     "series": "EQ",
     "band": "20",
@@ -4399,11 +4419,6 @@
     "band": "20",
     "remarks": "-"
   },
-  "AIRPRO": {
-    "series": "SM",
-    "band": "20",
-    "remarks": "-"
-  },
   "AJANTPHARM": {
     "series": "EQ",
     "band": "20",
@@ -4510,6 +4525,11 @@
     "remarks": "-"
   },
   "ALLTIME": {
+    "series": "EQ",
+    "band": "20",
+    "remarks": "-"
+  },
+  "ALMONDZ": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"
@@ -6245,6 +6265,11 @@
     "remarks": "-"
   },
   "CORALFINAC": {
+    "series": "EQ",
+    "band": "20",
+    "remarks": "-"
+  },
+  "CORDSCABLE": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"
@@ -10159,6 +10184,11 @@
     "band": "20",
     "remarks": "-"
   },
+  "MARC": {
+    "series": "SM",
+    "band": "20",
+    "remarks": "-"
+  },
   "MARCO": {
     "series": "SM",
     "band": "20",
@@ -10440,6 +10470,11 @@
     "remarks": "-"
   },
   "MITSU": {
+    "series": "EQ",
+    "band": "20",
+    "remarks": "-"
+  },
+  "MITTAL": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"
@@ -11446,6 +11481,11 @@
   },
   "PATELRMART": {
     "series": "EQ",
+    "band": "20",
+    "remarks": "-"
+  },
+  "PATILAUTOM": {
+    "series": "SM",
     "band": "20",
     "remarks": "-"
   },
@@ -12864,6 +12904,11 @@
     "band": "20",
     "remarks": "-"
   },
+  "SBTAPES": {
+    "series": "SM",
+    "band": "20",
+    "remarks": "-"
+  },
   "SCHAEFFLER": {
     "series": "EQ",
     "band": "20",
@@ -13050,11 +13095,6 @@
     "remarks": "-"
   },
   "SHALBY": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
-  "SHALPAINTS": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"
@@ -14284,6 +14324,11 @@
     "band": "20",
     "remarks": "-"
   },
+  "TIERAMET": {
+    "series": "EQ",
+    "band": "20",
+    "remarks": "-"
+  },
   "TIGERLOGS": {
     "series": "EQ",
     "band": "20",
@@ -14293,6 +14338,11 @@
     "series": "EQ",
     "band": "20",
     "remarks": "-"
+  },
+  "TIJARIA": {
+    "series": "EQ",
+    "band": "20",
+    "remarks": "GSM STAGE - 0"
   },
   "TIMETECHNO": {
     "series": "EQ",
@@ -14546,6 +14596,16 @@
   },
   "UBL": {
     "series": "EQ",
+    "band": "20",
+    "remarks": "-"
+  },
+  "UCAL": {
+    "series": "EQ",
+    "band": "20",
+    "remarks": "-"
+  },
+  "UCL": {
+    "series": "SM",
     "band": "20",
     "remarks": "-"
   },
@@ -14980,6 +15040,11 @@
     "remarks": "-"
   },
   "VISACHROME": {
+    "series": "EQ",
+    "band": "20",
+    "remarks": "-"
+  },
+  "VISAKAIND": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"
@@ -15444,6 +15509,11 @@
     "band": "20",
     "remarks": "-"
   },
+  "CAMLIN-RE1": {
+    "series": "BE",
+    "band": "40",
+    "remarks": "-"
+  },
   "360ONE": {
     "series": "EQ",
     "band": "No Band",
@@ -15840,6 +15910,11 @@
     "remarks": "-"
   },
   "CANBK": {
+    "series": "EQ",
+    "band": "No Band",
+    "remarks": "-"
+  },
+  "CAPITALMKT": {
     "series": "EQ",
     "band": "No Band",
     "remarks": "-"
@@ -16795,6 +16870,11 @@
     "remarks": "-"
   },
   "IVZINNIFTY": {
+    "series": "EQ",
+    "band": "No Band",
+    "remarks": "-"
+  },
+  "IVZITETF": {
     "series": "EQ",
     "band": "No Band",
     "remarks": "-"
@@ -17840,6 +17920,11 @@
     "remarks": "-"
   },
   "SBIMIDMOM": {
+    "series": "EQ",
+    "band": "No Band",
+    "remarks": "-"
+  },
+  "SBIMSCIETF": {
     "series": "EQ",
     "band": "No Band",
     "remarks": "-"

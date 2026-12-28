@@ -419,6 +419,13 @@
       "category": "broad-market"
     }
   ],
+  "ACTIVEINFR": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "ACUTAAS": [
     {
       "id": "market_breadth_nifty500",
@@ -1318,6 +1325,13 @@
       "category": "industries"
     }
   ],
+  "ANJALILAB": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "ANNU": [
     {
       "id": "market_breadth_ipo",
@@ -1363,13 +1377,6 @@
     {
       "id": "market_breadth_smallcap",
       "title": "Nifty Smallcap 250",
-      "category": "broad-market"
-    }
-  ],
-  "ANZEN": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
       "category": "broad-market"
     }
   ],
@@ -1753,6 +1760,13 @@
       "category": "broad-market"
     }
   ],
+  "ASHWINI": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "ASIANPAINT": [
     {
       "id": "market_breadth_nifty50",
@@ -1771,6 +1785,13 @@
     }
   ],
   "ASIANTNE": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "ASSAMENT": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -4147,13 +4168,6 @@
       "category": "broad-market"
     }
   ],
-  "CKKRETAIL": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "CLAYCRAFT": [
     {
       "id": "market_breadth_ipo",
@@ -4461,13 +4475,6 @@
       "category": "broad-market"
     }
   ],
-  "COREIN": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "COROMANDEL": [
     {
       "id": "market_breadth_nifty500",
@@ -4510,13 +4517,6 @@
       "id": "breadth_theme_agrochemicals_and_fertilisers",
       "title": "Agrochemicals & Fertilisers",
       "category": "industries"
-    }
-  ],
-  "CORONA": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
     }
   ],
   "CPL": [
@@ -5761,6 +5761,13 @@
       "category": "industries"
     }
   ],
+  "EPWINDIA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "ERIS": [
     {
       "id": "breadth_theme_pharma_formulations",
@@ -6577,6 +6584,13 @@
       "category": "industries"
     }
   ],
+  "GJL": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "GKB": [
     {
       "id": "market_breadth_ipo",
@@ -7264,13 +7278,6 @@
     }
   ],
   "HAMPTON": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
-  "HAPPY": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -11742,6 +11749,13 @@
       "category": "broad-market"
     }
   ],
+  "MARUSHIKA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "MARUTI": [
     {
       "id": "market_breadth_nifty50",
@@ -11940,13 +11954,6 @@
     }
   ],
   "MEDICAPQ": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
-  "MEDISTEP": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -12947,13 +12954,6 @@
       "id": "breadth_theme_media_and_broadcasting",
       "title": "Media & Broadcasting",
       "category": "industries"
-    }
-  ],
-  "NEAGI": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
     }
   ],
   "NELCO": [
@@ -15418,6 +15418,13 @@
       "category": "industries"
     }
   ],
+  "SAB": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "SAGILITY": [
     {
       "id": "market_breadth_nifty500",
@@ -15504,6 +15511,13 @@
     }
   ],
   "SAIPARENT": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "SAMAY": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -16004,6 +16018,13 @@
       "category": "industries"
     }
   ],
+  "SHERVANI": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "SHILGRAVQ": [
     {
       "id": "market_breadth_ipo",
@@ -16096,13 +16117,6 @@
       "category": "broad-market"
     }
   ],
-  "SHRIKRISH": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "SHRIPISTON": [
     {
       "id": "market_breadth_nifty500",
@@ -16157,6 +16171,13 @@
     }
   ],
   "SHUKRAPHAR": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "SHYAMDHANI": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -16237,6 +16258,13 @@
     }
   ],
   "SILLVERTON": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "SIMCA": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -16395,13 +16423,6 @@
       "category": "industries"
     }
   ],
-  "SOCL": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "SOLAREX": [
     {
       "id": "market_breadth_niftynext50",
@@ -16482,14 +16503,14 @@
       "category": "industries"
     }
   ],
-  "SPCON": [
+  "SONAL": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
       "category": "broad-market"
     }
   ],
-  "SPEB": [
+  "SPCON": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -17759,13 +17780,6 @@
       "category": "broad-market"
     }
   ],
-  "TEJA": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "TEJASNET": [
     {
       "id": "market_breadth_nifty500",
@@ -17854,6 +17868,13 @@
     }
   ],
   "TGVSL": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "THACKER": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -19138,13 +19159,6 @@
       "category": "industries"
     }
   ],
-  "VICTORYEV": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "VIJAYA": [
     {
       "id": "market_breadth_nifty500",
@@ -19193,13 +19207,6 @@
       "id": "breadth_theme_telecom_infra",
       "title": "Telecom Infra",
       "category": "industries"
-    }
-  ],
-  "VINOD": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
     }
   ],
   "VIRAT": [
@@ -19528,7 +19535,7 @@
       "category": "industries"
     }
   ],
-  "WAKEFIT": [
+  "WARDINMOBI": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -19761,13 +19768,6 @@
     }
   ],
   "XTRANET": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
-  "YAAP": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",

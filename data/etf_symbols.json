@@ -1,6 +1,6 @@
 {
   "description": "NSE Active and Historical Exchange Traded Funds (ETFs) and Exclusion Registry",
-  "count": 546,
+  "count": 549,
   "re_pattern": "-RE.*",
   "etf_symbols": [
     "ABGSEC",
@@ -56,6 +56,7 @@
     "BSLGOLDETF",
     "BSLNIFTY",
     "BSLSENETFG",
+    "CAPITALMKT",
     "CASHIETF",
     "CEMNTGROWW",
     "CHEMICAL",
@@ -252,6 +253,7 @@
     "IVZBSEBK10",
     "IVZINGOLD",
     "IVZINNIFTY",
+    "IVZITETF",
     "IVZSENSEX",
     "IVZSILVER",
     "JUNIORBEES",
@@ -479,6 +481,7 @@
     "SBILIQETF",
     "SBIMID150",
     "SBIMIDMOM",
+    "SBIMSCIETF",
     "SBINEQWETF",
     "SBINEXT50",
     "SBINIFTY50",

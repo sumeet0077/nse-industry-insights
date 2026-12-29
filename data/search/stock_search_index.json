@@ -647,6 +647,13 @@
       "category": "industries"
     }
   ],
+  "ADD": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "ADDIND": [
     {
       "id": "market_breadth_ipo",
@@ -1318,6 +1325,13 @@
       "category": "industries"
     }
   ],
+  "ANJALILAB": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "ANNU": [
     {
       "id": "market_breadth_ipo",
@@ -1507,6 +1521,13 @@
       "id": "breadth_theme_paper",
       "title": "Paper",
       "category": "industries"
+    }
+  ],
+  "APPLCONTNR": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
     }
   ],
   "APSISAERO": [
@@ -3580,6 +3601,13 @@
       "category": "industries"
     }
   ],
+  "CARLINDIA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "CARTRADE": [
     {
       "id": "market_breadth_nifty500",
@@ -4894,6 +4922,13 @@
       "category": "industries"
     }
   ],
+  "DASRA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "DATAPATTNS": [
     {
       "id": "market_breadth_nifty500",
@@ -5361,6 +5396,13 @@
     {
       "id": "market_breadth_smallcap",
       "title": "Nifty Smallcap 250",
+      "category": "broad-market"
+    }
+  ],
+  "ECOFUEL": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
       "category": "broad-market"
     }
   ],
@@ -7270,6 +7312,13 @@
       "category": "broad-market"
     }
   ],
+  "HARITIND": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "HATHWAY": [
     {
       "id": "breadth_theme_media_and_broadcasting",
@@ -8042,6 +8091,13 @@
       "id": "breadth_theme_hotels_and_hospitality",
       "title": "Hotels & Hospitality",
       "category": "industries"
+    }
+  ],
+  "HOTELPOLO": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
     }
   ],
   "HRYNSHP": [
@@ -16194,6 +16250,13 @@
       "category": "broad-market"
     }
   ],
+  "SILLVERTON": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "SIMPLXREA": [
     {
       "id": "market_breadth_ipo",
@@ -16946,6 +17009,13 @@
       "id": "breadth_theme_renewable_energy_generation",
       "title": "Renewable Energy Generation",
       "category": "industries"
+    }
+  ],
+  "SVATANTRA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
     }
   ],
   "SVGLOBAL": [
@@ -18568,6 +18638,13 @@
       "id": "breadth_theme_sugar",
       "title": "Sugar",
       "category": "industries"
+    }
+  ],
+  "UJINPHARMA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
     }
   ],
   "ULTRACEMCO": [

@@ -249,6 +249,11 @@
     "band": "5",
     "remarks": "-"
   },
+  "AEROPLANE": {
+    "series": "EQ",
+    "band": "5",
+    "remarks": "-"
+  },
   "AFFORDABLE": {
     "series": "BE",
     "band": "5",
@@ -261,6 +266,11 @@
   },
   "AGASTYAEN": {
     "series": "BE",
+    "band": "5",
+    "remarks": "-"
+  },
+  "AGIIL": {
+    "series": "EQ",
     "band": "5",
     "remarks": "-"
   },
@@ -661,6 +671,11 @@
   },
   "COMFINTE": {
     "series": "BE",
+    "band": "5",
+    "remarks": "-"
+  },
+  "COMSYN": {
+    "series": "EQ",
     "band": "5",
     "remarks": "-"
   },
@@ -1299,6 +1314,16 @@
     "band": "5",
     "remarks": "-"
   },
+  "KBUILD": {
+    "series": "BE",
+    "band": "5",
+    "remarks": "-"
+  },
+  "KCK": {
+    "series": "SM",
+    "band": "5",
+    "remarks": "-"
+  },
   "KDL": {
     "series": "SM",
     "band": "5",
@@ -1479,6 +1504,11 @@
     "band": "5",
     "remarks": "-"
   },
+  "MANAKALUCO": {
+    "series": "EQ",
+    "band": "5",
+    "remarks": "-"
+  },
   "MANAKSIA": {
     "series": "BE",
     "band": "5",
@@ -1509,6 +1539,11 @@
     "band": "5",
     "remarks": "-"
   },
+  "MARSONS": {
+    "series": "EQ",
+    "band": "5",
+    "remarks": "-"
+  },
   "MAWANASUG": {
     "series": "BE",
     "band": "5",
@@ -1536,11 +1571,6 @@
   },
   "MEGAFLEX": {
     "series": "ST",
-    "band": "5",
-    "remarks": "-"
-  },
-  "MEHTAHITEC": {
-    "series": "BE",
     "band": "5",
     "remarks": "-"
   },
@@ -1809,6 +1839,11 @@
     "band": "5",
     "remarks": "-"
   },
+  "PAPADMALJI": {
+    "series": "SM",
+    "band": "5",
+    "remarks": "-"
+  },
   "PARAMOUNT": {
     "series": "SM",
     "band": "5",
@@ -1996,6 +2031,11 @@
   },
   "RAMBHAJO": {
     "series": "BE",
+    "band": "5",
+    "remarks": "-"
+  },
+  "RATNAVEER": {
+    "series": "EQ",
     "band": "5",
     "remarks": "-"
   },
@@ -2204,6 +2244,11 @@
     "band": "5",
     "remarks": "-"
   },
+  "SHREEJISPG": {
+    "series": "EQ",
+    "band": "5",
+    "remarks": "-"
+  },
   "SHREEKARNI": {
     "series": "ST",
     "band": "5",
@@ -2406,6 +2451,11 @@
   },
   "SUNREST": {
     "series": "ST",
+    "band": "5",
+    "remarks": "-"
+  },
+  "SUNSHINE": {
+    "series": "EQ",
     "band": "5",
     "remarks": "-"
   },
@@ -2904,16 +2954,6 @@
     "band": "10",
     "remarks": "-"
   },
-  "AEROPLANE": {
-    "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
-  "AGIIL": {
-    "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
   "AIRPRO": {
     "series": "SM",
     "band": "10",
@@ -3079,11 +3119,6 @@
     "band": "10",
     "remarks": "-"
   },
-  "COMSYN": {
-    "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
   "CORDELIA": {
     "series": "EQ",
     "band": "10",
@@ -3205,6 +3240,11 @@
     "remarks": "-"
   },
   "GANGAFORGE": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
+  "GCSL": {
     "series": "EQ",
     "band": "10",
     "remarks": "-"
@@ -3384,11 +3424,6 @@
     "band": "10",
     "remarks": "-"
   },
-  "KCK": {
-    "series": "SM",
-    "band": "10",
-    "remarks": "-"
-  },
   "KCPSUGIND": {
     "series": "EQ",
     "band": "10",
@@ -3499,11 +3534,6 @@
     "band": "10",
     "remarks": "-"
   },
-  "MANAKALUCO": {
-    "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
   "MANAKCOAT": {
     "series": "EQ",
     "band": "10",
@@ -3515,11 +3545,6 @@
     "remarks": "-"
   },
   "MANUGRAPH": {
-    "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
-  "MARSONS": {
     "series": "EQ",
     "band": "10",
     "remarks": "-"
@@ -3609,6 +3634,11 @@
     "band": "10",
     "remarks": "-"
   },
+  "ONEPOINT": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
   "ORIENTCABL": {
     "series": "EQ",
     "band": "10",
@@ -3621,11 +3651,6 @@
   },
   "PALREDTEC": {
     "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
-  "PAPADMALJI": {
-    "series": "SM",
     "band": "10",
     "remarks": "-"
   },
@@ -3660,11 +3685,6 @@
     "remarks": "-"
   },
   "PRASOLCHEM": {
-    "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
-  "RATNAVEER": {
     "series": "EQ",
     "band": "10",
     "remarks": "-"
@@ -3769,11 +3789,6 @@
     "band": "10",
     "remarks": "-"
   },
-  "SHREEJISPG": {
-    "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
   "SIGIND": {
     "series": "EQ",
     "band": "10",
@@ -3864,11 +3879,6 @@
     "band": "10",
     "remarks": "-"
   },
-  "SUNSHINE": {
-    "series": "EQ",
-    "band": "10",
-    "remarks": "-"
-  },
   "SUPERSPIN": {
     "series": "EQ",
     "band": "10",
@@ -3913,6 +3923,11 @@
     "series": "EQ",
     "band": "10",
     "remarks": "-"
+  },
+  "TIJARIA": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "GSM STAGE - 0"
   },
   "TMCINDIA": {
     "series": "EQ",
@@ -6334,11 +6349,6 @@
     "band": "20",
     "remarks": "-"
   },
-  "CUPID": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
   "CURRENT": {
     "series": "SM",
     "band": "20",
@@ -7564,11 +7574,6 @@
     "band": "20",
     "remarks": "-"
   },
-  "GCSL": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
   "GEECEE": {
     "series": "EQ",
     "band": "20",
@@ -7929,11 +7934,6 @@
     "band": "20",
     "remarks": "-"
   },
-  "GROWW": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
   "GRPLTD": {
     "series": "EQ",
     "band": "20",
@@ -8095,11 +8095,6 @@
     "remarks": "-"
   },
   "HBESD": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
-  "HBLENGINE": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"
@@ -9784,11 +9779,6 @@
     "band": "20",
     "remarks": "-"
   },
-  "LENSKART": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
   "LFIC": {
     "series": "EQ",
     "band": "20",
@@ -9840,11 +9830,6 @@
     "remarks": "-"
   },
   "LLOYDSENT": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
-  "LLOYDSME": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"
@@ -10306,6 +10291,11 @@
   },
   "MEGATHERM": {
     "series": "SM",
+    "band": "20",
+    "remarks": "-"
+  },
+  "MEHTAHITEC": {
+    "series": "EQ",
     "band": "20",
     "remarks": "-"
   },
@@ -11170,11 +11160,6 @@
     "remarks": "-"
   },
   "ONEGLOBAL": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
-  "ONEPOINT": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"
@@ -12904,6 +12889,11 @@
     "band": "20",
     "remarks": "-"
   },
+  "SDE": {
+    "series": "EQ",
+    "band": "20",
+    "remarks": "-"
+  },
   "SDREAMS": {
     "series": "SM",
     "band": "20",
@@ -13869,6 +13859,11 @@
     "band": "20",
     "remarks": "-"
   },
+  "SUPREET": {
+    "series": "EQ",
+    "band": "20",
+    "remarks": "-"
+  },
   "SUPREME": {
     "series": "EQ",
     "band": "20",
@@ -14129,7 +14124,7 @@
     "band": "20",
     "remarks": "-"
   },
-  "TCIEXP": {
+  "TCIEXG": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"
@@ -14145,11 +14140,6 @@
     "remarks": "-"
   },
   "TCPLPACK": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
-  "TDPOWERSYS": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"
@@ -14288,11 +14278,6 @@
     "series": "EQ",
     "band": "20",
     "remarks": "-"
-  },
-  "TIJARIA": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "GSM STAGE - 0"
   },
   "TIMETECHNO": {
     "series": "EQ",
@@ -15269,11 +15254,6 @@
     "band": "20",
     "remarks": "-"
   },
-  "WOCKPHARMA": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
   "WOMANCART": {
     "series": "SM",
     "band": "20",
@@ -15984,6 +15964,11 @@
     "band": "No Band",
     "remarks": "-"
   },
+  "CUPID": {
+    "series": "EQ",
+    "band": "No Band",
+    "remarks": "-"
+  },
   "DABUR": {
     "series": "EQ",
     "band": "No Band",
@@ -16319,6 +16304,11 @@
     "band": "No Band",
     "remarks": "-"
   },
+  "GROWW": {
+    "series": "EQ",
+    "band": "No Band",
+    "remarks": "-"
+  },
   "GROWWCAPM": {
     "series": "EQ",
     "band": "No Band",
@@ -16460,6 +16450,11 @@
     "remarks": "-"
   },
   "HAVELLS": {
+    "series": "EQ",
+    "band": "No Band",
+    "remarks": "-"
+  },
+  "HBLENGINE": {
     "series": "EQ",
     "band": "No Band",
     "remarks": "-"
@@ -16914,6 +16909,11 @@
     "band": "No Band",
     "remarks": "-"
   },
+  "LENSKART": {
+    "series": "EQ",
+    "band": "No Band",
+    "remarks": "-"
+  },
   "LICHSGFIN": {
     "series": "EQ",
     "band": "No Band",
@@ -16950,6 +16950,11 @@
     "remarks": "-"
   },
   "LICNMID100": {
+    "series": "EQ",
+    "band": "No Band",
+    "remarks": "-"
+  },
+  "LLOYDSME": {
     "series": "EQ",
     "band": "No Band",
     "remarks": "-"
@@ -18154,6 +18159,11 @@
     "band": "No Band",
     "remarks": "-"
   },
+  "TDPOWERSYS": {
+    "series": "EQ",
+    "band": "No Band",
+    "remarks": "-"
+  },
   "TECH": {
     "series": "EQ",
     "band": "No Band",
@@ -18300,6 +18310,11 @@
     "remarks": "-"
   },
   "WIPRO": {
+    "series": "EQ",
+    "band": "No Band",
+    "remarks": "-"
+  },
+  "WOCKPHARMA": {
     "series": "EQ",
     "band": "No Band",
     "remarks": "-"

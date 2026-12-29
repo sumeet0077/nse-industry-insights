@@ -32,7 +32,7 @@
   "DSKULKARNI": {
     "series": "BE",
     "band": "2",
-    "remarks": "GSM STAGE - 0"
+    "remarks": "GSM STAGE - I"
   },
   "FEL": {
     "series": "BZ",
@@ -494,11 +494,6 @@
     "band": "5",
     "remarks": "-"
   },
-  "BGLOBAL": {
-    "series": "BZ",
-    "band": "5",
-    "remarks": "-"
-  },
   "BGRENERGY": {
     "series": "BE",
     "band": "5",
@@ -634,11 +629,6 @@
     "band": "5",
     "remarks": "-"
   },
-  "CEREBRAINT": {
-    "series": "BZ",
-    "band": "5",
-    "remarks": "-"
-  },
   "CHAVDA": {
     "series": "ST",
     "band": "5",
@@ -663,11 +653,6 @@
     "series": "ST",
     "band": "5",
     "remarks": "-"
-  },
-  "CMICABLES": {
-    "series": "BZ",
-    "band": "5",
-    "remarks": "GSM STAGE - 0"
   },
   "CMRSL": {
     "series": "SM",
@@ -854,10 +839,10 @@
     "band": "5",
     "remarks": "-"
   },
-  "EDUCOMP": {
-    "series": "BZ",
+  "ECOFUEL": {
+    "series": "ST",
     "band": "5",
-    "remarks": "GSM STAGE - 0"
+    "remarks": "-"
   },
   "ELCIDIN": {
     "series": "BE",
@@ -1370,11 +1355,6 @@
     "remarks": "GSM STAGE - 0"
   },
   "LANDSMILL": {
-    "series": "BE",
-    "band": "5",
-    "remarks": "-"
-  },
-  "LASA": {
     "series": "BE",
     "band": "5",
     "remarks": "-"
@@ -2014,11 +1994,6 @@
     "band": "5",
     "remarks": "-"
   },
-  "RAJVIR": {
-    "series": "BZ",
-    "band": "5",
-    "remarks": "GSM STAGE - 0"
-  },
   "RAMBHAJO": {
     "series": "BE",
     "band": "5",
@@ -2174,11 +2149,6 @@
     "band": "5",
     "remarks": "-"
   },
-  "SECL": {
-    "series": "SZ",
-    "band": "5",
-    "remarks": "-"
-  },
   "SECURKLOUD": {
     "series": "EQ",
     "band": "5",
@@ -2186,11 +2156,6 @@
   },
   "SEL": {
     "series": "SM",
-    "band": "5",
-    "remarks": "-"
-  },
-  "SELMC": {
-    "series": "BZ",
     "band": "5",
     "remarks": "-"
   },
@@ -2208,11 +2173,6 @@
     "series": "BZ",
     "band": "5",
     "remarks": "GSM STAGE - 0"
-  },
-  "SFABTECH": {
-    "series": "ST",
-    "band": "5",
-    "remarks": "-"
   },
   "SGLRES": {
     "series": "BE",
@@ -2326,11 +2286,6 @@
   },
   "SKCIL": {
     "series": "EQ",
-    "band": "5",
-    "remarks": "-"
-  },
-  "SKIL": {
-    "series": "BZ",
     "band": "5",
     "remarks": "-"
   },
@@ -2684,11 +2639,6 @@
     "band": "5",
     "remarks": "-"
   },
-  "UNIVAFOODS": {
-    "series": "BE",
-    "band": "5",
-    "remarks": "GSM STAGE - IV"
-  },
   "UPHOT": {
     "series": "EQ",
     "band": "5",
@@ -2874,8 +2824,8 @@
     "band": "5",
     "remarks": "-"
   },
-  "WARDINMOBI": {
-    "series": "BZ",
+  "WCART-RE": {
+    "series": "ST",
     "band": "5",
     "remarks": "-"
   },
@@ -2906,11 +2856,6 @@
   },
   "YCCL": {
     "series": "SM",
-    "band": "5",
-    "remarks": "-"
-  },
-  "YOGIRAJ": {
-    "series": "ST",
     "band": "5",
     "remarks": "-"
   },
@@ -2946,6 +2891,11 @@
   },
   "ABMINTLLTD": {
     "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
+  "ACETEC": {
+    "series": "SM",
     "band": "10",
     "remarks": "-"
   },
@@ -3014,7 +2964,17 @@
     "band": "10",
     "remarks": "-"
   },
+  "ARCIIL": {
+    "series": "SM",
+    "band": "10",
+    "remarks": "-"
+  },
   "ARCIL": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
+  "ARIHANTCAP": {
     "series": "EQ",
     "band": "10",
     "remarks": "-"
@@ -3245,6 +3205,11 @@
     "remarks": "-"
   },
   "GANGAFORGE": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
+  "GENCON": {
     "series": "EQ",
     "band": "10",
     "remarks": "-"
@@ -3514,6 +3479,11 @@
     "band": "10",
     "remarks": "-"
   },
+  "LEXUS": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
   "LGEINDIA": {
     "series": "EQ",
     "band": "10",
@@ -3575,6 +3545,11 @@
     "remarks": "-"
   },
   "MHLXMIRU": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
+  "MITTAL": {
     "series": "EQ",
     "band": "10",
     "remarks": "-"
@@ -3785,6 +3760,11 @@
     "remarks": "-"
   },
   "SHEKHAWATI": {
+    "series": "EQ",
+    "band": "10",
+    "remarks": "-"
+  },
+  "SHIVAUM": {
     "series": "EQ",
     "band": "10",
     "remarks": "-"
@@ -4004,13 +3984,13 @@
     "band": "10",
     "remarks": "-"
   },
-  "WCART-RE": {
-    "series": "ST",
+  "WHEELS": {
+    "series": "EQ",
     "band": "10",
     "remarks": "-"
   },
-  "WHEELS": {
-    "series": "EQ",
+  "YOGIRAJ": {
+    "series": "SM",
     "band": "10",
     "remarks": "-"
   },
@@ -4186,11 +4166,6 @@
   },
   "ACEINTEG": {
     "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
-  "ACETEC": {
-    "series": "SM",
     "band": "20",
     "remarks": "-"
   },
@@ -4799,11 +4774,6 @@
     "band": "20",
     "remarks": "-"
   },
-  "ARCIIL": {
-    "series": "SM",
-    "band": "20",
-    "remarks": "-"
-  },
   "ARCL": {
     "series": "EQ",
     "band": "20",
@@ -4841,11 +4811,6 @@
   },
   "ARIHANTACA": {
     "series": "SM",
-    "band": "20",
-    "remarks": "-"
-  },
-  "ARIHANTCAP": {
-    "series": "EQ",
     "band": "20",
     "remarks": "-"
   },
@@ -7619,11 +7584,6 @@
     "band": "20",
     "remarks": "-"
   },
-  "GENCON": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
   "GENESYS": {
     "series": "EQ",
     "band": "20",
@@ -9829,11 +9789,6 @@
     "band": "20",
     "remarks": "-"
   },
-  "LEXUS": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
   "LFIC": {
     "series": "EQ",
     "band": "20",
@@ -10470,11 +10425,6 @@
     "remarks": "-"
   },
   "MITSU": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
-  "MITTAL": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"
@@ -13029,6 +12979,11 @@
     "band": "20",
     "remarks": "-"
   },
+  "SFABTECH": {
+    "series": "SM",
+    "band": "20",
+    "remarks": "-"
+  },
   "SFCTECH": {
     "series": "EQ",
     "band": "20",
@@ -13225,11 +13180,6 @@
     "remarks": "-"
   },
   "SHIVATEX": {
-    "series": "EQ",
-    "band": "20",
-    "remarks": "-"
-  },
-  "SHIVAUM": {
     "series": "EQ",
     "band": "20",
     "remarks": "-"

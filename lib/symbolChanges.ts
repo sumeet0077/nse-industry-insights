@@ -1016,6 +1016,7 @@ export const SYMBOL_TERMINAL_MAP: Record<string, string> = {
   "TATATELECM": "BBOX",
   "TATATELSER": "TTML",
   "TATATIMKEN": "TIMKEN",
+  "TCIEXP": "TCIEXG",
   "TCLCONS": "TICL",
   "TELCO": "TMPV",
   "TEXMACOLTD": "TEXINFRA",

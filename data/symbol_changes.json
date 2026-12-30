@@ -1,5 +1,11 @@
 [
   {
+    "company": "TCI Express Limited",
+    "old_symbol": "TCIEXP",
+    "new_symbol": "TCIEXG",
+    "effective_date": "2026-12-30"
+  },
+  {
     "company": "KRISHNA GVK LUXURY HOTELS LIMITED",
     "old_symbol": "TAJGVK",
     "new_symbol": "KRISHNAGVK",

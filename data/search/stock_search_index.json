@@ -419,13 +419,6 @@
       "category": "broad-market"
     }
   ],
-  "ACTIVEINFR": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "ACUTAAS": [
     {
       "id": "market_breadth_nifty500",
@@ -1683,6 +1676,13 @@
       "category": "broad-market"
     }
   ],
+  "ARMOUR": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "ARYAMAN": [
     {
       "id": "market_breadth_ipo",
@@ -1792,6 +1792,13 @@
     }
   ],
   "ASIANTNE": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "ASSAMENT": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -3106,6 +3113,13 @@
     }
   ],
   "BMISL": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "BMLL": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -5121,6 +5135,13 @@
       "category": "industries"
     }
   ],
+  "DHARARAIL": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "DHATRE": [
     {
       "id": "market_breadth_ipo",
@@ -5129,6 +5150,21 @@
     }
   ],
   "DHOOTTRANS": [
+    {
+      "id": "market_breadth_nifty500",
+      "title": "Nifty 500",
+      "category": "broad-market"
+    },
+    {
+      "id": "market_breadth_midsmallcap400",
+      "title": "Nifty MidSmallcap 400",
+      "category": "broad-market"
+    },
+    {
+      "id": "market_breadth_smallcap",
+      "title": "Nifty Smallcap 250",
+      "category": "broad-market"
+    },
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -5759,6 +5795,13 @@
       "id": "breadth_theme_packaging_solutions",
       "title": "Packaging Solutions",
       "category": "industries"
+    }
+  ],
+  "EPWINDIA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
     }
   ],
   "ERIS": [
@@ -7083,6 +7126,13 @@
       "category": "broad-market"
     }
   ],
+  "GREENASIA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "GREENPANEL": [
     {
       "id": "breadth_theme_building_materials",
@@ -7543,42 +7593,12 @@
   ],
   "HEG": [
     {
-      "id": "market_breadth_nifty500",
-      "title": "Nifty 500",
-      "category": "broad-market"
-    },
-    {
-      "id": "market_breadth_midsmallcap400",
-      "title": "Nifty MidSmallcap 400",
-      "category": "broad-market"
-    },
-    {
-      "id": "market_breadth_smallcap",
-      "title": "Nifty Smallcap 250",
-      "category": "broad-market"
-    },
-    {
       "id": "breadth_theme_carbon_and_graphite",
       "title": "Carbon and Graphite",
       "category": "industries"
     }
   ],
   "HEGAM": [
-    {
-      "id": "market_breadth_nifty500",
-      "title": "Nifty 500",
-      "category": "broad-market"
-    },
-    {
-      "id": "market_breadth_midsmallcap400",
-      "title": "Nifty MidSmallcap 400",
-      "category": "broad-market"
-    },
-    {
-      "id": "market_breadth_smallcap",
-      "title": "Nifty Smallcap 250",
-      "category": "broad-market"
-    },
     {
       "id": "breadth_theme_carbon_and_graphite",
       "title": "Carbon and Graphite",
@@ -8823,6 +8843,13 @@
       "category": "industries"
     }
   ],
+  "INDINFR": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "INDOKEM": [
     {
       "id": "market_breadth_ipo",
@@ -8831,6 +8858,13 @@
     }
   ],
   "INDOMIM": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "INDPRUD": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -9076,13 +9110,6 @@
       "category": "broad-market"
     }
   ],
-  "INTEGRITY": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "INTELLECT": [
     {
       "id": "market_breadth_nifty500",
@@ -9097,6 +9124,13 @@
     {
       "id": "market_breadth_smallcap",
       "title": "Nifty Smallcap 250",
+      "category": "broad-market"
+    }
+  ],
+  "INTERISE": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
       "category": "broad-market"
     }
   ],
@@ -11138,6 +11172,13 @@
       "category": "industries"
     }
   ],
+  "LOANFRONT": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "LODHA": [
     {
       "id": "market_breadth_nifty500",
@@ -11658,13 +11699,6 @@
       "id": "breadth_theme_pharma_formulations",
       "title": "Pharma Formulations",
       "category": "industries"
-    }
-  ],
-  "MARC": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
     }
   ],
   "MARICO": [
@@ -13199,6 +13233,13 @@
       "category": "broad-market"
     }
   ],
+  "NIMBSPROJ": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "NIRLON": [
     {
       "id": "market_breadth_ipo",
@@ -13410,6 +13451,13 @@
     {
       "id": "market_breadth_smallcap",
       "title": "Nifty Smallcap 250",
+      "category": "broad-market"
+    }
+  ],
+  "NXT-INFRA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
       "category": "broad-market"
     }
   ],
@@ -14691,13 +14739,6 @@
       "category": "broad-market"
     }
   ],
-  "PROPSHOP": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "PRUDENT": [
     {
       "id": "breadth_theme_wealth_management",
@@ -15482,13 +15523,6 @@
       "category": "broad-market"
     }
   ],
-  "SAMAY": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "SAMMAANCAP": [
     {
       "id": "market_breadth_nifty500",
@@ -15983,6 +16017,13 @@
       "category": "broad-market"
     }
   ],
+  "SHEEL": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
   "SHEMAROO": [
     {
       "id": "breadth_theme_music_and_content",
@@ -16177,6 +16218,13 @@
     {
       "id": "market_breadth_smallcap",
       "title": "Nifty Smallcap 250",
+      "category": "broad-market"
+    }
+  ],
+  "SIEL": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
       "category": "broad-market"
     }
   ],
@@ -16402,13 +16450,6 @@
       "category": "industries"
     }
   ],
-  "SOCL": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
   "SOLAREX": [
     {
       "id": "market_breadth_niftynext50",
@@ -16497,13 +16538,6 @@
     }
   ],
   "SPCON": [
-    {
-      "id": "market_breadth_ipo",
-      "title": "IPO",
-      "category": "broad-market"
-    }
-  ],
-  "SPEB": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -17026,6 +17060,13 @@
     }
   ],
   "SVATANTRA": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "SVGLOBAL": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
@@ -17621,6 +17662,20 @@
       "category": "industries"
     }
   ],
+  "TCIEXG": [
+    {
+      "id": "breadth_theme_logistics",
+      "title": "Logistics",
+      "category": "industries"
+    }
+  ],
+  "TCIEXP": [
+    {
+      "id": "breadth_theme_logistics",
+      "title": "Logistics",
+      "category": "industries"
+    }
+  ],
   "TCPLPACK": [
     {
       "id": "breadth_theme_packaging_solutions",
@@ -17861,6 +17916,13 @@
     }
   ],
   "TGVSL": [
+    {
+      "id": "market_breadth_ipo",
+      "title": "IPO",
+      "category": "broad-market"
+    }
+  ],
+  "THAKDEV": [
     {
       "id": "market_breadth_ipo",
       "title": "IPO",
